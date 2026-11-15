@@ -32,8 +32,8 @@ diuji manual di bagian 2, 3, dan 6.
 
 ## 3. Mobile (manual)
 
-Uji lebar 360 px, 390 px, dan 768 px pada: beranda, `/cek-status`, `/tarif`,
-`/kontak`, dan dashboard admin.
+Uji lebar 360 px, 390 px, dan 768 px pada: beranda, `/booking`,
+`/cek-status`, `/tarif`, `/kontak`, `/admin/konten`, dan dashboard admin.
 
 - Tidak ada scroll horizontal di halaman (kecuali tabel admin yang memang
   dibungkus `overflow-x-auto`, di situ geser di dalam tabel saja).
@@ -45,15 +45,16 @@ Uji lebar 360 px, 390 px, dan 768 px pada: beranda, `/cek-status`, `/tarif`,
 
 ## 4. RBAC matrix
 
-Modul: `dashboard`, `orders`, `customers`, `devices`, `invoices`,
-`spareparts`, `warranties`, `testimonials`. Modul `staf` hanya owner.
+Modul: `dashboard`, `orders`, `bookings`, `customers`, `devices`,
+`invoices`, `rates`, `spareparts`, `warranties`, `testimonials`, `content`.
+Modul `staf` hanya owner.
 
 | Role | Preset | Catatan uji |
 |---|---|---|
 | Owner | penuh | Buka semua menu, termasuk Staf. Tidak ada baris izin yang bisa membatasi owner. |
-| Admin | `operasional` | Semua modul kecuali Staf; tanpa `delete`. |
-| Kasir | `kasir` | Invoice + pelanggan `manage`; tidak bisa ubah order. |
-| Teknisi | `teknisi` | Hanya order yang ditugaskan; hanya `diagnosis`, `estimated_finish_at`, `status`; tanpa invoice/testimoni/hapus. |
+| Admin | `operasional` | Semua modul kecuali Staf; tanpa `delete` (termasuk `content`). |
+| Kasir | `kasir` | Invoice + pelanggan + booking `manage`; tidak bisa ubah order, tarif, atau konten. |
+| Teknisi | `teknisi` | Hanya order yang ditugaskan; hanya `diagnosis`, `estimated_finish_at`, `status`; tanpa invoice/testimoni/tarif/konten/hapus. |
 
 Cara uji per role (akun uji dibuat lewat `/admin/staf`):
 
@@ -65,6 +66,10 @@ Cara uji per role (akun uji dibuat lewat `/admin/staf`):
 4. Coba `DELETE` data sebagai role tanpa `delete`: harus `403`.
 5. Setelah aksi sensitif (ubah status, hapus, reset password), baris baru harus
    muncul di `audit_logs`.
+6. Modul baru: teknisi harus 403 pada semua `/api/admin/content/*` dan
+   `/api/admin/rates/*`; admin operasional boleh `PATCH/POST` tapi 403 saat
+   `DELETE /api/admin/content/*`; owner lolos semuanya. Aksi tersimpan harus
+   muncul di `audit_logs` dengan awalan `content.` / `rate.`.
 
 Endpoint publik tidak lewat proxy: `POST /api/public/service-status` dan
 `POST /api/public/testimonials` sudah memakai rate limit berbasis DB.
@@ -88,14 +93,18 @@ Tidak dijalankan otomatis; butuh akses dashboard Supabase.
 
 ## 6. UAT manual per role
 
-- **Pelanggan**: buka `/`, `/layanan`, `/tarif`, `/cek-status`; lacak tiket
-  lewat QR nota tanpa mengetik; kirim testimoni; tautan WhatsApp terisi pesan.
-- **Admin/kasir**: terima unit baru (tiket otomatis), cetak nota + QR, buat
-  invoice, catat pembayaran, kirim update status ke WhatsApp pelanggan.
+- **Pelanggan**: buka `/`, `/layanan`, `/tarif`, `/cek-status`; ajukan booking dari
+  `/booking`; lacak tiket lewat QR nota tanpa mengetik; cek garansi tiket yang
+  sudah diserahkan; kirim testimoni; tautan WhatsApp terisi pesan.
+- **Admin/kasir**: terima unit baru (tiket otomatis), cetak nota + QR, konversi
+  booking menjadi order, buat invoice, catat pembayaran, kirim update status ke
+  WhatsApp pelanggan.
 - **Teknisi**: buka order yang ditugaskan, isi diagnosa + estimasi, unggah foto
-  sebelum/sesudah, ubah status. Pastikan field lain tidak bisa diubah.
+  sebelum/sesudah, ubah status. Pastikan field lain tidak bisa diubah dan menu
+  Konten/Tarif tidak muncul.
 - **Owner**: buat akun staf baru, atur izin, reset password, cek dashboard,
-  lihat audit log, dan pastikan tidak bisa menonaktifkan owner terakhir.
+  setujui usulan tarif, ubah hero/layanan/galeri di `/admin/konten`, lihat audit
+  log, dan pastikan tidak bisa menonaktifkan owner terakhir.
 
 ## 7. Batasan yang diketahui
 
