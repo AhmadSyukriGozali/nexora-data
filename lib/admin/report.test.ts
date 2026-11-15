@@ -1,0 +1,124 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  buildReportLines,
+  isMonthKey,
+  monthBounds,
+  recentMonths,
+  reportToCsv,
+  technicianSummary,
+  type ReportInvoice,
+} from "./report";
+
+const baseInvoice: ReportInvoice = {
+  invoiceNumber: "INV-2611-001",
+  issuedAt: "2026-11-14T05:00:00.000Z",
+  status: "lunas",
+  totalAmount: 500_000,
+  ticketNumber: "NXD-2611-001-K9M4",
+  customerName: "Budi, Santoso",
+  technicianName: "Andi",
+  items: [
+    { quantity: 2, unitPrice: 150_000, sparepartId: "part-1", unitCost: 100_000 },
+    { quantity: 1, unitPrice: 200_000, sparepartId: null, unitCost: 0 },
+  ],
+};
+
+describe("monthBounds", () => {
+  it("menutup akhir Desember ke Januari tahun berikutnya", () => {
+    const bounds = monthBounds("2026-12");
+    expect(bounds.startIso).toBe("2026-11-30T17:00:00.000Z");
+    expect(bounds.endIso).toBe("2026-12-31T17:00:00.000Z");
+  });
+
+  it("memakai batas zona Asia/Jakarta (+07:00)", () => {
+    const bounds = monthBounds("2026-01");
+    expect(bounds.startIso).toBe("2025-12-31T17:00:00.000Z");
+    expect(bounds.endIso).toBe("2026-01-31T17:00:00.000Z");
+  });
+
+  it("memvalidasi format bulan", () => {
+    expect(isMonthKey("2026-11")).toBe(true);
+    expect(isMonthKey("2026-13")).toBe(false);
+    expect(isMonthKey("2026-1")).toBe(false);
+  });
+});
+
+describe("recentMonths", () => {
+  it("mulai dari bulan berjalan dan mundur melewati pergantian tahun", () => {
+    const months = recentMonths(3, new Date("2026-02-10T05:00:00.000Z"));
+    expect(months.map((month) => month.value)).toEqual([
+      "2026-02",
+      "2026-01",
+      "2025-12",
+    ]);
+    expect(months[0].label).toBe("Februari 2026");
+  });
+});
+
+describe("buildReportLines", () => {
+  it("memakai snapshot modal saat item dibuat", () => {
+    const [line] = buildReportLines([baseInvoice]);
+    expect(line.cost).toBe(200_000);
+    expect(line.profit).toBe(300_000);
+    expect(line.serviceRevenue).toBe(200_000);
+    expect(line.serviceProfit).toBe(200_000);
+    expect(line.sparepartRevenue).toBe(300_000);
+    expect(line.sparepartProfit).toBe(100_000);
+  });
+
+  it("membiarkan modal kosong bila snapshot tidak ada", () => {
+    const [line] = buildReportLines([
+      {
+        ...baseInvoice,
+        items: [{ quantity: 1, unitPrice: 150_000, sparepartId: "part-1", unitCost: null }],
+      },
+    ]);
+    expect(line.cost).toBeNull();
+    expect(line.profit).toBeNull();
+    expect(line.sparepartProfit).toBeNull();
+  });
+});
+
+describe("technicianSummary", () => {
+  it("mengelompokkan order selesai per teknisi", () => {
+    const summary = technicianSummary([
+      { technicianName: "Andi", totalAmount: 300_000 },
+      { technicianName: "Andi", totalAmount: 200_000 },
+      { technicianName: "Sari", totalAmount: 400_000 },
+      { technicianName: null, totalAmount: 50_000 },
+    ]);
+
+    expect(summary).toEqual([
+      { name: "Andi", orders: 2, total: 500_000 },
+      { name: "Sari", orders: 1, total: 400_000 },
+      { name: "Tanpa teknisi", orders: 1, total: 50_000 },
+    ]);
+  });
+});
+
+describe("reportToCsv", () => {
+  it("mengutip sel yang mengandung koma dan menulis header", () => {
+    const csv = reportToCsv(buildReportLines([baseInvoice]));
+    const [header, row] = csv.split("\r\n");
+    expect(header).toBe(
+      "Nomor invoice,Tanggal,Tiket,Pelanggan,Teknisi,Omzet,Modal,Laba kotor,Omzet Jasa,Omzet Part,Laba Jasa,Laba Part,Status",
+    );
+    expect(row).toContain('"Budi, Santoso"');
+    expect(row.startsWith("INV-2611-001,2026-11-14,")).toBe(true);
+    expect(row).toContain(",500000,200000,300000,200000,300000,200000,100000,lunas");
+  });
+
+  it("mengosongkan modal dan laba bila belum tercatat", () => {
+    const csv = reportToCsv(
+      buildReportLines([
+        {
+          ...baseInvoice,
+          items: [{ quantity: 1, unitPrice: 150_000, sparepartId: "part-1", unitCost: null }],
+        },
+      ]),
+    );
+    expect(csv.split("\r\n")[1].endsWith(",lunas")).toBe(true);
+    expect(csv).toContain("NXD-2611-001-K9M4");
+  });
+});
