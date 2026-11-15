@@ -2,9 +2,12 @@
 
 import {
   Bell,
+  CalendarCheck,
+  ChartColumn,
   ClipboardList,
   FileText,
   LayoutDashboard,
+  LayoutTemplate,
   LogOut,
   Menu,
   MessageSquareQuote,
@@ -13,6 +16,7 @@ import {
   PanelLeftOpen,
   Smartphone,
   ShieldCheck,
+  Tags,
   Users,
   UsersRound,
   Wrench,
@@ -63,6 +67,12 @@ const NAV: NavGroup[] = [
         module: "orders",
         ownerAdminOnly: true,
       },
+      {
+        href: "/admin/booking",
+        label: "Booking",
+        icon: CalendarCheck,
+        module: "bookings",
+      },
       { href: "/admin/pelanggan", label: "Pelanggan", icon: Users, module: "customers" },
       { href: "/admin/perangkat", label: "Perangkat", icon: Smartphone, module: "devices" },
     ],
@@ -71,6 +81,7 @@ const NAV: NavGroup[] = [
     label: "Keuangan & stok",
     items: [
       { href: "/admin/invoice", label: "Invoice", icon: FileText, module: "invoices" },
+      { href: "/admin/tarif", label: "Tarif", icon: Tags, module: "rates" },
       { href: "/admin/sparepart", label: "Sparepart", icon: Package, module: "spareparts" },
       { href: "/admin/garansi", label: "Garansi", icon: ShieldCheck, module: "warranties" },
     ],
@@ -84,6 +95,19 @@ const NAV: NavGroup[] = [
         icon: MessageSquareQuote,
         module: "testimonials",
         badge: "testimonials",
+      },
+      {
+        href: "/admin/konten",
+        label: "Konten",
+        icon: LayoutTemplate,
+        module: "content",
+      },
+      {
+        href: "/admin/laporan",
+        label: "Laporan",
+        icon: ChartColumn,
+        module: "dashboard",
+        ownerOnly: true,
       },
       {
         href: "/admin/staf",

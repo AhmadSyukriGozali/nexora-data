@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { MODULES } from "@/lib/admin/access";
 import { normalizeEquipment } from "@/lib/admin/equipment";
+import { validateImageUrl } from "@/lib/site-content";
 import { isTicketNumber } from "@/lib/tickets/ticket-number";
 
 /** Normalisasi nomor HP Indonesia menjadi digit saja (contoh: +62 815 → 0815). */
@@ -325,6 +326,128 @@ export const testimonialsQuerySchema = z.strictObject({
 });
 
 // ---------------------------------------------------------------------------
+// Konten situs publik (hero, layanan, galeri)
+// ---------------------------------------------------------------------------
+// Gambar hanya boleh path lokal atau URL publik bucket galeri milik env.
+const imageUrlSchema = (message = "URL gambar tidak diizinkan") =>
+  z.string().trim().max(400).refine(validateImageUrl, message);
+
+const serviceKindSchema = z.enum(["utama", "tambahan", "detail"]);
+
+// Path lokal atau https; "//host" ditolak karena bukan tautan internal.
+const serviceHrefSchema = z
+  .string()
+  .trim()
+  .max(200)
+  .regex(/^(?!\/\/)(\/|https:\/\/)/, "Tautan harus path lokal atau https://");
+
+export const heroUpdateSchema = z.strictObject({
+  eyebrow: z.string().trim().min(1).max(80),
+  title: z.string().trim().min(1).max(90),
+  subtitle: z.string().trim().min(1).max(300),
+  badge_1: z.string().trim().min(1).max(60).nullish(),
+  badge_2: z.string().trim().min(1).max(60).nullish(),
+  badge_3: z.string().trim().min(1).max(60).nullish(),
+  image_url: imageUrlSchema(),
+  image_alt: z.string().trim().min(1).max(160),
+});
+
+const serviceOfferingFields = {
+  kind: serviceKindSchema,
+  slug: z
+    .string()
+    .trim()
+    .regex(
+      /^[a-z0-9-]{1,40}$/,
+      "Slug hanya huruf kecil, angka, dan tanda hubung",
+    ),
+  title: z.string().trim().min(1).max(80),
+  description: z.string().trim().max(300).nullish(),
+  href: serviceHrefSchema.nullish(),
+  image_url: imageUrlSchema().nullish(),
+  image_alt: z.string().trim().min(1).max(160).nullish(),
+  sort_order: z.number().int().min(0).max(9999),
+  is_active: z.boolean(),
+};
+
+export const serviceOfferingCreateSchema = z
+  .strictObject({
+    ...serviceOfferingFields,
+    sort_order: serviceOfferingFields.sort_order.default(0),
+    is_active: serviceOfferingFields.is_active.default(true),
+  })
+  .superRefine((value, ctx) => {
+    if (value.kind === "detail") {
+      if (!value.image_url) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["image_url"],
+          message: "Blok detail wajib punya foto",
+        });
+      }
+      if (!value.image_alt) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["image_alt"],
+          message: "Blok detail wajib punya teks alt foto",
+        });
+      }
+    } else if (!value.href) {
+      // Kartu utama & tambahan dirender sebagai <Link>, href kosong = tautan mati.
+      ctx.addIssue({
+        code: "custom",
+        path: ["href"],
+        message: "Kartu layanan wajib punya tautan",
+      });
+    }
+
+    if (
+      value.kind !== "tambahan" &&
+      !deviceTypeSchema.safeParse(value.slug).success
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["slug"],
+        message: "Slug harus hp, laptop, pc, atau printer",
+      });
+    }
+  });
+
+// PATCH parsial sengaja tanpa aturan lintas-field maupun default: konsistensi
+// akhir (foto & tautan wajib) dijaga check constraint DB, yang dipetakan ke 422.
+// Default sort_order/is_active hanya di create — kalau ikut di sini, PATCH satu
+// judul akan diam-diam mengurutkan ulang dan mengaktifkan kembali baris.
+export const serviceOfferingUpdateSchema = z
+  .strictObject(serviceOfferingFields)
+  .partial();
+
+const galleryItemFields = {
+  device: deviceTypeSchema,
+  device_model: z.string().trim().min(1).max(60),
+  title: z.string().trim().min(1).max(90),
+  complaint: z.string().trim().min(1).max(300),
+  solution: z.string().trim().min(1).max(300),
+  duration: z.string().trim().min(1).max(30),
+  before_url: imageUrlSchema("URL foto sebelum tidak diizinkan"),
+  before_alt: z.string().trim().min(1).max(160),
+  after_url: imageUrlSchema("URL foto sesudah tidak diizinkan"),
+  after_alt: z.string().trim().min(1).max(160),
+  sort_order: z.number().int().min(0).max(9999),
+  is_active: z.boolean(),
+};
+
+export const galleryItemCreateSchema = z.strictObject({
+  ...galleryItemFields,
+  sort_order: galleryItemFields.sort_order.default(0),
+  is_active: galleryItemFields.is_active.default(true),
+});
+
+// Sama seperti layanan: PATCH tidak boleh membawa default sort_order/is_active.
+export const galleryItemUpdateSchema = z
+  .strictObject(galleryItemFields)
+  .partial();
+
+// ---------------------------------------------------------------------------
 // Endpoint publik
 // ---------------------------------------------------------------------------
 const ticketNumberSchema = z
@@ -335,10 +458,57 @@ const ticketNumberSchema = z
 
 export const publicServiceStatusSchema = z.strictObject({
   ticket_number: ticketNumberSchema,
-  phone_last4: z
+});
+
+export const publicWarrantySchema = z.strictObject({
+  ticket_number: ticketNumberSchema,
+});
+
+// Booking publik sebelum unit diterima.
+export const bookingMethodSchema = z.enum(["datang", "panggil", "jemput"]);
+
+export const bookingStatusSchema = z.enum([
+  "baru",
+  "dikonfirmasi",
+  "dijadwalkan",
+  "dibatalkan",
+]);
+
+export const publicBookingSchema = z.strictObject({
+  full_name: z.string().trim().min(2).max(80),
+  phone: phoneSchema,
+  device_type: deviceTypeSchema,
+  brand: z.string().trim().max(80).optional(),
+  model: z.string().trim().max(120).optional(),
+  complaint: z.string().trim().min(10).max(2000),
+  method: bookingMethodSchema,
+});
+
+export const bookingUpdateSchema = z.strictObject({
+  status: bookingStatusSchema.optional(),
+  note: z.string().trim().max(500).nullish(),
+});
+
+export const rateKindSchema = z.enum(["keluhan", "tabel"]);
+
+export const rateChangeSchema = z.strictObject({
+  rate_id: uuidSchema.nullish(),
+  kind: rateKindSchema,
+  device_type: deviceTypeSchema,
+  label: z.string().trim().min(1, "Label wajib diisi").max(120),
+  price_label: z
     .string()
     .trim()
-    .regex(/^[0-9]{4}$/, "Isi 4 digit terakhir nomor HP"),
+    .min(1, "Harga wajib diisi")
+    .max(60, "Harga maksimal 60 karakter"),
+  detail: z.string().trim().max(400).nullish(),
+  sort_order: z.number().int().min(0).max(9999).default(0),
+  is_active: z.boolean().default(true),
+});
+
+export const rateDecisionSchema = z.strictObject({
+  action: z.enum(["setujui", "tolak"]),
+  note: z.string().trim().max(300).nullish(),
 });
 
 export const publicTestimonialSchema = z.strictObject({

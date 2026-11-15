@@ -7,12 +7,15 @@ import type { StaffRole } from "./types";
 export const MODULES = [
   "dashboard",
   "orders",
+  "bookings",
   "customers",
   "devices",
   "invoices",
+  "rates",
   "spareparts",
   "warranties",
   "testimonials",
+  "content",
 ] as const;
 
 export type Module = (typeof MODULES)[number];
@@ -20,23 +23,29 @@ export type Module = (typeof MODULES)[number];
 export const MODULE_LABELS: Record<Module, string> = {
   dashboard: "Ringkasan",
   orders: "Order Servis",
+  bookings: "Booking",
   customers: "Pelanggan",
   devices: "Perangkat",
   invoices: "Invoice",
+  rates: "Tarif",
   spareparts: "Sparepart",
   warranties: "Garansi",
   testimonials: "Testimoni",
+  content: "Konten",
 };
 
 export const MODULE_PATHS: Record<Module, string> = {
   dashboard: "/admin",
   orders: "/admin/order",
+  bookings: "/admin/booking",
   customers: "/admin/pelanggan",
   devices: "/admin/perangkat",
   invoices: "/admin/invoice",
+  rates: "/admin/tarif",
   spareparts: "/admin/sparepart",
   warranties: "/admin/garansi",
   testimonials: "/admin/testimoni",
+  content: "/admin/konten",
 };
 
 export type PermissionAction = "view" | "manage" | "delete";
@@ -107,10 +116,11 @@ export const PRESETS: Record<
   },
   kasir: {
     label: "Kasir",
-    description: "Fokus tagihan, pembayaran, dan data pelanggan.",
+    description: "Fokus tagihan, pembayaran, data pelanggan, dan booking.",
     permissions: build({
       dashboard: {},
       orders: {},
+      bookings: { manage: true },
       customers: { manage: true },
       devices: {},
       invoices: { manage: true },
@@ -124,12 +134,15 @@ export const PRESETS: Record<
     permissions: build({
       dashboard: {},
       orders: { manage: true },
+      bookings: { manage: true },
       customers: { manage: true },
       devices: { manage: true },
       invoices: { manage: true },
+      rates: { manage: true },
       spareparts: { manage: true },
       warranties: { manage: true },
       testimonials: { manage: true },
+      content: { manage: true },
     }),
   },
 };
