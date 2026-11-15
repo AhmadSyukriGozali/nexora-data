@@ -12,7 +12,7 @@ Roadmap ini mengurutkan pekerjaan berdasarkan dependensi. Ini bukan klaim status
 | 3 — Auth & role | Done | Owner/admin/teknisi, izin per modul, assignment teknisi, audit |
 | 4 — Operasional tiket | Done | Penerimaan, diagnosa, sparepart, status, garansi, foto before-after |
 | 5 — Tracking, QR, notifikasi | Done | Tracking publik, masking, rate limit shared-store, QR nota, WhatsApp |
-| 6 — Booking & website publik | Partial | Booking, konversi, cek status, cek garansi, dan galeri before-after selesai; performance audit tersisa |
+| 6 - Booking & website publik | Done | Booking, konversi, cek status, cek garansi, galeri before-after, dan performance audit selesai |
 | 7 — CMS, laporan, approval | Done | CMS hero/layanan/galeri (migrasi `018`) selesai; laporan, KPI, ekspor, dan approval tarif sudah lebih dulu |
 | 8 — Quality gate | Partial | lint/tsc/unit test/build hijau; UAT manual, security matrix, dan backup rehearsal belum |
 
@@ -91,7 +91,8 @@ Roadmap ini mengurutkan pekerjaan berdasarkan dependensi. Ini bukan klaim status
 - [x] FAQ, Tentang Kami, garansi.
 - [x] Galeri before-after dan ulasan.
 - [x] SEO lokal dan LocalBusiness JSON-LD.
-- [ ] Responsif dan performance audit.
+- [x] Performance audit (lihat `docs/runbooks/2026-11-15-perf-audit.md`).
+- [ ] Uji responsif manual (masuk checklist Phase 8).
 
 ## Phase 7 — CMS, laporan, dan approval
 

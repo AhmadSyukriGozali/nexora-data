@@ -74,12 +74,12 @@ export function SiteHeader() {
             className="flex shrink-0 items-center gap-2.5"
             aria-label={`${site.name}, beranda`}
           >
+            {/* Tanpa priority: gambar hero yang mengambil slot preload LCP. */}
             <Image
               src="/brand/logo-mark.png"
               alt=""
               width={184}
               height={232}
-              priority
               className={cn(
                 "w-auto transition-[height] duration-300",
                 shrunk ? "h-7" : "h-8",
@@ -182,7 +182,6 @@ export function SiteHeader() {
               alt=""
               width={184}
               height={232}
-              priority
               className="h-7 w-auto"
             />
             <span className="font-display text-[16px] font-semibold tracking-tight text-ink">
