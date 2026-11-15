@@ -1,0 +1,270 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+
+import { waLink } from "@/lib/site";
+
+const deviceOptions = [
+  { value: "hp", label: "HP" },
+  { value: "laptop", label: "Laptop" },
+  { value: "pc", label: "PC / Desktop" },
+  { value: "printer", label: "Printer" },
+];
+
+const methods = [
+  {
+    value: "datang",
+    label: "Datang ke toko",
+    hint: "Antar sendiri saat jam operasional.",
+  },
+  {
+    value: "panggil",
+    label: "Panggil teknisi",
+    hint: "Untuk servis di lokasi, sesuai jadwal yang disepakati.",
+  },
+  {
+    value: "jemput",
+    label: "Kurir jemput-antar",
+    hint: "Perangkat dijemput dan diantar kembali.",
+  },
+];
+
+const fieldClass =
+  "w-full border border-white/12 bg-white/[0.06] px-4 py-3.5 text-[16px] " +
+  "text-white placeholder:text-dim transition-colors " +
+  "focus:border-electric focus:bg-white/[0.1]";
+
+export function BookingForm() {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [reference, setReference] = useState<string | null>(null);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setError(null);
+
+    const form = new FormData(event.currentTarget);
+    const payload = {
+      full_name: String(form.get("full_name") ?? "").trim(),
+      phone: String(form.get("phone") ?? "").trim(),
+      device_type: String(form.get("device_type") ?? ""),
+      brand: String(form.get("brand") ?? "").trim(),
+      model: String(form.get("model") ?? "").trim(),
+      complaint: String(form.get("complaint") ?? "").trim(),
+      method: String(form.get("method") ?? ""),
+    };
+
+    try {
+      const response = await fetch("/api/public/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const result = (await response.json().catch(() => null)) as
+        | { data?: { reference?: string }; error?: { message?: string } }
+        | null;
+
+      setBusy(false);
+
+      if (!response.ok || !result?.data?.reference) {
+        setError(
+          result?.error?.message ??
+            "Booking gagal dikirim. Coba lagi beberapa saat.",
+        );
+        return;
+      }
+
+      setReference(result.data.reference);
+    } catch {
+      setBusy(false);
+      setError("Tidak bisa menghubungi server. Periksa koneksi internet.");
+    }
+  }
+
+  if (reference) {
+    return (
+      <div className="border border-electric/40 bg-electric/10 p-6 sm:p-8">
+        <p className="text-[13px] font-semibold uppercase tracking-[0.2em] text-electric-soft">
+          Booking diterima
+        </p>
+        <p className="mt-3 font-mono text-[22px] tracking-[0.06em] text-chrome">
+          {reference}
+        </p>
+        <p className="mt-3 max-w-[46ch] text-[15px] leading-relaxed text-dim">
+          Simpan nomor referensi ini. Admin menghubungi lewat WhatsApp untuk
+          konfirmasi jadwal dan kelengkapan perangkat.
+        </p>
+        <a
+          href={waLink(
+            `Halo Nexora Data, saya sudah booking servis dengan referensi ${reference}.`,
+          )}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-6 inline-flex bg-electric px-6 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-white hover:text-ink"
+        >
+          Konfirmasi via WhatsApp
+        </a>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="grid gap-5">
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-2">
+          <label htmlFor="full_name" className="text-[15px] font-medium text-dim">
+            Nama
+          </label>
+          <input
+            id="full_name"
+            name="full_name"
+            type="text"
+            required
+            minLength={2}
+            maxLength={80}
+            autoComplete="name"
+            placeholder="Nama lengkap"
+            className={fieldClass}
+          />
+        </div>
+
+        <div className="grid gap-2">
+          <label htmlFor="phone" className="text-[15px] font-medium text-dim">
+            Nomor WhatsApp
+          </label>
+          <input
+            id="phone"
+            name="phone"
+            type="tel"
+            required
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="0812xxxxxxx"
+            className={fieldClass}
+          />
+        </div>
+
+        <div className="grid gap-2">
+          <label
+            htmlFor="device_type"
+            className="text-[15px] font-medium text-dim"
+          >
+            Perangkat
+          </label>
+          <select
+            id="device_type"
+            name="device_type"
+            required
+            defaultValue=""
+            className={`${fieldClass} appearance-none`}
+          >
+            <option value="" disabled className="text-ink">
+              Pilih perangkat
+            </option>
+            {deviceOptions.map((device) => (
+              <option key={device.value} value={device.value} className="text-ink">
+                {device.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid gap-2">
+            <label htmlFor="brand" className="text-[15px] font-medium text-dim">
+              Merek
+            </label>
+            <input
+              id="brand"
+              name="brand"
+              type="text"
+              maxLength={80}
+              placeholder="Asus"
+              className={fieldClass}
+            />
+          </div>
+          <div className="grid gap-2">
+            <label htmlFor="model" className="text-[15px] font-medium text-dim">
+              Tipe
+            </label>
+            <input
+              id="model"
+              name="model"
+              type="text"
+              maxLength={120}
+              placeholder="A416"
+              className={fieldClass}
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="grid gap-2">
+        <label htmlFor="complaint" className="text-[15px] font-medium text-dim">
+          Keluhan
+        </label>
+        <textarea
+          id="complaint"
+          name="complaint"
+          required
+          rows={4}
+          minLength={10}
+          maxLength={2000}
+          placeholder="Contoh: laptop menyala tapi layar blank sejak kena air"
+          className={`${fieldClass} resize-y`}
+        />
+      </div>
+
+      <fieldset className="grid gap-3">
+        <legend className="text-[15px] font-medium text-dim">
+          Metode layanan
+        </legend>
+        <div className="grid gap-2 sm:grid-cols-3">
+          {methods.map((method, index) => (
+            <label
+              key={method.value}
+              className="flex cursor-pointer flex-col gap-1 border border-white/12 bg-white/[0.04] p-3 text-[14px] text-dim transition-colors has-[:checked]:border-electric has-[:checked]:bg-electric/10"
+            >
+              <span className="flex items-center gap-2 font-semibold text-chrome">
+                <input
+                  type="radio"
+                  name="method"
+                  value={method.value}
+                  required
+                  defaultChecked={index === 0}
+                  className="accent-electric"
+                />
+                {method.label}
+              </span>
+              <span className="leading-snug">{method.hint}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <button
+          type="submit"
+          disabled={busy}
+          className="bg-electric px-6 py-4 text-[15px] font-semibold text-white transition-colors hover:bg-white hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {busy ? "Mengirim…" : "Kirim booking"}
+        </button>
+        <p className="max-w-[46ch] text-[13px] leading-relaxed text-dim">
+          Nomor referensi muncul setelah terkirim. Pengiriman dibatasi untuk
+          mencegah spam.
+        </p>
+      </div>
+
+      {error ? (
+        <p
+          role="alert"
+          className="border border-red-400/40 bg-red-400/10 px-4 py-3 text-[15px] leading-relaxed text-red-200"
+        >
+          {error}
+        </p>
+      ) : null}
+    </form>
+  );
+}
