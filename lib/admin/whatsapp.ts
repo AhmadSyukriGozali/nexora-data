@@ -33,7 +33,6 @@ export function orderStatusMessage(order: Order): string {
     ? `${order.device.brand} ${order.device.model}`.trim()
     : "perangkat Anda";
   const name = order.customer?.full_name ?? "Bapak/Ibu";
-  const last4 = (order.customer?.phone ?? "").replace(/\D/g, "").slice(-4);
 
   return [
     `Halo ${name}, update servis ${device} Anda di ${site.name}.`,
@@ -43,7 +42,7 @@ export function orderStatusMessage(order: Order): string {
     "",
     STATUS_MESSAGES[order.status],
     "",
-    `Cek progres: ${trackingUrl(order.ticket_number, last4)}`,
+    `Cek progres: ${trackingUrl(order.ticket_number)}`,
     "Balas pesan ini kalau ada pertanyaan.",
   ].join("\n");
 }

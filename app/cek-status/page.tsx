@@ -4,6 +4,7 @@ import Link from "next/link";
 import { OrderStatusChecker } from "@/components/order-status-checker";
 import { Reveal } from "@/components/reveal";
 import { TestimonialForm } from "@/components/testimonial-form";
+import { WarrantyChecker } from "@/components/warranty-checker";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Section } from "@/components/ui/section";
 import { site, waDefault } from "@/lib/site";
@@ -12,12 +13,12 @@ import { TICKET_NUMBER_PLACEHOLDER } from "@/lib/tickets/ticket-number";
 export const metadata: Metadata = {
   title: "Cek Status Servis",
   description:
-    "Lacak progres servis HP, laptop, PC, atau printer di Nexora Data. Masukkan nomor tiket dan 4 digit terakhir nomor HP untuk melihat status terbaru.",
+    "Lacak progres servis HP, laptop, PC, atau printer di Nexora Data dan cek masa garansi dengan nomor tiket.",
   alternates: { canonical: "/cek-status" },
   openGraph: {
     title: "Cek Status Servis · Nexora Data",
     description:
-      "Masukkan nomor tiket dan 4 digit terakhir nomor HP untuk melihat progres perbaikan perangkat Anda.",
+      "Masukkan nomor tiket untuk melihat progres perbaikan perangkat Anda.",
     url: "/cek-status",
   },
 };
@@ -74,8 +75,7 @@ export default function CekStatusPage() {
             <Reveal delay={120}>
               <p className="mt-6 max-w-[48ch] text-[18px] leading-relaxed text-dim md:text-[19px]">
                 Lihat sudah sampai mana perangkat Anda dikerjakan. Cukup
-                masukkan nomor tiket dan 4 digit terakhir nomor HP yang dipakai
-                saat servis.
+                masukkan nomor tiket yang tertera di nota servis.
               </p>
             </Reveal>
 
@@ -165,6 +165,53 @@ export default function CekStatusPage() {
                 untuk detailnya.
               </p>
             </div>
+          </Reveal>
+        </div>
+      </Section>
+
+      <Section id="garansi" tone="navy" className="section-pad border-b border-white/10">
+        <div className="container-page grid gap-12 md:grid-cols-12 md:gap-x-14">
+          <div className="md:col-span-5">
+            <Reveal>
+              <p className="text-[13px] font-semibold uppercase tracking-[0.2em] text-electric-soft">
+                Garansi
+              </p>
+            </Reveal>
+
+            <Reveal delay={60}>
+              <h2 className="mt-4 font-display text-[clamp(1.8rem,3.4vw,3rem)] font-semibold tracking-[-0.02em] text-chrome">
+                Cek masa garansi
+              </h2>
+            </Reveal>
+
+            <Reveal delay={120}>
+              <p className="mt-5 max-w-[46ch] text-[16px] leading-relaxed text-dim">
+                Garansi menutup jasa pemasangan dan part yang kami sediakan.
+                Masukkan nomor tiket servis untuk melihat tanggal mulai,
+                tanggal berakhir, dan syaratnya.
+              </p>
+            </Reveal>
+
+            <Reveal delay={180}>
+              <ul className="mt-8 space-y-3 border-l-2 border-electric pl-5 text-[14px] leading-relaxed text-dim">
+                <li>
+                  Hanya tiket yang tercatat di sistem yang bisa dicek. Nota
+                  kertas lama di luar sistem perlu ditanyakan ke admin.
+                </li>
+                <li>
+                  Kalau masalah yang sama muncul kembali selama masa garansi,
+                  ajukan klaim lewat WhatsApp dengan menyebutkan nomor tiket.
+                </li>
+                <li>
+                  Kerusakan baru akibat jatuh atau cairan tidak termasuk
+                  cakupan garansi.
+                </li>
+              </ul>
+            </Reveal>
+          </div>
+
+          <Reveal delay={140} className="md:col-span-7">
+            <WarrantyChecker />
           </Reveal>
         </div>
       </Section>

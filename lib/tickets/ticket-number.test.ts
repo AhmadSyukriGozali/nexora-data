@@ -6,8 +6,8 @@ describe("isTicketNumber", () => {
     expect(isTicketNumber("NXD-2611-001-K9M4")).toBe(true);
   });
 
-  it("menerima format lama", () => {
-    expect(isTicketNumber("NXD-2611-0001")).toBe(true);
+  it("menolak format lama tanpa token", () => {
+    expect(isTicketNumber("NXD-2611-0001")).toBe(false);
   });
 
   it("menormalkan huruf kecil dan spasi", () => {

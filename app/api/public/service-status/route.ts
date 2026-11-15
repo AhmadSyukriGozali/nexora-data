@@ -5,12 +5,10 @@ import { rateLimit } from "@/lib/supabase/rate-limit";
 import { publicServiceStatusSchema } from "@/lib/supabase/schemas";
 
 type OrderRow = {
-  id: string;
   ticket_number: string;
   status: string;
   estimated_finish_at: string | null;
   device_id: string;
-  customer_id: string;
 };
 
 function tooManyRequests(retryAfterSeconds: number) {
@@ -30,9 +28,9 @@ export async function POST(request: Request) {
   const body = await parseBody(request, publicServiceStatusSchema);
   if ("error" in body) return body.error;
 
-  const { ticket_number, phone_last4 } = body.data;
+  const { ticket_number } = body.data;
 
-  // Batasi juga per tiket agar satu tiket tidak bisa ditebak berkali-kali.
+  // Batasi juga per tiket agar nomor tiket tidak bisa ditebak berkali-kali.
   const ticketLimit = await rateLimit(
     `status:ticket:${ticket_number}`,
     10,
@@ -44,9 +42,7 @@ export async function POST(request: Request) {
 
   const { data: order, error: orderError } = await supabase
     .from("service_orders")
-    .select(
-      "id, ticket_number, status, estimated_finish_at, device_id, customer_id",
-    )
+    .select("ticket_number, status, estimated_finish_at, device_id")
     .eq("ticket_number", ticket_number)
     .maybeSingle<OrderRow>();
 
@@ -56,32 +52,7 @@ export async function POST(request: Request) {
   }
 
   if (!order) {
-    return jsonError(
-      "Data servis tidak ditemukan. Periksa nomor tiket dan 4 digit terakhir nomor HP.",
-      404,
-    );
-  }
-
-  const { data: customer, error: customerError } = await supabase
-    .from("customers")
-    .select("phone")
-    .eq("id", order.customer_id)
-    .maybeSingle<{ phone: string }>();
-
-  if (customerError) {
-    console.error("public service-status customer query:", customerError);
-    return jsonError("Terjadi kesalahan pada server", 500);
-  }
-
-  const phoneMatches =
-    !!customer?.phone && customer.phone.slice(-4) === phone_last4;
-
-  if (!phoneMatches) {
-    // Pesan sama dengan "tiket tidak ada" agar tidak bisa dipakai menebak.
-    return jsonError(
-      "Data servis tidak ditemukan. Periksa nomor tiket dan 4 digit terakhir nomor HP.",
-      404,
-    );
+    return jsonError("Data servis tidak ditemukan. Periksa nomor tiket.", 404);
   }
 
   const { data: device, error: deviceError } = await supabase
