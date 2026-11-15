@@ -1,0 +1,39 @@
+import { revalidateTag } from "next/cache";
+
+import { logAudit } from "@/lib/admin/audit";
+import { getStaffSession, requirePermission } from "@/lib/supabase/auth";
+import { dbErrorResponse, jsonError, jsonOk, parseBody } from "@/lib/supabase/http";
+import { galleryItemCreateSchema } from "@/lib/supabase/schemas";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+
+export async function POST(request: Request) {
+  const session = await getStaffSession();
+  if (!session) return jsonError("Tidak terautentikasi", 401);
+
+  const forbidden = requirePermission(session, "content", "manage");
+  if (forbidden) return forbidden;
+
+  const body = await parseBody(request, galleryItemCreateSchema);
+  if ("error" in body) return body.error;
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("gallery_items")
+    .insert(body.data)
+    .select("*")
+    .single();
+
+  const mapped = dbErrorResponse(error);
+  if (mapped) return mapped;
+
+  await logAudit({
+    action: "content.gallery.create",
+    entity: "gallery_items",
+    entityId: data.id,
+    metadata: { title: data.title },
+  });
+
+  revalidateTag("site-content", "max");
+
+  return jsonOk(data, 201);
+}

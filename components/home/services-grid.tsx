@@ -1,61 +1,13 @@
-import {
-  ArrowUpRight,
-  Building2,
-  Database,
-  Laptop,
-  Monitor,
-  Printer,
-  Smartphone,
-  Wifi,
-  Wrench,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { Reveal } from "@/components/reveal";
 import { Section } from "@/components/ui/section";
+import { serviceIcon, type ServiceOffering } from "@/lib/site-content";
 
-type ServiceCard = {
-  title: string;
-  description: string;
-  icon: LucideIcon;
-  href: string;
-};
+export async function ServicesGrid({ services }: { services: ServiceOffering[] }) {
+  const cards = services.filter((item) => item.kind === "utama");
+  const extras = services.filter((item) => item.kind === "tambahan");
 
-const devices: ServiceCard[] = [
-  {
-    title: "Servis HP",
-    description: "Layar, baterai, konektor, sampai perbaikan board.",
-    icon: Smartphone,
-    href: "/layanan#hp",
-  },
-  {
-    title: "Servis Laptop",
-    description: "Layar, keyboard, engsel, upgrade RAM dan SSD.",
-    icon: Laptop,
-    href: "/layanan#laptop",
-  },
-  {
-    title: "Servis PC",
-    description: "Tidak menyala, panas berlebih, rakit, dan upgrade.",
-    icon: Monitor,
-    href: "/layanan#pc",
-  },
-  {
-    title: "Servis Printer",
-    description: "Head bergaris, kertas macet, tinta, dan board.",
-    icon: Printer,
-    href: "/layanan#printer",
-  },
-];
-
-const extraServices = [
-  { label: "Pemulihan data", icon: Database, href: "/layanan" },
-  { label: "Jaringan & network", icon: Wifi, href: "/kontak" },
-  { label: "Maintenance & upgrade", icon: Wrench, href: "/layanan" },
-  { label: "IT support kantor", icon: Building2, href: "/kontak" },
-];
-
-export function ServicesGrid() {
   return (
     <Section id="layanan" tone="paper" className="scroll-mt-24 border-t border-line">
       <div className="container-page section-pad">
@@ -77,46 +29,52 @@ export function ServicesGrid() {
         </div>
 
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {devices.map(({ title, description, icon: Icon, href }, index) => (
-            <li key={title}>
-              <Reveal delay={index * 50} className="h-full">
+          {cards.map(({ title, description, slug, href }, index) => {
+            const Icon = serviceIcon(slug);
+            return (
+              <li key={slug}>
+                <Reveal delay={index * 50} className="h-full">
+                  <Link
+                    href={href}
+                    className="flex h-full flex-col rounded-2xl border border-line bg-white p-5 transition-colors hover:border-ink/25"
+                  >
+                    <Icon
+                      aria-hidden="true"
+                      strokeWidth={1.7}
+                      className="h-7 w-7 text-electric"
+                    />
+                    <h3 className="mt-5 font-display text-[19px] font-semibold text-ink">
+                      {title}
+                    </h3>
+                    <p className="mt-2 text-[14px] leading-relaxed text-ink-soft">
+                      {description}
+                    </p>
+                  </Link>
+                </Reveal>
+              </li>
+            );
+          })}
+        </ul>
+
+        <ul className="mt-6 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+          {extras.map(({ slug, title, href }) => {
+            const Icon = serviceIcon(slug);
+            return (
+              <li key={slug} className="bg-white">
                 <Link
                   href={href}
-                  className="flex h-full flex-col rounded-2xl border border-line bg-white p-5 transition-colors hover:border-ink/25"
+                  className="flex items-center gap-3 px-5 py-4 text-[14px] font-medium text-ink transition-colors hover:bg-paper"
                 >
                   <Icon
                     aria-hidden="true"
                     strokeWidth={1.7}
-                    className="h-7 w-7 text-electric"
+                    className="h-5 w-5 text-ink-soft"
                   />
-                  <h3 className="mt-5 font-display text-[19px] font-semibold text-ink">
-                    {title}
-                  </h3>
-                  <p className="mt-2 text-[14px] leading-relaxed text-ink-soft">
-                    {description}
-                  </p>
+                  {title}
                 </Link>
-              </Reveal>
-            </li>
-          ))}
-        </ul>
-
-        <ul className="mt-6 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-          {extraServices.map(({ label, icon: Icon, href }) => (
-            <li key={label} className="bg-white">
-              <Link
-                href={href}
-                className="flex items-center gap-3 px-5 py-4 text-[14px] font-medium text-ink transition-colors hover:bg-paper"
-              >
-                <Icon
-                  aria-hidden="true"
-                  strokeWidth={1.7}
-                  className="h-5 w-5 text-ink-soft"
-                />
-                {label}
-              </Link>
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ul>
       </div>
     </Section>

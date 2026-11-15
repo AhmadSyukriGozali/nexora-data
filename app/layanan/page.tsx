@@ -3,9 +3,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { Reveal } from "@/components/reveal";
 import { Section } from "@/components/ui/section";
-import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
-import { estimates, type DeviceKey } from "@/lib/content";
+import { BrandWhatsAppIcon } from "@/components/ui/whatsapp-icon";
+import { deviceOrder, type DeviceKey } from "@/lib/content";
+import { getPublicRates } from "@/lib/rates-data";
 import { site, waLink } from "@/lib/site";
+import { getSiteContent } from "@/lib/site-content-data";
 
 export const metadata: Metadata = {
   title: "Layanan Servis HP, Laptop, PC & Printer",
@@ -20,46 +22,16 @@ export const metadata: Metadata = {
   },
 };
 
-type ServiceBlock = {
-  device: DeviceKey;
-  title: string;
-  lead: string;
-  image: string;
-  alt: string;
-};
+export default async function LayananPage() {
+  const [content, rates] = await Promise.all([getSiteContent(), getPublicRates()]);
+  const serviceBlocks = content.services
+    .filter((item) => item.kind === "detail")
+    .sort(
+      (a, b) =>
+        deviceOrder.indexOf(a.slug as DeviceKey) -
+        deviceOrder.indexOf(b.slug as DeviceKey),
+    );
 
-const serviceBlocks: ServiceBlock[] = [
-  {
-    device: "hp",
-    title: "Servis HP",
-    lead: "Dari layar pecah sampai ponsel yang tidak mau menyala setelah kena air. Pengerjaan board dikerjakan di tempat, bukan dikirim ke pihak ketiga.",
-    image: "/images/repair-lab.webp",
-    alt: "Teknisi membuka cangkang ponsel dengan alat presisi di meja kerja",
-  },
-  {
-    device: "laptop",
-    title: "Servis Laptop",
-    lead: "Laptop lambat, layar bergaris, engsel patah, atau mati total. Kami cek dulu apakah perbaikannya masih sepadan dengan harga perangkat.",
-    image: "/images/laptop-repair-tall.webp",
-    alt: "Bagian dalam laptop terbuka memperlihatkan baterai, kipas, dan slot memori",
-  },
-  {
-    device: "pc",
-    title: "Servis PC",
-    lead: "PC rakitan yang tidak menyala, panas berlebih, atau butuh upgrade. Untuk rakit baru, kami bantu pilih part sesuai budget dan kebutuhan.",
-    image: "/images/motherboard-6.webp",
-    alt: "Motherboard komputer dengan soket prosesor dan slot memori terlihat dari dekat",
-  },
-  {
-    device: "printer",
-    title: "Servis Printer",
-    lead: "Cetakan bergaris, kertas macet, tinta tidak keluar, atau printer yang tidak terdeteksi. Kami tangani inkjet, laser, dan multifungsi.",
-    image: "/images/printer-repair.webp",
-    alt: "Teknisi memeriksa bagian dalam printer yang sudah dibuka",
-  },
-];
-
-export default function LayananPage() {
   return (
     <>
       <Section tone="paper" className="page-top">
@@ -78,28 +50,32 @@ export default function LayananPage() {
 
           <Reveal delay={100}>
             <nav aria-label="Layanan per perangkat" className="mt-6 flex flex-wrap gap-2">
-              {serviceBlocks.map((block) => (
-                <a
-                  key={block.device}
-                  href={`#${block.device}`}
-                  className="rounded-full border border-line bg-white px-4 py-2 text-[14px] font-medium text-ink transition-colors hover:border-ink/30"
-                >
-                  {estimates[block.device].label}
-                </a>
-              ))}
+              {serviceBlocks.map((block) => {
+                const device = block.slug as DeviceKey;
+                return (
+                  <a
+                    key={device}
+                    href={`#${device}`}
+                    className="rounded-full border border-line bg-white px-4 py-2 text-[14px] font-medium text-ink transition-colors hover:border-ink/30"
+                  >
+                    {rates.estimates[device].label}
+                  </a>
+                );
+              })}
             </nav>
           </Reveal>
         </div>
       </Section>
 
       {serviceBlocks.map((block, index) => {
-        const data = estimates[block.device];
+        const device = block.slug as DeviceKey;
+        const data = rates.estimates[device];
         const imageFirst = index % 2 === 0;
 
         return (
           <Section
-            key={block.device}
-            id={block.device}
+            key={device}
+            id={device}
             tone="paper"
             className={
               index > 0
@@ -118,8 +94,8 @@ export default function LayananPage() {
                 >
                   <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-paper-deep">
                     <Image
-                      src={block.image}
-                      alt={block.alt}
+                      src={block.imageUrl}
+                      alt={block.imageAlt}
                       fill
                       sizes="(min-width: 768px) 40vw, 100vw"
                       className="object-cover"
@@ -139,7 +115,7 @@ export default function LayananPage() {
                       {block.title}
                     </h2>
                     <p className="mt-3 max-w-[52ch] text-[16px] leading-relaxed text-ink-soft md:text-[17px]">
-                      {block.lead}
+                      {block.description}
                     </p>
                   </Reveal>
 
@@ -171,7 +147,7 @@ export default function LayananPage() {
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-2 rounded-full bg-electric px-5 py-3 text-[14px] font-semibold text-white transition-colors hover:bg-navy"
                       >
-                        <WhatsAppIcon className="h-4 w-4" />
+                        <BrandWhatsAppIcon className="h-4 w-4" />
                         Tanya soal {data.label}
                       </a>
                       <Link
@@ -211,7 +187,7 @@ export default function LayananPage() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-full bg-electric px-6 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-white hover:text-navy"
               >
-                <WhatsAppIcon className="h-5 w-5" />
+                <BrandWhatsAppIcon className="h-5 w-5" />
                 Chat WhatsApp
               </a>
               <a
