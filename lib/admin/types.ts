@@ -23,6 +23,31 @@ export type StockMovementType = "masuk" | "keluar" | "penyesuaian";
 
 export type TestimonialStatus = "menunggu" | "disetujui" | "ditolak";
 
+export type BookingStatus =
+  | "baru"
+  | "dikonfirmasi"
+  | "dijadwalkan"
+  | "dibatalkan";
+
+export type BookingMethod = "datang" | "panggil" | "jemput";
+
+export type Booking = {
+  id: string;
+  reference: string;
+  full_name: string;
+  phone: string;
+  device_type: DeviceType;
+  brand: string | null;
+  model: string | null;
+  complaint: string;
+  method: BookingMethod;
+  status: BookingStatus;
+  note: string | null;
+  order_id: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 export type Customer = {
   id: string;
   full_name: string;
@@ -210,4 +235,41 @@ export type OrderOption = {
   id: string;
   ticket_number: string;
   customer?: { full_name: string } | null;
+};
+
+export type RateKind = "keluhan" | "tabel";
+
+export type Rate = {
+  id: string;
+  kind: RateKind;
+  device_type: DeviceType;
+  label: string;
+  price_label: string;
+  detail: string | null;
+  sort_order: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type RateProposalStatus = "menunggu" | "disetujui" | "ditolak";
+
+export type RateProposal = {
+  id: string;
+  rate_id: string | null;
+  kind: RateKind;
+  device_type: DeviceType;
+  label: string;
+  price_label: string;
+  detail: string | null;
+  sort_order: number;
+  is_active: boolean;
+  status: RateProposalStatus;
+  requested_by: string | null;
+  reviewed_by: string | null;
+  review_note: string | null;
+  created_at: string;
+  reviewed_at: string | null;
+  requester?: { full_name: string } | null;
+  reviewer?: { full_name: string } | null;
 };

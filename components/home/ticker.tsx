@@ -10,7 +10,7 @@ const items = [
   "Servis printer",
   "Pemulihan data",
   "Diagnosa gratis",
-  "Garansi 2 minggu",
+  "Garansi panjang",
 ];
 
 function Row({ duplicate = false }: { duplicate?: boolean }) {

@@ -22,6 +22,7 @@ import {
   MODULES,
   MODULE_LABELS,
   PRESETS,
+  ROLE_PRESETS,
   permissionsToRows,
   rowsToPermissions,
   type Permissions,
@@ -52,6 +53,10 @@ function memberPermissions(member: StaffMember): Permissions {
     ) as Permissions;
   }
   return rowsToPermissions(member.permissions ?? []);
+}
+
+function presetForRole(role: StaffRole): PresetKey {
+  return ROLE_PRESETS[role] ?? "teknisi";
 }
 
 function summary(member: StaffMember): string {
@@ -160,7 +165,8 @@ export function StaffManager({
   const [showForm, setShowForm] = useState(false);
   const [formKey, setFormKey] = useState(0);
   const [mode, setMode] = useState<"password" | "invite">("password");
-  const [preset, setPreset] = useState<PresetKey>("teknisi");
+  const [role, setRole] = useState<StaffRole>("admin");
+  const [preset, setPreset] = useState<PresetKey>("operasional");
   const [draftPermissions, setDraftPermissions] =
     useState<Permissions>(EMPTY_PERMISSIONS);
   const [error, setError] = useState<string | null>(null);
@@ -186,9 +192,11 @@ export function StaffManager({
   const [actionError, setActionError] = useState<string | null>(null);
 
   function openCreate() {
+    const nextPreset = presetForRole("admin");
     setMode("password");
-    setPreset("teknisi");
-    setDraftPermissions(PRESETS.teknisi.permissions);
+    setRole("admin");
+    setPreset(nextPreset);
+    setDraftPermissions(PRESETS[nextPreset].permissions);
     setError(null);
     setFormKey((value) => value + 1);
     setShowForm(true);
@@ -217,7 +225,7 @@ export function StaffManager({
     };
 
     if (mode === "password") payload.password = textValue(form.get("password"));
-    if (role === "admin") {
+    if (role !== "owner") {
       payload.preset = preset;
       payload.permissions = permissionsToRows(draftPermissions);
     }
@@ -259,7 +267,7 @@ export function StaffManager({
     setAccessFor(member);
     setAccessError(null);
     setAccessPermissions(memberPermissions(member));
-    setAccessPreset("teknisi");
+    setAccessPreset(presetForRole(member.role));
   }
 
   async function saveAccess() {
@@ -507,9 +515,18 @@ export function StaffManager({
                 </Field>
                 <Field
                   label="Role"
-                  hint="Izin akun mengikuti preset role. Role admin bisa disesuaikan setelah dibuat."
+                  hint="Izin akun diambil dari preset role ini dan bisa diubah sebelum atau sesudah akun dibuat."
                 >
-                  <select name="role" className={inputClass} defaultValue="admin">
+                  <select
+                    name="role"
+                    className={inputClass}
+                    value={role}
+                    onChange={(event) => {
+                      const next = event.target.value as StaffRole;
+                      setRole(next);
+                      if (next !== "owner") applyPreset(presetForRole(next));
+                    }}
+                  >
                     <option value="admin">Admin</option>
                     <option value="teknisi">Teknisi</option>
                     <option value="owner">Owner</option>
@@ -548,36 +565,42 @@ export function StaffManager({
                 ) : null}
               </div>
 
-              <div className="space-y-2 border-t border-[color:var(--bjork-border)] pt-4">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[color:var(--bjork-text-muted)]">
-                  Preset akses (untuk role admin)
+              {role === "owner" ? (
+                <p className="border-t border-[color:var(--bjork-border)] pt-4 text-[11.5px] text-[color:var(--bjork-text-muted)]">
+                  Owner selalu punya akses penuh ke semua modul, termasuk Staf.
                 </p>
-                <div className="flex flex-wrap gap-2">
-                  {(Object.keys(PRESETS) as PresetKey[]).map((key) => (
-                    <button
-                      key={key}
-                      type="button"
-                      onClick={() => applyPreset(key)}
-                      aria-pressed={preset === key}
-                      className={cn(
-                        "rounded-lg border px-3 py-1.5 text-[12px] font-medium transition-colors",
-                        preset === key
-                          ? "border-[color:var(--bjork-accent)] bg-[var(--blk-accent-fill)]/15 text-[color:var(--blk-accent-ink)]"
-                          : "border-[color:var(--bjork-border-strong)] text-[color:var(--bjork-text-muted)] hover:bg-[var(--bjork-surface-hover)]",
-                      )}
-                    >
-                      {PRESETS[key].label}
-                    </button>
-                  ))}
+              ) : (
+                <div className="space-y-2 border-t border-[color:var(--bjork-border)] pt-4">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[color:var(--bjork-text-muted)]">
+                    Preset akses
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {(Object.keys(PRESETS) as PresetKey[]).map((key) => (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => applyPreset(key)}
+                        aria-pressed={preset === key}
+                        className={cn(
+                          "rounded-lg border px-3 py-1.5 text-[12px] font-medium transition-colors",
+                          preset === key
+                            ? "border-[color:var(--bjork-accent)] bg-[var(--blk-accent-fill)]/15 text-[color:var(--blk-accent-ink)]"
+                            : "border-[color:var(--bjork-border-strong)] text-[color:var(--bjork-text-muted)] hover:bg-[var(--bjork-surface-hover)]",
+                        )}
+                      >
+                        {PRESETS[key].label}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="text-[11.5px] text-[color:var(--bjork-text-muted)]">
+                    {PRESETS[preset].description}
+                  </p>
+                  <PermissionMatrix
+                    value={draftPermissions}
+                    onChange={setDraftPermissions}
+                  />
                 </div>
-                <p className="text-[11.5px] text-[color:var(--bjork-text-muted)]">
-                  {PRESETS[preset].description}
-                </p>
-                <PermissionMatrix
-                  value={draftPermissions}
-                  onChange={setDraftPermissions}
-                />
-              </div>
+              )}
 
               <FormError message={error} />
 
@@ -598,7 +621,7 @@ export function StaffManager({
       {members.length === 0 ? (
         <EmptyState
           title="Belum ada staf"
-          description="Tambahkan akun owner atau admin untuk mulai mengelola operasional."
+          description="Tambahkan akun owner, admin, atau teknisi untuk mulai mengelola operasional."
         />
       ) : (
         <Card className="p-0">
@@ -640,7 +663,7 @@ export function StaffManager({
                       </td>
                       <td className="max-w-[18rem] px-4 py-3 text-[12px] text-[color:var(--bjork-text-muted)]">
                         <p className="line-clamp-2">{summary(member)}</p>
-                        {member.role === "admin" ? (
+                        {member.role !== "owner" ? (
                           <button
                             type="button"
                             className={`${buttonSmall} mt-1`}

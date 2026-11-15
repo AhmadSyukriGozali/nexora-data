@@ -88,7 +88,7 @@ const currentStepIndex: Record<ServiceStatus, number> = {
 
 const fieldClass =
   "w-full border border-white/12 bg-white/[0.06] px-4 py-3.5 text-[16px] " +
-  "text-white placeholder:text-dim/70 transition-colors " +
+  "text-white placeholder:text-dim transition-colors " +
   "focus:border-electric focus:bg-white/[0.1]";
 
 const dateTime = new Intl.DateTimeFormat("id-ID", {
@@ -108,17 +108,13 @@ type CheckOutcome =
   | { ok: true; data: StatusResult }
   | { ok: false; message: string };
 
-async function fetchStatus(
-  ticketNumber: string,
-  phoneLast4Value: string,
-): Promise<CheckOutcome> {
+async function fetchStatus(ticketNumber: string): Promise<CheckOutcome> {
   try {
     const response = await fetch("/api/public/service-status", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         ticket_number: ticketNumber.trim().toUpperCase(),
-        phone_last4: phoneLast4Value.trim(),
       }),
     });
 
@@ -150,49 +146,43 @@ async function fetchStatus(
 
 export function OrderStatusChecker() {
   const [ticket, setTicket] = useState("");
-  const [phoneLast4, setPhoneLast4] = useState("");
   const [result, setResult] = useState<StatusResult | null>(null);
   const [checkedAt, setCheckedAt] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const runCheck = useCallback(
-    async (ticketValue: string, phoneLast4Value: string) => {
-      setBusy(true);
-      setError(null);
-      setResult(null);
+  const runCheck = useCallback(async (ticketValue: string) => {
+    setBusy(true);
+    setError(null);
+    setResult(null);
 
-      const outcome = await fetchStatus(ticketValue, phoneLast4Value);
-      setBusy(false);
+    const outcome = await fetchStatus(ticketValue);
+    setBusy(false);
 
-      if (!outcome.ok) {
-        setError(outcome.message);
-        return;
-      }
+    if (!outcome.ok) {
+      setError(outcome.message);
+      return;
+    }
 
-      setResult(outcome.data);
-      setCheckedAt(new Date().toISOString());
-    },
-    [],
-  );
+    setResult(outcome.data);
+    setCheckedAt(new Date().toISOString());
+  }, []);
 
-  // QR pada nota membawa kode servis + 4 digit HP: langsung tampilkan statusnya.
+  // QR pada nota membawa kode servis: langsung tampilkan statusnya.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const kode = (params.get("kode") ?? "").trim().toUpperCase();
-    const hp = (params.get("hp") ?? "").trim();
-    if (!isTicketNumber(kode) || !/^\d{4}$/.test(hp)) return;
+    if (!isTicketNumber(kode)) return;
 
     // Prefill dari query string hanya bisa dibaca setelah mount.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setTicket(kode);
-    setPhoneLast4(hp);
-    void runCheck(kode, hp);
+    void runCheck(kode);
   }, [runCheck]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    void runCheck(ticket, phoneLast4);
+    void runCheck(ticket);
   }
 
   const stepIndex = result ? currentStepIndex[result.status] : -1;
@@ -203,8 +193,8 @@ export function OrderStatusChecker() {
         Lacak progres perbaikan
       </h2>
       <p className="mt-2 max-w-[52ch] text-[15px] leading-relaxed text-dim">
-        Masukkan nomor tiket dan 4 digit terakhir nomor HP yang dipakai saat
-        servis. Data pelanggan tidak ditampilkan.
+        Masukkan nomor tiket yang ada di nota servis. Data pelanggan tidak
+        ditampilkan.
       </p>
 
       <form onSubmit={handleSubmit} className="mt-7 grid gap-5">
@@ -233,35 +223,10 @@ export function OrderStatusChecker() {
           />
         </div>
 
-        <div className="grid gap-2">
-          <label
-            htmlFor="phone_last4"
-            className="text-[15px] font-medium text-dim"
-          >
-            4 digit terakhir nomor HP
-          </label>
-          <input
-            id="phone_last4"
-            name="phone_last4"
-            type="text"
-            required
-            inputMode="numeric"
-            autoComplete="off"
-            pattern="[0-9]{4}"
-            maxLength={4}
-            placeholder="7890"
-            value={phoneLast4}
-            onChange={(event) =>
-              setPhoneLast4(event.target.value.replace(/\D/g, "").slice(0, 4))
-            }
-            className={`${fieldClass} font-mono tracking-[0.2em]`}
-          />
-        </div>
-
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <button
             type="submit"
-            disabled={busy || phoneLast4.length !== 4 || ticket.length < 9}
+            disabled={busy || !isTicketNumber(ticket)}
             className="bg-electric px-6 py-4 text-[15px] font-semibold text-white transition-colors hover:bg-white hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
           >
             {busy ? "Mencari…" : "Cek status"}

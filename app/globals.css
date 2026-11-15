@@ -185,6 +185,22 @@ html.js [data-reveal].is-in {
   animation: page-in 300ms var(--ease-out-expo) backwards;
 }
 
+/* Hasil estimasi tarif yang berganti di tempat (tanpa library animasi). */
+@keyframes estimate-swap-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.estimate-swap {
+  animation: estimate-swap-in 300ms var(--ease-out-expo);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html.js [data-reveal] {
     opacity: 1;
@@ -194,6 +210,10 @@ html.js [data-reveal].is-in {
   }
 
   .page-enter {
+    animation: none;
+  }
+
+  .estimate-swap {
     animation: none;
   }
 }
@@ -215,7 +235,7 @@ html.js [data-reveal].is-in {
   --bjork-text-medium: rgba(232, 237, 244, 0.78);
   --bjork-text-muted: #93a1b5;
   --bjork-text-soft: rgba(147, 161, 181, 0.78);
-  --bjork-text-faint: rgba(147, 161, 181, 0.4);
+  --bjork-text-faint: rgba(147, 161, 181, 0.8);
 
   --bjork-border: rgba(255, 255, 255, 0.1);
   --bjork-border-strong: rgba(255, 255, 255, 0.2);

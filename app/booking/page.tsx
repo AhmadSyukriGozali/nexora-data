@@ -1,0 +1,164 @@
+import type { Metadata } from "next";
+
+import { BookingForm } from "@/components/booking-form";
+import { Reveal } from "@/components/reveal";
+import { ButtonLink } from "@/components/ui/button-link";
+import { Section } from "@/components/ui/section";
+import { waDefault } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: "Booking Servis",
+  description:
+    "Ajukan booking servis HP, laptop, PC, atau printer di Nexora Data. Pilih datang ke toko, panggil teknisi, atau kurir jemput-antar.",
+  alternates: { canonical: "/booking" },
+  openGraph: {
+    title: "Booking Servis · Nexora Data",
+    description:
+      "Isi form booking, dapatkan nomor referensi, lalu admin menghubungi lewat WhatsApp.",
+    url: "/booking",
+  },
+};
+
+const steps = [
+  {
+    label: "Kirim form",
+    detail: "Isi data perangkat dan keluhan. Nomor referensi terbit otomatis.",
+  },
+  {
+    label: "Konfirmasi admin",
+    detail: "Admin menghubungi lewat WhatsApp untuk menyepakati jadwal.",
+  },
+  {
+    label: "Unit masuk",
+    detail: "Antar sendiri, teknisi datang, atau kurir menjemput perangkat.",
+  },
+  {
+    label: "Tiket servis",
+    detail: "Saat unit diterima, kode servis dibuat dan bisa dilacak online.",
+  },
+];
+
+const methods = [
+  {
+    label: "Datang ke toko",
+    detail:
+      "Paling cepat. Bawa perangkat beserta charger atau kelengkapan lain saat jam operasional.",
+  },
+  {
+    label: "Panggil teknisi",
+    detail:
+      "Untuk perangkat yang tidak praktis dibawa, seperti PC kantor atau printer jaringan. Jadwal disepakati lewat WhatsApp.",
+  },
+  {
+    label: "Kurir jemput-antar",
+    detail:
+      "Perangkat dijemput dan diantar kembali. Biaya antar dikonfirmasi admin sebelum penjemputan.",
+  },
+];
+
+export default function BookingPage() {
+  return (
+    <>
+      <Section tone="navy" className="pb-16 pt-[140px] md:pb-24 md:pt-[180px]">
+        <div className="container-page grid gap-12 md:grid-cols-12 md:gap-x-14">
+          <div className="md:col-span-5">
+            <Reveal>
+              <p className="text-[13px] font-semibold uppercase tracking-[0.2em] text-electric-soft">
+                Booking servis
+              </p>
+            </Reveal>
+
+            <Reveal delay={60}>
+              <h1 className="display-xl mt-4 text-[clamp(2.6rem,7vw,5.6rem)] text-chrome">
+                Jadwalkan Servis
+              </h1>
+            </Reveal>
+
+            <Reveal delay={120}>
+              <p className="mt-6 max-w-[48ch] text-[18px] leading-relaxed text-dim md:text-[19px]">
+                Isi form di samping untuk mengajukan servis. Tidak perlu
+                menunggu balasan lama: admin menghubungi lewat WhatsApp pada jam
+                kerja.
+              </p>
+            </Reveal>
+
+            <Reveal delay={180}>
+              <ol className="mt-8 space-y-4 border-l-2 border-electric pl-5">
+                {steps.map((step, index) => (
+                  <li key={step.label}>
+                    <p className="text-[15px] font-semibold text-chrome">
+                      {String(index + 1).padStart(2, "0")} · {step.label}
+                    </p>
+                    <p className="mt-1 max-w-[42ch] text-[14px] leading-relaxed text-dim">
+                      {step.detail}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            </Reveal>
+
+            <Reveal delay={220}>
+              <div className="mt-8">
+                <ButtonLink href={waDefault} tone="on-dark">
+                  Tanya dulu via WhatsApp
+                </ButtonLink>
+              </div>
+            </Reveal>
+          </div>
+
+          <Reveal delay={140} className="md:col-span-7">
+            <div className="border border-white/12 bg-white/[0.04] p-6 sm:p-8">
+              <h2 className="font-display text-[clamp(1.4rem,2.2vw,1.8rem)] font-semibold tracking-[-0.02em] text-chrome">
+                Form booking
+              </h2>
+              <p className="mt-2 max-w-[52ch] text-[15px] leading-relaxed text-dim">
+                Data hanya dipakai untuk menghubungi Anda soal servis ini.
+              </p>
+              <div className="mt-7">
+                <BookingForm />
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </Section>
+
+      <Section tone="paper">
+        <div className="container-page section-pad">
+          <Reveal>
+            <h2 className="font-display text-[clamp(1.7rem,3vw,2.6rem)] font-semibold tracking-[-0.02em] text-ink">
+              Pilih cara penyerahan
+            </h2>
+          </Reveal>
+
+          <div className="mt-10 grid gap-px border border-ink/10 bg-ink/10 md:grid-cols-3">
+            {methods.map((method, index) => (
+              <Reveal key={method.label} delay={index * 60}>
+                <div className="h-full bg-paper p-6">
+                  <p className="font-mono text-[12px] text-electric">
+                    {String(index + 1).padStart(2, "0")}
+                  </p>
+                  <h3 className="mt-2 font-display text-[18px] font-semibold text-ink">
+                    {method.label}
+                  </h3>
+                  <p className="mt-1 text-[14px] leading-relaxed text-ink-soft">
+                    {method.detail}
+                  </p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+
+          <Reveal delay={120}>
+            <div className="mt-8 border border-ink/15 p-5">
+              <p className="text-[15px] leading-relaxed text-ink-soft">
+                <span className="font-semibold text-ink">Booking bukan tiket.</span>{" "}
+                Kode servis baru terbit setelah unit diterima dan dicatat admin.
+                Simpan nomor referensi anda untuk ditanyakan lewat WhatsApp.
+              </p>
+            </div>
+          </Reveal>
+        </div>
+      </Section>
+    </>
+  );
+}

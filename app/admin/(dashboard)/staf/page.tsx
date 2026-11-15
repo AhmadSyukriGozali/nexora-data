@@ -18,7 +18,7 @@ export default async function StaffPage() {
       <PageHeader
         eyebrow="Khusus owner"
         title="Staf"
-        description="Kelola akun owner dan admin, atur izin per modul, reset password, dan kirim ulang undangan."
+        description="Kelola akun owner, admin, dan teknisi. Atur izin per modul, reset password, dan kirim ulang undangan."
       />
       {error ? (
         <p

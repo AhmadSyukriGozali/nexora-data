@@ -83,7 +83,7 @@ Verifikasi: `npm test`, `npx tsc --noEmit`, `npx eslint .`.
 File:
 
 - `supabase/migrations/007_ticket_code_format.sql` (baru): `next_ticket_number()` baru, ganti constraint `service_orders_ticket_format` menjadi menerima dua format, komentar kebijakan 999.
-- `lib/tickets/ticket-number.ts` (baru): `TICKET_NUMBER_PATTERN` (lama + baru), `NEW_TICKET_NUMBER_PATTERN`, `TICKET_NUMBER_PLACEHOLDER`, `isTicketNumber()`.
+- `lib/tickets/ticket-number.ts` (baru): `TICKET_NUMBER_PATTERN` (= format baru saja), `NEW_TICKET_NUMBER_PATTERN`, `TICKET_NUMBER_PLACEHOLDER`, `isTicketNumber()`.
 - `lib/supabase/schemas.ts`: `ticketNumberSchema` memakai pola bersama.
 - `components/testimonial-form.tsx`: regex dan placeholder memakai konstanta bersama.
 - `components/order-status-checker.tsx`, `app/cek-status/page.tsx`: placeholder `NXD-2611-001-K9M4`.

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { imageCredits } from "@/lib/media";
 import { mapsLinkUrl, site, waDefault } from "@/lib/site";
+import { BrandWhatsAppIcon } from "@/components/ui/whatsapp-icon";
 
 const navLinks = [
   { href: "/layanan", label: "Layanan" },
@@ -36,8 +37,9 @@ export function SiteFooter() {
               href={waDefault}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-7 inline-flex items-center rounded-full bg-electric px-5 py-3 text-[14px] font-semibold text-white transition-colors hover:bg-navy"
+              className="mt-7 inline-flex items-center rounded-full bg-[#25D366] px-5 py-3 text-[14px] font-semibold text-white transition-colors hover:bg-navy"
             >
+              <BrandWhatsAppIcon className="mr-2 h-5 w-5" />
               Chat WhatsApp
             </a>
           </div>

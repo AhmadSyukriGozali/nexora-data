@@ -1,10 +1,13 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
-import { deviceOrder, estimates, type DeviceKey } from "@/lib/content";
-import { ease, spring } from "@/lib/motion";
+import {
+  deviceOrder,
+  estimates as staticEstimates,
+  type DeviceEstimates,
+  type DeviceKey,
+} from "@/lib/content";
 import { waLink } from "@/lib/site";
 
 /**
@@ -13,7 +16,11 @@ import { waLink } from "@/lib/site";
  * The moving pill and the swapped result make the tool feel like a control
  * panel rather than a form.
  */
-export function Estimate() {
+export function Estimate({
+  estimates = staticEstimates,
+}: {
+  estimates?: Record<DeviceKey, DeviceEstimates>;
+}) {
   const [device, setDevice] = useState<DeviceKey>("laptop");
   const [index, setIndex] = useState(0);
 
@@ -48,11 +55,7 @@ export function Estimate() {
                 )}
               >
                 {active ? (
-                  <motion.span
-                    layoutId="estimate-device"
-                    transition={spring.snappy}
-                    className="absolute inset-0 bg-ink"
-                  />
+                  <span className="absolute inset-0 bg-ink" />
                 ) : null}
                 <span className="relative z-10">{estimates[key].label}</span>
               </button>
@@ -71,11 +74,7 @@ export function Estimate() {
             return (
               <li key={entry.issue} className="relative">
                 {active ? (
-                  <motion.span
-                    layoutId="estimate-issue"
-                    transition={spring.snappy}
-                    className="absolute inset-0 bg-ink"
-                  />
+                  <span className="absolute inset-0 bg-ink" />
                 ) : null}
 
                 <button
@@ -115,27 +114,19 @@ export function Estimate() {
           </div>
 
           <div aria-live="polite" className="min-h-[232px]">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={`${device}-${index}`}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -12 }}
-                transition={{ duration: 0.3, ease: ease.out }}
-              >
-                <p className="mt-5 text-[14px] font-medium text-electric-soft">
-                  {item.issue}
-                </p>
+            <div key={`${device}-${index}`} className="estimate-swap">
+              <p className="mt-5 text-[14px] font-medium text-electric-soft">
+                {item.issue}
+              </p>
 
-                <p className="display-lg mt-3 text-[clamp(2.2rem,4.6vw,3.9rem)] tabular-nums text-white">
-                  {item.price}
-                </p>
+              <p className="display-lg mt-3 text-[clamp(2.2rem,4.6vw,3.9rem)] tabular-nums text-white">
+                {item.price}
+              </p>
 
-                <p className="mt-4 max-w-[44ch] text-[16px] leading-relaxed text-chrome">
-                  {item.detail}
-                </p>
-              </motion.div>
-            </AnimatePresence>
+              <p className="mt-4 max-w-[44ch] text-[16px] leading-relaxed text-chrome">
+                {item.detail}
+              </p>
+            </div>
           </div>
 
           <p className="mt-3 max-w-[46ch] text-[14px] leading-relaxed text-dim">

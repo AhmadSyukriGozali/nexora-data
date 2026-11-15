@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
+import { BrandWhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { cn } from "@/lib/cn";
 import { site, waDefault } from "@/lib/site";
 
@@ -18,6 +18,7 @@ const serviceLinks = [
 ];
 
 const links = [
+  { href: "/booking", label: "Booking" },
   { href: "/tarif", label: "Tarif" },
   { href: "/tentang", label: "Tentang" },
   { href: "/cek-status", label: "Cek Servis" },
@@ -73,12 +74,12 @@ export function SiteHeader() {
             className="flex shrink-0 items-center gap-2.5"
             aria-label={`${site.name}, beranda`}
           >
+            {/* Tanpa priority: gambar hero yang mengambil slot preload LCP. */}
             <Image
               src="/brand/logo-mark.png"
               alt=""
               width={184}
               height={232}
-              priority
               className={cn(
                 "w-auto transition-[height] duration-300",
                 shrunk ? "h-7" : "h-8",
@@ -163,7 +164,7 @@ export function SiteHeader() {
             rel="noopener noreferrer"
             className="inline-flex shrink-0 items-center gap-2 rounded-full bg-electric px-5 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-white hover:text-navy"
           >
-            <WhatsAppIcon className="h-4.5 w-4.5" />
+            <BrandWhatsAppIcon className="h-4.5 w-4.5" />
             WhatsApp
           </a>
         </div>
@@ -181,7 +182,6 @@ export function SiteHeader() {
               alt=""
               width={184}
               height={232}
-              priority
               className="h-7 w-auto"
             />
             <span className="font-display text-[16px] font-semibold tracking-tight text-ink">
@@ -196,7 +196,7 @@ export function SiteHeader() {
             aria-label="Chat WhatsApp"
             className="flex h-11 w-11 items-center justify-center rounded-full bg-electric text-white"
           >
-            <WhatsAppIcon className="h-5 w-5" />
+            <BrandWhatsAppIcon className="h-5 w-5" />
           </a>
         </div>
       </header>

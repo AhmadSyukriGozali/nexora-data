@@ -1,0 +1,283 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  galleryItemCreateSchema,
+  galleryItemUpdateSchema,
+  heroUpdateSchema,
+  publicBookingSchema,
+  serviceOfferingCreateSchema,
+  serviceOfferingUpdateSchema,
+} from "./schemas";
+
+const base = {
+  full_name: "Budi Santoso",
+  phone: "0812-3456-7890",
+  device_type: "laptop",
+  complaint: "Layar blank setelah kena air",
+  method: "jemput",
+};
+
+describe("publicBookingSchema", () => {
+  it("menormalkan nomor HP ke format lokal", () => {
+    const result = publicBookingSchema.safeParse(base);
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data.phone).toBe("081234567890");
+
+    const international = publicBookingSchema.safeParse({
+      ...base,
+      phone: "+62 812-3456-7890",
+    });
+    expect(international.success).toBe(true);
+    if (international.success) {
+      expect(international.data.phone).toBe("081234567890");
+    }
+  });
+
+  it("menolak keluhan yang terlalu pendek", () => {
+    expect(
+      publicBookingSchema.safeParse({ ...base, complaint: "rusak" }).success,
+    ).toBe(false);
+  });
+
+  it("menolak metode dan perangkat di luar daftar", () => {
+    expect(
+      publicBookingSchema.safeParse({ ...base, method: "kurir" }).success,
+    ).toBe(false);
+    expect(
+      publicBookingSchema.safeParse({ ...base, device_type: "tv" }).success,
+    ).toBe(false);
+  });
+
+  it("menolak field tambahan dari klien", () => {
+    expect(
+      publicBookingSchema.safeParse({ ...base, status: "dikonfirmasi" })
+        .success,
+    ).toBe(false);
+  });
+});
+
+type ParseResult = {
+  success: boolean;
+  error?: { issues: { path: PropertyKey[] }[] };
+};
+
+function errorPaths(result: ParseResult): string[] {
+  if (result.success) return [];
+  return (result.error?.issues ?? []).map((issue) => issue.path.map(String).join("."));
+}
+
+const heroPayload = {
+  eyebrow: "Servis perangkat · Pulo Gebang",
+  title: "Servis HP, Laptop, PC & Printer",
+  subtitle: "Perangkat diperiksa dulu, biaya disepakati, baru dikerjakan.",
+  badge_1: "Diagnosa gratis",
+  badge_2: null,
+  badge_3: null,
+  image_url: "/images/hero-devices.jpg",
+  image_alt: "Laptop, handphone, PC, dan printer yang kami servis",
+};
+
+describe("heroUpdateSchema", () => {
+  it("menerima hero lengkap dari form", () => {
+    expect(heroUpdateSchema.safeParse(heroPayload).success).toBe(true);
+  });
+
+  it("menolak teks kosong atau terlalu panjang beserta path-nya", () => {
+    const result = heroUpdateSchema.safeParse({
+      ...heroPayload,
+      title: "x".repeat(91),
+      badge_1: "   ",
+    });
+
+    expect(errorPaths(result)).toEqual(
+      expect.arrayContaining(["title", "badge_1"]),
+    );
+  });
+
+  it("menolak gambar dari domain asing", () => {
+    expect(
+      heroUpdateSchema.safeParse({
+        ...heroPayload,
+        image_url: "https://evil.com/hero.webp",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("menolak field tambahan dari klien", () => {
+    expect(
+      heroUpdateSchema.safeParse({ ...heroPayload, id: true }).success,
+    ).toBe(false);
+  });
+});
+
+const offeringPayload = {
+  kind: "utama",
+  slug: "hp",
+  title: "Servis HP",
+  description: "Layar, baterai, konektor, sampai perbaikan board.",
+  href: "/layanan#hp",
+};
+
+describe("serviceOfferingCreateSchema", () => {
+  it("menerima kartu utama dengan slug perangkat", () => {
+    expect(serviceOfferingCreateSchema.safeParse(offeringPayload).success).toBe(
+      true,
+    );
+  });
+
+  it("memberi default sort_order 0 dan is_active true", () => {
+    const result = serviceOfferingCreateSchema.safeParse(offeringPayload);
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.sort_order).toBe(0);
+      expect(result.data.is_active).toBe(true);
+    }
+  });
+
+  it("menolak slug bebas untuk kind utama", () => {
+    const result = serviceOfferingCreateSchema.safeParse({
+      ...offeringPayload,
+      slug: "sabun",
+    });
+
+    expect(errorPaths(result)).toContain("slug");
+  });
+
+  it("menerima slug bebas untuk layanan tambahan", () => {
+    expect(
+      serviceOfferingCreateSchema.safeParse({
+        kind: "tambahan",
+        slug: "sabun",
+        title: "Cuci perangkat",
+        href: "/kontak",
+      }).success,
+    ).toBe(true);
+  });
+
+  it("menolak layanan tambahan tanpa href", () => {
+    const result = serviceOfferingCreateSchema.safeParse({
+      kind: "tambahan",
+      slug: "sabun",
+      title: "Cuci perangkat",
+    });
+
+    expect(errorPaths(result)).toContain("href");
+  });
+
+  it("menolak blok detail tanpa foto dan alt", () => {
+    const result = serviceOfferingCreateSchema.safeParse({
+      kind: "detail",
+      slug: "hp",
+      title: "Servis HP",
+    });
+
+    expect(errorPaths(result)).toEqual(
+      expect.arrayContaining(["image_url", "image_alt"]),
+    );
+  });
+
+  it("menerima blok detail yang lengkap", () => {
+    expect(
+      serviceOfferingCreateSchema.safeParse({
+        kind: "detail",
+        slug: "laptop",
+        title: "Servis Laptop",
+        image_url: "/images/laptop-repair-tall.webp",
+        image_alt: "Bagian dalam laptop terbuka",
+      }).success,
+    ).toBe(true);
+  });
+
+  it("menolak image_url dari domain asing", () => {
+    expect(
+      serviceOfferingCreateSchema.safeParse({
+        ...offeringPayload,
+        image_url: "https://evil.com/a.webp",
+      }).success,
+    ).toBe(false);
+  });
+});
+
+describe("serviceOfferingUpdateSchema", () => {
+  it("menerima PATCH parsial tanpa field gambar dan href", () => {
+    expect(
+      serviceOfferingUpdateSchema.safeParse({ title: "Servis HP Baru" }).success,
+    ).toBe(true);
+    expect(
+      serviceOfferingUpdateSchema.safeParse({ is_active: false }).success,
+    ).toBe(true);
+    expect(
+      serviceOfferingUpdateSchema.safeParse({ kind: "detail" }).success,
+    ).toBe(true);
+  });
+
+  it("tidak menyuntikkan default sort_order/is_active ke PATCH", () => {
+    const result = serviceOfferingUpdateSchema.safeParse({
+      title: "Servis HP Baru",
+    });
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data).toEqual({ title: "Servis HP Baru" });
+    }
+  });
+});
+
+const galleryPayload = {
+  device: "laptop",
+  device_model: "Asus ROG Strix G15",
+  title: "Pembersihan Thermal Paste & Fan Macet",
+  complaint: "Laptop mati mendadak saat rendering video.",
+  solution: "Pembersihan kerak debu dan penggantian pasta thermal.",
+  duration: "2 jam",
+  before_url: "/images/laptop-repair-tall.webp",
+  before_alt: "Pendingin laptop kotor tertutup debu",
+  after_url: "/images/laptop-repair-wide.webp",
+  after_alt: "Pendingin laptop bersih setelah dibersihkan",
+};
+
+describe("galleryItemCreateSchema", () => {
+  it("menerima kasus galeri lengkap", () => {
+    expect(galleryItemCreateSchema.safeParse(galleryPayload).success).toBe(true);
+  });
+
+  it("menolak perangkat di luar daftar dan judul terlalu panjang", () => {
+    const result = galleryItemCreateSchema.safeParse({
+      ...galleryPayload,
+      device: "tv",
+      title: "x".repeat(91),
+    });
+
+    expect(errorPaths(result)).toEqual(
+      expect.arrayContaining(["device", "title"]),
+    );
+  });
+
+  it("menolak foto sebelum dari domain asing", () => {
+    expect(
+      galleryItemCreateSchema.safeParse({
+        ...galleryPayload,
+        before_url: "https://evil.com/a.webp",
+      }).success,
+    ).toBe(false);
+  });
+});
+
+describe("galleryItemUpdateSchema", () => {
+  it("menerima PATCH parsial tanpa field gambar", () => {
+    expect(
+      galleryItemUpdateSchema.safeParse({ title: "Judul baru" }).success,
+    ).toBe(true);
+    expect(
+      galleryItemUpdateSchema.safeParse({ is_active: false }).success,
+    ).toBe(true);
+  });
+
+  it("tidak menyuntikkan default sort_order/is_active ke PATCH", () => {
+    const result = galleryItemUpdateSchema.safeParse({ title: "Judul baru" });
+
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data).toEqual({ title: "Judul baru" });
+  });
+});

@@ -84,7 +84,7 @@ export const promiseItems = [
 
 export type DeviceKey = "hp" | "laptop" | "pc" | "printer";
 
-type DeviceEstimates = {
+export type DeviceEstimates = {
   label: string;
   full: string;
   note: string;
@@ -345,9 +345,9 @@ export const faqs = [
       "Ya. Pemeriksaan awal tidak dikenakan biaya, termasuk saat kamu memutuskan tidak melanjutkan perbaikan. Yang berbayar hanya jasa dan part yang kamu setujui.",
   },
   {
-    question: "Apa saja yang ditanggung garansi dua minggu?",
+    question: "Apa saja yang ditanggung garansi panjang?",
     answer:
-      "Garansi menutup jasa pemasangan dan part yang kami sediakan. Jika masalah yang sama muncul kembali dalam 14 hari, perangkat diperiksa dan diperbaiki ulang tanpa biaya tambahan. Kerusakan baru akibat jatuh atau cairan tidak termasuk.",
+      "Garansi menutup jasa pemasangan dan part yang kami sediakan. Selama masa garansi, masalah yang sama diperiksa dan diperbaiki ulang tanpa biaya tambahan. Kerusakan baru akibat jatuh atau cairan tidak termasuk.",
   },
   {
     question: "Bisakah saya menunggu di tempat?",

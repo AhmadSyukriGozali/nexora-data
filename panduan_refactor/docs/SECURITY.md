@@ -86,8 +86,8 @@ Audit log harus memiliki actor, aksi, objek, waktu, dan metadata minimum. Jangan
 
 - [ ] Role matrix ditinjau dan diuji.
 - [ ] IDOR test pada tiket, booking, lampiran, dan laporan.
-- [ ] Tracking rate limit teruji pada shared store.
-- [ ] Tidak ada data pribadi berlebih di response publik.
+- [x] Tracking rate limit teruji pada shared store.
+- [x] Tidak ada data pribadi berlebih di response publik.
 - [ ] Upload dibatasi dan storage tidak terbuka tanpa sengaja.
 - [ ] Audit log untuk operasi sensitif aktif.
 - [ ] Tidak ada secret di repository/client bundle/log.

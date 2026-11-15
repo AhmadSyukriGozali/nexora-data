@@ -4,8 +4,9 @@ import { Estimate } from "@/components/estimate";
 import { Reveal } from "@/components/reveal";
 import { PriceTable } from "@/components/tarif/pricing";
 import { Section } from "@/components/ui/section";
-import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
+import { BrandWhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { site, waDefault } from "@/lib/site";
+import { getPublicRates } from "@/lib/rates-data";
 
 export const metadata: Metadata = {
   title: "Estimasi Biaya Servis HP, Laptop, PC & Printer",
@@ -20,7 +21,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function TarifPage() {
+export default async function TarifPage() {
+  const { estimates, priceRows } = await getPublicRates();
+
   return (
     <>
       <Section tone="paper" className="page-top">
@@ -42,12 +45,12 @@ export default function TarifPage() {
       <Section tone="paper">
         <div className="container-page pb-14 md:pb-20">
           <Reveal>
-            <Estimate />
+            <Estimate estimates={estimates} />
           </Reveal>
         </div>
       </Section>
 
-      <PriceTable />
+      <PriceTable estimates={estimates} priceRows={priceRows} />
 
       <Section tone="navy">
         <div className="container-page section-pad">
@@ -78,7 +81,7 @@ export default function TarifPage() {
               rel="noopener noreferrer"
               className="inline-flex w-fit items-center gap-2.5 rounded-full bg-electric px-6 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-white hover:text-navy"
             >
-              <WhatsAppIcon className="h-5 w-5" />
+              <BrandWhatsAppIcon className="h-5 w-5" />
               Tanya estimasi
             </a>
           </div>

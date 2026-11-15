@@ -50,9 +50,8 @@ export default async function ReceiptPage({ params }: Context) {
 
   const order = data as Order;
   const equipment = order.equipment ?? [];
-  const last4 = (order.customer?.phone ?? "").replace(/\D/g, "").slice(-4);
   const qrSvg = await QRCode.toString(
-    trackingUrl(order.ticket_number, last4),
+    trackingUrl(order.ticket_number),
     { type: "svg", margin: 0, width: 200 },
   );
 

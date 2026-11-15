@@ -5,7 +5,6 @@ import {
   type PresetKey,
 } from "@/lib/admin/access";
 import { logAudit } from "@/lib/admin/audit";
-import { permissionRowsForRole } from "@/lib/admin/permission-rows";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getStaffSession, ownerOnly } from "@/lib/supabase/auth";
 import { dbErrorResponse, jsonError, jsonOk, parseBody } from "@/lib/supabase/http";
@@ -106,10 +105,7 @@ export async function POST(request: Request) {
   }
 
   if (body.data.role !== "owner") {
-    const rows =
-      body.data.role === "teknisi"
-        ? permissionRowsForRole("teknisi")
-        : resolveRows(body.data);
+    const rows = resolveRows(body.data);
     const { error: permissionError } = await replaceStaffPermissions(
       admin,
       userId,

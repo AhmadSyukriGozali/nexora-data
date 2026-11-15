@@ -1,11 +1,22 @@
 import Link from "next/link";
 import { Reveal } from "@/components/reveal";
 import { Section } from "@/components/ui/section";
-import { deviceOrder, estimates, priceRows } from "@/lib/content";
+import {
+  deviceOrder,
+  type DeviceEstimates,
+  type DeviceKey,
+} from "@/lib/content";
+import type { PriceRow } from "@/lib/rates";
 
 const columns = ["hp", "laptop", "pc", "printer"] as const;
 
-export function PriceTable() {
+export function PriceTable({
+  estimates,
+  priceRows,
+}: {
+  estimates: Record<DeviceKey, DeviceEstimates>;
+  priceRows: PriceRow[];
+}) {
   return (
     <Section id="tabel" tone="paper" className="scroll-mt-24 border-t border-line">
       <div className="container-page section-pad">
