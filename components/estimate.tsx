@@ -3,7 +3,12 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
-import { deviceOrder, estimates, type DeviceKey } from "@/lib/content";
+import {
+  deviceOrder,
+  estimates as staticEstimates,
+  type DeviceEstimates,
+  type DeviceKey,
+} from "@/lib/content";
 import { ease, spring } from "@/lib/motion";
 import { waLink } from "@/lib/site";
 
@@ -13,7 +18,11 @@ import { waLink } from "@/lib/site";
  * The moving pill and the swapped result make the tool feel like a control
  * panel rather than a form.
  */
-export function Estimate() {
+export function Estimate({
+  estimates = staticEstimates,
+}: {
+  estimates?: Record<DeviceKey, DeviceEstimates>;
+}) {
   const [device, setDevice] = useState<DeviceKey>("laptop");
   const [index, setIndex] = useState(0);
 
