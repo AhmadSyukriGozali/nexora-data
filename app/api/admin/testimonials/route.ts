@@ -1,4 +1,4 @@
-import { getStaffSession } from "@/lib/supabase/auth";
+import { getStaffSession, requirePermission } from "@/lib/supabase/auth";
 import { dbErrorResponse, jsonError, jsonOk, parseQuery } from "@/lib/supabase/http";
 import { testimonialsQuerySchema } from "@/lib/supabase/schemas";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -6,6 +6,9 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 export async function GET(request: Request) {
   const session = await getStaffSession();
   if (!session) return jsonError("Tidak terautentikasi", 401);
+
+  const forbidden = requirePermission(session, "testimonials", "view");
+  if (forbidden) return forbidden;
 
   const query = parseQuery(request, testimonialsQuerySchema);
   if ("error" in query) return query.error;

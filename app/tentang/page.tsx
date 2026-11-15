@@ -3,7 +3,7 @@ import Link from "next/link";
 import { MapPin, Phone } from "lucide-react";
 import { Reveal } from "@/components/reveal";
 import { Section } from "@/components/ui/section";
-import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
+import { BrandWhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import {
   capabilities,
   processSteps,
@@ -14,7 +14,7 @@ import { mapsLinkUrl, site, waDefault } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Tentang Nexora Data",
   description:
-    "Nexora Data melayani servis HP, laptop, PC, dan printer di Pulo Gebang, Jakarta Timur. Diagnosa gratis, harga disepakati sebelum dikerjakan, garansi 2 minggu.",
+    "Nexora Data melayani servis HP, laptop, PC, dan printer di Pulo Gebang, Jakarta Timur. Diagnosa gratis, harga disepakati sebelum dikerjakan, garansi panjang.",
   alternates: { canonical: "/tentang" },
   openGraph: {
     title: "Tentang Nexora Data · Servis di Jakarta Timur",
@@ -180,7 +180,7 @@ export default function TentangPage() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2.5 rounded-full bg-electric px-6 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-navy"
             >
-              <WhatsAppIcon className="h-5 w-5" />
+              <BrandWhatsAppIcon className="h-5 w-5" />
               Tanya lewat WhatsApp
             </a>
             <Link

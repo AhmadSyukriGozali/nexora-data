@@ -6,7 +6,7 @@ export const site = {
   name: "Nexora Data",
   url: "https://nexora-data-service.vercel.app",
   description:
-    "Servis HP, laptop, PC, dan printer di Pulo Gebang, Cakung, Jakarta Timur. Diagnosa gratis, harga disepakati sebelum dikerjakan, garansi 2 minggu.",
+    "Servis HP, laptop, PC, dan printer di Pulo Gebang, Cakung, Jakarta Timur. Diagnosa gratis, harga disepakati sebelum dikerjakan, garansi panjang.",
 
   phone: {
     display: "0815 1616 343",
@@ -48,14 +48,9 @@ export function waLink(message: string) {
   return `https://wa.me/${site.phone.intl}?text=${encodeURIComponent(message)}`;
 }
 
-/**
- * Tautan halaman cek status. Empat digit HP ikut diisi supaya pelanggan yang
- * memindai QR nota tidak perlu mengetik apa pun.
- */
-export function trackingUrl(ticketNumber: string, phoneLast4?: string | null) {
-  const params = new URLSearchParams({ kode: ticketNumber });
-  if (phoneLast4) params.set("hp", phoneLast4);
-  return `${site.url}/cek-status?${params.toString()}`;
+/** Tautan halaman cek status dengan kode servis terisi otomatis. */
+export function trackingUrl(ticketNumber: string) {
+  return `${site.url}/cek-status?kode=${encodeURIComponent(ticketNumber)}`;
 }
 
 export const waDefault = waLink(

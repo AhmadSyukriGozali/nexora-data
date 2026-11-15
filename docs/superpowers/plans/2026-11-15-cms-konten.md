@@ -60,7 +60,7 @@ karena AGENTS.md melarang commit tanpa diminta.
 - [x] **Step 3: Verifikasi sintaks & konsistensi dengan kode**
   Run: `npx eslint supabase/migrations/018_site_content.sql 2>$null; npx tsc --noEmit`
   Expected: tsc bersih. SQL direview manual terhadap §7.1 spec (kolom, check, RLS, seed) — tidak ada runner SQL lokal.
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
   ```bash
   git add supabase/migrations/018_site_content.sql
   git commit -m "feat(db): konten situs, bucket galeri, dan modul izin konten"
@@ -110,7 +110,7 @@ karena AGENTS.md melarang commit tanpa diminta.
 - [x] **Step 5: Verifikasi types & linter**
   Run: `npx tsc --noEmit; npx eslint lib/site-content.ts lib/site-content.test.ts components/home components/admin 2>$null`
   Expected: Clean. (Seluruh `components` menjamin tidak ada import `lib/gallery` tersisa.)
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
   ```bash
   git add -A lib/site-content.ts lib/site-content.test.ts lib/gallery.ts lib/gallery.test.ts components/home app/layanan/page.tsx
   git commit -m "feat(cms): tipe dan fallback statis konten situs"
@@ -137,7 +137,7 @@ karena AGENTS.md melarang commit tanpa diminta.
 - [x] **Step 4: Verifikasi**
   Run: `npm test; npx tsc --noEmit; npx eslint .; npm run build`
   Expected: semua hijau; `/` tetap terprerender (○/◐) di ringkasan build.
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
   ```bash
   git add lib/site-content-data.ts next.config.ts components/home app/page.tsx app/layanan/page.tsx
   git commit -m "feat(cms): beranda dan layanan membaca konten dari database"
@@ -171,7 +171,7 @@ karena AGENTS.md melarang commit tanpa diminta.
 - [x] **Step 4: Jalankan, pastikan lulus**
   Run: `npx vitest run lib/supabase/schemas.test.ts`
   Expected: PASS.
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
   ```bash
   git add lib/supabase/schemas.ts lib/supabase/schemas.test.ts
   git commit -m "feat(cms): validasi zod konten situs"
@@ -204,7 +204,7 @@ karena AGENTS.md melarang commit tanpa diminta.
 - [x] **Step 5: Verifikasi**
   Run: `npm test; npx tsc --noEmit; npx eslint app/api/admin/content; npm run build`
   Expected: hijau.
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
   ```bash
   git add app/api/admin/content lib/site-content.ts lib/site-content.test.ts
   git commit -m "feat(cms): api konten hero, layanan, galeri, dan unggah foto"
@@ -231,7 +231,7 @@ karena AGENTS.md melarang commit tanpa diminta.
 - [x] **Step 4: Verifikasi**
   Run: `npm test; npx tsc --noEmit; npx eslint .; npm run build`
   Expected: hijau; `/admin/konten` muncul di build.
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
   ```bash
   git add lib/admin/access.ts "app/admin/(dashboard)/konten"
   git commit -m "feat(cms): halaman admin konten dengan tab hero, layanan, galeri"
@@ -253,7 +253,7 @@ karena AGENTS.md melarang commit tanpa diminta.
   Run: `npm test; npx tsc --noEmit; npx eslint .; npm run build`
   Expected: semua hijau.
 - [x] **Step 4: Centang semua checkbox plan ini**
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
   ```bash
   git add docs/runbooks/2026-11-15-cms-konten.md panduan_refactor/docs/DEVELOPMENT-ROADMAP.md docs/superpowers/plans/2026-11-15-cms-konten.md
   git commit -m "docs(cms): runbook deploy konten dan update roadmap"

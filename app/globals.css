@@ -215,7 +215,7 @@ html.js [data-reveal].is-in {
   --bjork-text-medium: rgba(232, 237, 244, 0.78);
   --bjork-text-muted: #93a1b5;
   --bjork-text-soft: rgba(147, 161, 181, 0.78);
-  --bjork-text-faint: rgba(147, 161, 181, 0.4);
+  --bjork-text-faint: rgba(147, 161, 181, 0.8);
 
   --bjork-border: rgba(255, 255, 255, 0.1);
   --bjork-border-strong: rgba(255, 255, 255, 0.2);

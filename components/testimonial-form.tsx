@@ -10,7 +10,7 @@ import {
 
 const fieldClass =
   "w-full border border-white/12 bg-white/[0.06] px-4 py-3.5 text-[16px] " +
-  "text-white placeholder:text-dim/70 transition-colors " +
+  "text-white placeholder:text-dim transition-colors " +
   "focus:border-electric focus:bg-white/[0.1]";
 
 const labelClass = "text-[15px] font-medium text-dim";

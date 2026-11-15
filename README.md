@@ -48,7 +48,7 @@ components/
   site-footer.tsx       kontak, kredit foto, dan copyright
 lib/
   site.ts               identitas bisnis, alamat, WhatsApp, peta
-  content.ts            daftar layanan, proses, estimasi harga, FAQ
+  content.ts            daftar layanan, proses, tarif cadangan, FAQ
   admin/                izin modul, alur status, format, helper API klien
   tickets/              pola kode servis NXD-YYMM-XXX-YYYY
   public/               mapper respons tracking publik
@@ -70,9 +70,11 @@ scripts/
 
 ## Mengubah konten
 
-- **Harga dan daftar kerusakan** ada di `lib/content.ts`
-  (`estimates`, `priceRows`). Tabel desktop dan daftar seluler memakai data
-  yang sama; daftar seluler menyembunyikan baris bertanda `—`.
+- **Tarif** dikelola di `/admin/tarif` (tabel `service_rates`). Admin
+  mengusulkan perubahan, owner menyetujui; harga langsung tayang tanpa deploy.
+- **Angka cadangan** di `lib/content.ts` (`estimates`, `priceRows`) hanya
+  dipakai bila database tarif belum tersedia, misalnya saat migrasi 017 belum
+  dijalankan.
 - **Alamat, jam buka, WhatsApp, Instagram** ada di `lib/site.ts`.
 - **Teks halaman** berada langsung di komponennya; bagian beranda ada di
   `components/home/`.
@@ -81,7 +83,9 @@ scripts/
 
 ## Yang perlu diganti sebelum publikasi
 
-1. **Harga** di `lib/content.ts` masih berupa estimasi, bukan tarif resmi.
+1. **Harga** masih berupa estimasi. Setelah migrasi `017_service_rates.sql`,
+   ubah lewat `/admin/tarif`; owner menyetujui perubahan. Angka di
+   `lib/content.ts` hanya cadangan.
 2. **`site.url`** di `lib/site.ts` masih `https://nexoradata.id`; sesuaikan
    dengan domain final agar metadata dan sitemap benar.
 3. **Tahun copyright** di `components/site-footer.tsx` masih `2026`
