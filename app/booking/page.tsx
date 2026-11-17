@@ -69,7 +69,7 @@ export default function BookingPage() {
             </Reveal>
 
             <Reveal delay={60}>
-              <h1 className="display-xl mt-4 text-[clamp(2.6rem,7vw,5.6rem)] text-chrome">
+              <h1 className="display-xl mt-4 text-[clamp(2.4rem,6.5vw,4.8rem)] text-chrome">
                 Jadwalkan Servis
               </h1>
             </Reveal>

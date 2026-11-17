@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { AdminShell } from "@/components/admin/admin-shell";
+import { RealtimeRefresher } from "@/components/admin/realtime-refresher";
 import { getStaffSession } from "@/lib/supabase/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -66,6 +67,7 @@ export default async function AdminDashboardLayout({
         testimonials: testimonials.count ?? 0,
       }}
     >
+      <RealtimeRefresher />
       {children}
     </AdminShell>
   );
