@@ -37,6 +37,13 @@ const QC_PRESETS = [
   "Kelengkapan sesuai catatan",
 ] as const;
 
+/** Status yang layak dikabarkan ke pelanggan; status kecil lain tidak. */
+const WA_FOLLOW_UP_STATUSES: readonly ServiceStatus[] = [
+  "menunggu_persetujuan",
+  "selesai",
+  "batal",
+];
+
 export function OrderDetailManager({
   order,
   canManage,
@@ -63,6 +70,7 @@ export function OrderDetailManager({
   const [warrantyTerms, setWarrantyTerms] = useState("");
   const [statusError, setStatusError] = useState<string | null>(null);
   const [statusBusy, setStatusBusy] = useState(false);
+  const [waFollowUp, setWaFollowUp] = useState<string | null>(null);
 
   const [editError, setEditError] = useState<string | null>(null);
   const [editBusy, setEditBusy] = useState(false);
@@ -105,6 +113,7 @@ export function OrderDetailManager({
   async function handleStatus() {
     if (!target || !statusReady) return;
     setStatusError(null);
+    setWaFollowUp(null);
     setStatusBusy(true);
 
     const noteParts: string[] = [];
@@ -140,6 +149,11 @@ export function OrderDetailManager({
       return;
     }
 
+    setWaFollowUp(
+      WA_FOLLOW_UP_STATUSES.includes(target)
+        ? waCustomerLink(order, target)
+        : null,
+    );
     closeStatusDialog();
     router.refresh();
   }
@@ -251,6 +265,17 @@ export function OrderDetailManager({
 
   return (
     <div className="space-y-4">
+      {waFollowUp ? (
+        <a
+          href={waFollowUp}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[color:var(--blk-success)]/35 bg-[var(--blk-success-soft)] px-4 py-3 text-[13px] font-semibold text-[color:var(--blk-success)] transition-opacity hover:opacity-90"
+        >
+          Status diperbarui. Kirim update WhatsApp ke pelanggan →
+        </a>
+      ) : null}
+
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-[13.5px] font-semibold">Alur status</h2>

@@ -78,6 +78,7 @@ export default async function AdminDashboardPage() {
     sparepartsResult,
     recentOrdersResult,
     recentInvoicesResult,
+    pendingCancelResult,
   ] = await Promise.all([
     supabase
       .from("service_orders")
@@ -125,6 +126,11 @@ export default async function AdminDashboardPage() {
       )
       .order("issued_at", { ascending: false })
       .limit(5),
+    supabase
+      .from("service_orders")
+      .select("id", { count: "exact", head: true })
+      .not("cancel_requested_at", "is", null)
+      .neq("status", "batal"),
   ]);
 
   const orders = (ordersResult.data ?? []) as Array<{
@@ -221,6 +227,7 @@ export default async function AdminDashboardPage() {
         paidDelta,
         orderDelta,
         pendingTestimonials: pendingTestimonials.count ?? 0,
+        pendingCancel: pendingCancelResult.count ?? 0,
         ordersTrend,
         revenueTrend,
         statusBreakdown,

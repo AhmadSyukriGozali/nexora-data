@@ -32,6 +32,7 @@ export type OverviewData = {
   paidDelta: number | null;
   orderDelta: number | null;
   pendingTestimonials: number;
+  pendingCancel: number;
   ordersTrend: Point[];
   revenueTrend: Point[];
   statusBreakdown: { label: string; value: number; color?: string }[];
@@ -184,11 +185,26 @@ export function OverviewView({ data }: { data: OverviewData }) {
         </div>
       </div>
 
+      {data.pendingCancel > 0 ? (
+        <Link
+          href="/admin/order?filter=pengajuan_batal"
+          className={cn(
+            "flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[color:var(--blk-warning)]/35 bg-[var(--blk-warning-soft)] px-4 py-3 text-[13px] text-[color:var(--blk-warning)]",
+            linkRing,
+          )}
+        >
+          <span>
+            <strong>{data.pendingCancel}</strong> pengajuan pembatalan order
+            menunggu persetujuan owner.
+          </span>
+          <span className="font-semibold">Tinjau →</span>
+        </Link>
+      ) : null}
+
       <section
         aria-label="Angka utama"
         className="grid grid-cols-2 gap-2.5 @3xl/main:grid-cols-4 @3xl/main:gap-3"
-      >
-        <Metric
+      >        <Metric
           label="Order aktif"
           value={data.activeOrders}
           hint="Belum selesai/diambil"

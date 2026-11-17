@@ -11,8 +11,11 @@ export const instant = false;
 
 export const metadata = { title: "Order Servis" };
 
-export default async function OrdersPage() {
+type Context = { searchParams: Promise<{ filter?: string }> };
+
+export default async function OrdersPage({ searchParams }: Context) {
   const session = await requireStaffPage("orders");
+  const params = await searchParams;
   const supabase = await createSupabaseServerClient();
 
   const [ordersResult, customersResult, devicesResult] = await Promise.all([
@@ -49,6 +52,9 @@ export default async function OrdersPage() {
         devices={(devicesResult.data ?? []) as Device[]}
         canDelete={can(session.permissions, "orders", "delete")}
         canCreate={canCreateOrders(session.role)}
+        initialFilter={
+          params.filter === "pengajuan_batal" ? "pengajuan_batal" : "all"
+        }
       />
     </>
   );

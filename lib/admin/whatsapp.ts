@@ -28,7 +28,10 @@ const STATUS_MESSAGES: Record<ServiceStatus, string> = {
   batal: "Servis dibatalkan. Hubungi kami kalau ingin mengambil unit.",
 };
 
-export function orderStatusMessage(order: Order): string {
+export function orderStatusMessage(
+  order: Order,
+  status: ServiceStatus = order.status,
+): string {
   const device = order.device
     ? `${order.device.brand} ${order.device.model}`.trim()
     : "perangkat Anda";
@@ -38,20 +41,27 @@ export function orderStatusMessage(order: Order): string {
     `Halo ${name}, update servis ${device} Anda di ${site.name}.`,
     "",
     `Kode servis: ${order.ticket_number}`,
-    `Status: ${serviceStatusLabels[order.status]}`,
+    `Status: ${serviceStatusLabels[status]}`,
     "",
-    STATUS_MESSAGES[order.status],
+    STATUS_MESSAGES[status],
     "",
     `Cek progres: ${trackingUrl(order.ticket_number)}`,
     "Balas pesan ini kalau ada pertanyaan.",
   ].join("\n");
 }
 
-/** Tautan wa.me ke pelanggan; null bila nomor tidak bisa dipakai. */
-export function waCustomerLink(order: Order): string | null {
+/**
+ * Tautan wa.me ke pelanggan; null bila nomor tidak bisa dipakai.
+ * `status` dipakai untuk pesan setelah status berubah (data order di layar
+ * masih memuat status lama sampai halaman dimuat ulang).
+ */
+export function waCustomerLink(
+  order: Order,
+  status: ServiceStatus = order.status,
+): string | null {
   const number = waNumber(order.customer?.phone);
   if (!number) return null;
   return `https://wa.me/${number}?text=${encodeURIComponent(
-    orderStatusMessage(order),
+    orderStatusMessage(order, status),
   )}`;
 }

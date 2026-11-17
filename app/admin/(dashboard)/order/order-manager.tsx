@@ -46,22 +46,26 @@ import { EquipmentField } from "./equipment-field";
 
 const STATUSES = Object.keys(serviceStatusLabels) as ServiceStatus[];
 
+export type OrderFilter = "all" | ServiceStatus | "pengajuan_batal";
+
 export function OrderManager({
   orders,
   customers,
   devices,
   canDelete,
   canCreate,
+  initialFilter = "all",
 }: {
   orders: Order[];
   customers: CustomerOption[];
   devices: Device[];
   canDelete: boolean;
   canCreate: boolean;
+  initialFilter?: OrderFilter;
 }) {
   const router = useRouter();
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"all" | ServiceStatus>("all");
+  const [statusFilter, setStatusFilter] = useState<OrderFilter>(initialFilter);
   const [showForm, setShowForm] = useState(false);
   const [formKey, setFormKey] = useState(0);
   const [customerId, setCustomerId] = useState("");
@@ -78,7 +82,11 @@ export function OrderManager({
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
     return orders.filter((order) => {
-      if (statusFilter !== "all" && order.status !== statusFilter) return false;
+      if (statusFilter === "pengajuan_batal") {
+        if (!order.cancel_requested_at || order.status === "batal") return false;
+      } else if (statusFilter !== "all" && order.status !== statusFilter) {
+        return false;
+      }
       if (!term) return true;
       return (
         order.ticket_number.toLowerCase().includes(term) ||
@@ -198,10 +206,11 @@ export function OrderManager({
             className={`${inputClass} sm:max-w-[11rem]`}
             value={statusFilter}
             onChange={(event) =>
-              setStatusFilter(event.target.value as "all" | ServiceStatus)
+              setStatusFilter(event.target.value as OrderFilter)
             }
           >
             <option value="all">Semua status</option>
+            <option value="pengajuan_batal">Pengajuan batal</option>
             {STATUSES.map((status) => (
               <option key={status} value={status}>
                 {serviceStatusLabels[status]}

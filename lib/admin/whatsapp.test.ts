@@ -55,6 +55,13 @@ describe("orderStatusMessage", () => {
     expect(message).toContain(`${site.url}/cek-status`);
     expect(message).toContain("kode=NXD-2611-001-K9M4");
   });
+
+  it("memakai status pengganti setelah perubahan status", () => {
+    const message = orderStatusMessage(order, "batal");
+
+    expect(message).toContain("Status: Batal");
+    expect(message).toContain("Servis dibatalkan");
+  });
 });
 
 describe("waCustomerLink", () => {
