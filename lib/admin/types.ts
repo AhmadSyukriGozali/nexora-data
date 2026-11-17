@@ -88,6 +88,9 @@ export type Order = {
   total_amount: number;
   assigned_technician_id: string | null;
   equipment: EquipmentItem[];
+  cancel_requested_at: string | null;
+  cancel_requested_by: string | null;
+  cancel_request_reason: string | null;
   created_at: string;
   customer?: {
     full_name: string;
@@ -103,6 +106,7 @@ export type Order = {
     notes?: string | null;
   } | null;
   technician?: { full_name: string } | null;
+  cancel_requester?: { full_name: string } | null;
 };
 
 export type OrderAttachment = {

@@ -158,6 +158,10 @@ export const orderStatusSchema = z.strictObject({
   warranty_terms: z.string().trim().max(1000).nullish(),
 });
 
+export const orderCancelRequestSchema = z.strictObject({
+  reason: z.string().trim().min(3).max(500),
+});
+
 export const ordersQuerySchema = z.strictObject({
   status: serviceStatusSchema.optional(),
   customer_id: uuidSchema.optional(),

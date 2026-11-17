@@ -15,6 +15,7 @@ import {
   inputClass,
 } from "@/components/admin/form-controls";
 import {
+  Badge,
   Card,
   EmptyState,
   ServiceStatusBadge,
@@ -410,7 +411,15 @@ export function OrderManager({
                       )}
                     </td>
                     <td className="px-4 py-3">
-                      <ServiceStatusBadge status={order.status} />
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <ServiceStatusBadge status={order.status} />
+                        {order.cancel_requested_at &&
+                        order.status !== "batal" ? (
+                          <Badge tone="amber" dot>
+                            Pengajuan batal
+                          </Badge>
+                        ) : null}
+                      </div>
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 text-[color:var(--bjork-text-muted)]">
                       {order.technician?.full_name ?? "—"}

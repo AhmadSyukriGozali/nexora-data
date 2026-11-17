@@ -31,6 +31,9 @@ const order: Order = {
   total_amount: 0,
   assigned_technician_id: null,
   equipment: [],
+  cancel_requested_at: null,
+  cancel_requested_by: null,
+  cancel_request_reason: null,
   created_at: "2026-11-13T02:00:00.000Z",
   customer: { full_name: "Budi", phone: "08151616343" },
   device: {

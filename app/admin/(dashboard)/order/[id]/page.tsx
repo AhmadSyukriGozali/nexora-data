@@ -36,7 +36,7 @@ export default async function OrderDetailPage({ params }: Context) {
   const { data: orderData } = await supabase
     .from("service_orders")
     .select(
-      "*, customer:customers(*), device:devices(*), technician:profiles!assigned_technician_id(full_name)",
+      "*, customer:customers(*), device:devices(*), technician:profiles!assigned_technician_id(full_name), cancel_requester:profiles!cancel_requested_by(full_name)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -308,7 +308,7 @@ export default async function OrderDetailPage({ params }: Context) {
           order={order}
           canManage={can(session.permissions, "orders", "manage")}
           canDelete={can(session.permissions, "orders", "delete")}
-          canCancel={session.role === "owner"}
+          canApproveCancel={session.role === "owner"}
           hasInvoice={Boolean(invoice)}
           canAssign={canAssign}
           technicians={technicians}

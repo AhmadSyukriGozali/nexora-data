@@ -18,6 +18,7 @@ import { apiRequest } from "@/lib/admin/client-api";
 import { equipmentFromFormData } from "@/lib/admin/equipment";
 import { emptyToNull, numberValue, textValue } from "@/lib/admin/form-utils";
 import {
+  formatDateTime,
   fromJakartaInput,
   serviceStatusLabels,
   toJakartaInput,
@@ -40,7 +41,7 @@ export function OrderDetailManager({
   order,
   canManage,
   canDelete,
-  canCancel,
+  canApproveCancel,
   hasInvoice,
   canAssign,
   technicians,
@@ -48,7 +49,7 @@ export function OrderDetailManager({
   order: Order;
   canManage: boolean;
   canDelete: boolean;
-  canCancel: boolean;
+  canApproveCancel: boolean;
   hasInvoice: boolean;
   canAssign: boolean;
   technicians: { id: string; full_name: string }[];
@@ -68,11 +69,19 @@ export function OrderDetailManager({
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteBusy, setDeleteBusy] = useState(false);
 
+  const [requestOpen, setRequestOpen] = useState(false);
+  const [requestReason, setRequestReason] = useState("");
+  const [requestBusy, setRequestBusy] = useState(false);
+  const [requestError, setRequestError] = useState<string | null>(null);
+  const [rejectBusy, setRejectBusy] = useState(false);
+
   const options = nextOrderStatuses(order.status).filter(
     (status) => status !== "diambil" || canAssign,
   );
   const forward = options.filter((status) => status !== "batal");
   const cancellable = options.includes("batal");
+  const pendingCancel =
+    Boolean(order.cancel_requested_at) && order.status !== "batal";
   const seqIndex = ORDER_SEQUENCE.indexOf(order.status);
   const waHref = waCustomerLink(order);
 
@@ -196,6 +205,50 @@ export function OrderDetailManager({
     router.refresh();
   }
 
+  async function handleRequestCancel() {
+    if (requestReason.trim().length < 3) return;
+    setRequestError(null);
+    setRequestBusy(true);
+
+    const result = await apiRequest<{ id: string }>(
+      `/api/admin/orders/${order.id}/cancel-request`,
+      {
+        method: "POST",
+        body: JSON.stringify({ reason: requestReason.trim() }),
+      },
+    );
+
+    setRequestBusy(false);
+
+    if (!result.ok) {
+      setRequestError(result.message);
+      return;
+    }
+
+    setRequestOpen(false);
+    setRequestReason("");
+    router.refresh();
+  }
+
+  async function handleRejectCancel() {
+    setStatusError(null);
+    setRejectBusy(true);
+
+    const result = await apiRequest<{ id: string }>(
+      `/api/admin/orders/${order.id}/cancel-request`,
+      { method: "DELETE" },
+    );
+
+    setRejectBusy(false);
+
+    if (!result.ok) {
+      setStatusError(result.message);
+      return;
+    }
+
+    router.refresh();
+  }
+
   return (
     <div className="space-y-4">
       <Card>
@@ -268,6 +321,23 @@ export function OrderDetailManager({
           </p>
         ) : null}
 
+        {pendingCancel ? (
+          <div className="mt-3 space-y-1 rounded-lg border border-[color:var(--blk-warning)]/35 bg-[var(--blk-warning-soft)] px-3 py-2 text-[12px] text-[color:var(--blk-warning)]">
+            <p className="font-semibold">
+              Pengajuan pembatalan menunggu persetujuan owner.
+            </p>
+            <p className="whitespace-pre-line">
+              Alasan: {order.cancel_request_reason}
+            </p>
+            <p className="text-[11px]">
+              Diajukan oleh {order.cancel_requester?.full_name ?? "staf"}
+              {order.cancel_requested_at
+                ? ` · ${formatDateTime(order.cancel_requested_at)}`
+                : ""}
+            </p>
+          </div>
+        ) : null}
+
         {canManage && forward.length > 0 ? (
           <div className="mt-4 space-y-2 border-t border-[color:var(--bjork-border)] pt-4">
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[color:var(--bjork-text-muted)]">
@@ -291,16 +361,41 @@ export function OrderDetailManager({
           </div>
         ) : null}
 
-        {canManage && canCancel && cancellable ? (
+        {canManage && canApproveCancel && cancellable ? (
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              className={buttonDanger}
+              onClick={() => {
+                setStatusError(null);
+                setTarget("batal");
+              }}
+            >
+              {pendingCancel ? "Setujui & batalkan" : "Batalkan order"}
+            </button>
+            {pendingCancel ? (
+              <button
+                type="button"
+                className={buttonGhost}
+                onClick={handleRejectCancel}
+                disabled={rejectBusy}
+              >
+                {rejectBusy ? "Menolak…" : "Tolak pengajuan"}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+
+        {canManage && !canApproveCancel && cancellable && !pendingCancel ? (
           <button
             type="button"
             className={`${buttonDanger} mt-3`}
             onClick={() => {
-              setStatusError(null);
-              setTarget("batal");
+              setRequestError(null);
+              setRequestOpen(true);
             }}
           >
-            Batalkan order
+            Ajukan pembatalan
           </button>
         ) : null}
 
@@ -555,6 +650,43 @@ export function OrderDetailManager({
             className="mt-3 rounded-lg border border-[var(--blk-error)]/40 bg-[var(--blk-error-soft)] px-3 py-2 text-[12px] text-[color:var(--blk-error)]"
           >
             {statusError}
+          </p>
+        ) : null}
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={requestOpen}
+        title="Ajukan pembatalan order?"
+        description="Owner meninjau alasan ini dulu. Status order tidak berubah sampai pengajuan disetujui."
+        confirmLabel="Kirim pengajuan"
+        tone="danger"
+        busy={requestBusy}
+        confirmDisabled={requestReason.trim().length < 3}
+        onClose={() => {
+          if (requestBusy) return;
+          setRequestOpen(false);
+          setRequestError(null);
+        }}
+        onConfirm={handleRequestCancel}
+      >
+        <Field
+          label="Alasan pembatalan"
+          hint="Wajib diisi, 3–500 karakter. Contoh: pelanggan tidak lanjut servis."
+        >
+          <textarea
+            className={inputClass}
+            rows={3}
+            maxLength={500}
+            value={requestReason}
+            onChange={(event) => setRequestReason(event.target.value)}
+          />
+        </Field>
+        {requestError ? (
+          <p
+            role="alert"
+            className="mt-3 rounded-lg border border-[var(--blk-error)]/40 bg-[var(--blk-error-soft)] px-3 py-2 text-[12px] text-[color:var(--blk-error)]"
+          >
+            {requestError}
           </p>
         ) : null}
       </ConfirmDialog>
