@@ -59,7 +59,7 @@ const methods = [
 export default function BookingPage() {
   return (
     <>
-      <Section tone="navy" className="pb-16 pt-[140px] md:pb-24 md:pt-[180px]">
+      <Section tone="navy" className="pb-16 pt-[140px] md:pb-24 lg:pt-[180px]">
         <div className="container-page grid gap-12 md:grid-cols-12 md:gap-x-14">
           <div className="md:col-span-5">
             <Reveal>
@@ -99,7 +99,7 @@ export default function BookingPage() {
 
             <Reveal delay={220}>
               <div className="mt-8">
-                <ButtonLink href={waDefault} tone="on-dark">
+                <ButtonLink href={waDefault} tone="wa">
                   Tanya dulu via WhatsApp
                 </ButtonLink>
               </div>

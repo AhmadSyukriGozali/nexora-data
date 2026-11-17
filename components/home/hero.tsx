@@ -12,7 +12,7 @@ const proofIcons = [CalendarSearch, Wallet, ShieldCheck];
 export async function Hero({ hero }: { hero: SiteHero }) {
   return (
     <Section tone="paper" className="overflow-hidden">
-      <div className="container-page grid items-center gap-10 pb-14 pt-[104px] md:pb-20 md:pt-[140px] lg:grid-cols-[1fr_0.95fr] lg:gap-14">
+      <div className="container-page grid items-center gap-10 pb-14 pt-[104px] md:pb-20 lg:pt-[140px] lg:grid-cols-[1fr_0.95fr] lg:gap-14">
         <Reveal>
           <p className="text-[13px] font-semibold text-electric">
             {hero.eyebrow}
@@ -47,7 +47,7 @@ export async function Hero({ hero }: { hero: SiteHero }) {
               href={waDefault}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 rounded-full bg-electric px-6 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-navy"
+              className="inline-flex items-center gap-2.5 rounded-full bg-[#25D366] px-6 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-navy"
             >
               <BrandWhatsAppIcon className="h-5 w-5" />
               Konsultasi WhatsApp

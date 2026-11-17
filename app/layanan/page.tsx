@@ -145,7 +145,7 @@ export default async function LayananPage() {
                         )}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-full bg-electric px-5 py-3 text-[14px] font-semibold text-white transition-colors hover:bg-navy"
+                        className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-5 py-3 text-[14px] font-semibold text-white transition-colors hover:bg-navy"
                       >
                         <BrandWhatsAppIcon className="h-4 w-4" />
                         Tanya soal {data.label}
@@ -185,7 +185,7 @@ export default async function LayananPage() {
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-electric px-6 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-white hover:text-navy"
+                className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-6 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-navy"
               >
                 <BrandWhatsAppIcon className="h-5 w-5" />
                 Chat WhatsApp

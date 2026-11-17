@@ -57,7 +57,7 @@ const statusGuide = [
 export default function CekStatusPage() {
   return (
     <>
-      <Section tone="navy" className="pb-16 pt-[140px] md:pb-24 md:pt-[180px]">
+      <Section tone="navy" className="pb-16 pt-[140px] md:pb-24 lg:pt-[180px]">
         <div className="container-page grid gap-12 md:grid-cols-12 md:gap-x-14">
           <div className="md:col-span-5">
             <Reveal>
@@ -94,7 +94,7 @@ export default function CekStatusPage() {
 
             <Reveal delay={220}>
               <div className="mt-8 flex flex-wrap gap-3">
-                <ButtonLink href={waDefault} tone="on-dark">
+                <ButtonLink href={waDefault} tone="wa">
                   Tanya via WhatsApp
                 </ButtonLink>
                 <Link

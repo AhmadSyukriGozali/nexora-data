@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 /** Matches the background the button sits on, not the button's own colour. */
-type ButtonTone = "on-dark" | "on-light" | "on-blue" | "hero" | "chrome";
+type ButtonTone = "on-dark" | "on-light" | "on-blue" | "hero" | "chrome" | "wa";
 
 const toneClass: Record<ButtonTone, string> = {
   "on-dark": "bg-electric text-white hover:bg-white hover:text-ink",
@@ -11,6 +11,7 @@ const toneClass: Record<ButtonTone, string> = {
   "on-blue": "bg-ink text-white hover:bg-navy",
   hero: "bg-navy text-white hover:bg-ink",
   chrome: "bg-chrome text-ink hover:bg-white",
+  wa: "bg-[#25D366] text-white hover:bg-navy",
 };
 
 const sizeClass = {

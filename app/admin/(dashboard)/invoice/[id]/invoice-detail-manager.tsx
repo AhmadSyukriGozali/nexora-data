@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import {
   buttonDanger,
+  buttonGhost,
   buttonPrimary,
   buttonSmallDanger,
   Field,
@@ -21,8 +22,10 @@ import { apiRequest } from "@/lib/admin/client-api";
 import { emptyToNull, numberValue, textValue } from "@/lib/admin/form-utils";
 import {
   formatDateTime,
+  formatRibuan,
   formatRupiah,
   fromJakartaInput,
+  parseRibuan,
   paymentMethodLabels,
   toJakartaInput,
 } from "@/lib/admin/format";
@@ -52,6 +55,18 @@ type PendingAction =
   | { kind: "delete-item"; item: InvoiceItem }
   | { kind: "delete-payment"; payment: Payment };
 
+type PaymentDraft = {
+  amount: string;
+  method: PaymentMethod;
+  reference: string;
+};
+
+const emptyPaymentRow: PaymentDraft = {
+  amount: "",
+  method: "tunai",
+  reference: "",
+};
+
 export function InvoiceDetailManager({
   invoice,
   spareparts,
@@ -77,9 +92,9 @@ export function InvoiceDetailManager({
   const [itemError, setItemError] = useState<string | null>(null);
   const [itemBusy, setItemBusy] = useState(false);
 
-  const [paymentAmount, setPaymentAmount] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("tunai");
-  const [paymentReference, setPaymentReference] = useState("");
+  const [paymentRows, setPaymentRows] = useState<PaymentDraft[]>([
+    emptyPaymentRow,
+  ]);
   const [paymentPaidAt, setPaymentPaidAt] = useState("");
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [paymentBusy, setPaymentBusy] = useState(false);
@@ -181,39 +196,55 @@ export function InvoiceDetailManager({
     router.refresh();
   }
 
+  function updatePaymentRow(index: number, patch: Partial<PaymentDraft>) {
+    setPaymentRows((rows) =>
+      rows.map((row, i) => (i === index ? { ...row, ...patch } : row)),
+    );
+  }
+
+  function removePaymentRow(index: number) {
+    setPaymentRows((rows) => rows.filter((_, i) => i !== index));
+  }
+
   async function handleAddPayment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPaymentError(null);
 
-    const amount = Number(paymentAmount);
-    if (!Number.isInteger(amount) || amount < 1) {
-      setPaymentError("Jumlah pembayaran minimal Rp1.");
+    const rows = paymentRows.map((row) => ({
+      amount: parseRibuan(row.amount),
+      method: row.method,
+      reference: emptyToNull(row.reference),
+    }));
+
+    if (rows.some((row) => !Number.isInteger(row.amount) || row.amount < 1)) {
+      setPaymentError("Setiap baris pembayaran minimal Rp1.");
       return;
     }
 
     const paidAt = fromJakartaInput(paymentPaidAt);
-    const payload: Record<string, unknown> = {
-      amount,
-      method: paymentMethod,
-      reference: emptyToNull(paymentReference),
-    };
-    if (paidAt) payload.paid_at = paidAt;
-
     setPaymentBusy(true);
-    const result = await apiRequest<Payment>(
-      `/api/admin/invoices/${invoice.id}/payments`,
-      { method: "POST", body: JSON.stringify(payload) },
-    );
-    setPaymentBusy(false);
 
-    if (!result.ok) {
-      setPaymentError(result.message);
-      return;
+    for (const [index, row] of rows.entries()) {
+      const payload: Record<string, unknown> = { ...row };
+      if (paidAt) payload.paid_at = paidAt;
+
+      const result = await apiRequest<Payment>(
+        `/api/admin/invoices/${invoice.id}/payments`,
+        { method: "POST", body: JSON.stringify(payload) },
+      );
+
+      if (!result.ok) {
+        // Baris sebelum index sudah tersimpan; sisakan baris yang gagal & sesudahnya.
+        setPaymentRows((current) => current.slice(index));
+        setPaymentBusy(false);
+        setPaymentError(result.message);
+        router.refresh();
+        return;
+      }
     }
 
-    setPaymentAmount("");
-    setPaymentMethod("tunai");
-    setPaymentReference("");
+    setPaymentBusy(false);
+    setPaymentRows([emptyPaymentRow]);
     setPaymentPaidAt("");
     router.refresh();
   }
@@ -540,57 +571,92 @@ export function InvoiceDetailManager({
               onSubmit={handleAddPayment}
               className="space-y-4 border-t border-[color:var(--bjork-border)] px-5 py-5"
             >
-              <div className="grid gap-4 md:grid-cols-2">
-                <Field label="Jumlah (Rp)">
-                  <input
-                    className={inputClass}
-                    type="number"
-                    min={1}
-                    step={1000}
-                    required
-                    value={paymentAmount}
-                    onChange={(event) => setPaymentAmount(event.target.value)}
-                    placeholder={remaining > 0 ? String(remaining) : "0"}
-                  />
-                </Field>
+              <p className="text-[12px] text-[color:var(--bjork-text-muted)]">
+                Sisa tagihan:{" "}
+                <span className="font-semibold text-[color:var(--blk-warning)]">
+                  {formatRupiah(Math.max(remaining, 0))}
+                </span>
+              </p>
 
-                <Field label="Metode">
-                  <select
-                    className={inputClass}
-                    value={paymentMethod}
-                    onChange={(event) =>
-                      setPaymentMethod(event.target.value as PaymentMethod)
-                    }
+              <div className="space-y-3">
+                {paymentRows.map((row, index) => (
+                  <div
+                    key={index}
+                    className="grid gap-3 md:grid-cols-[1fr_170px_1fr_auto] md:items-end"
                   >
-                    {PAYMENT_METHODS.map((method) => (
-                      <option key={method} value={method}>
-                        {paymentMethodLabels[method]}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
+                    <Field label="Nominal (Rp)">
+                      <input
+                        className={inputClass}
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="off"
+                        value={row.amount}
+                        onChange={(event) =>
+                          updatePaymentRow(index, {
+                            amount: formatRibuan(event.target.value),
+                          })
+                        }
+                        placeholder={formatRibuan(String(Math.max(remaining, 0)))}
+                      />
+                    </Field>
 
-                <Field label="Referensi (opsional)">
-                  <input
-                    className={inputClass}
-                    maxLength={120}
-                    value={paymentReference}
-                    onChange={(event) =>
-                      setPaymentReference(event.target.value)
-                    }
-                    placeholder="No. transfer / ID QRIS"
-                  />
-                </Field>
+                    <Field label="Metode">
+                      <select
+                        className={inputClass}
+                        value={row.method}
+                        onChange={(event) =>
+                          updatePaymentRow(index, {
+                            method: event.target.value as PaymentMethod,
+                          })
+                        }
+                      >
+                        {PAYMENT_METHODS.map((method) => (
+                          <option key={method} value={method}>
+                            {paymentMethodLabels[method]}
+                          </option>
+                        ))}
+                      </select>
+                    </Field>
 
-                <Field label="Waktu bayar (kosongkan = sekarang)">
-                  <input
-                    className={inputClass}
-                    type="datetime-local"
-                    value={paymentPaidAt}
-                    onChange={(event) => setPaymentPaidAt(event.target.value)}
-                  />
-                </Field>
+                    <Field label="Referensi (opsional)">
+                      <input
+                        className={inputClass}
+                        maxLength={120}
+                        value={row.reference}
+                        onChange={(event) =>
+                          updatePaymentRow(index, {
+                            reference: event.target.value,
+                          })
+                        }
+                        placeholder="No. transfer / ID QRIS"
+                      />
+                    </Field>
+
+                    {paymentRows.length > 1 ? (
+                      <button
+                        type="button"
+                        className={buttonSmallDanger}
+                        onClick={() => removePaymentRow(index)}
+                        aria-label={`Hapus metode pembayaran ${index + 1}`}
+                      >
+                        Hapus
+                      </button>
+                    ) : null}
+                  </div>
+                ))}
               </div>
+
+              <Field
+                label="Waktu bayar (kosongkan = sekarang)"
+                className="md:max-w-[280px]"
+              >
+                <input
+                  className={inputClass}
+                  type="datetime-local"
+                  value={paymentPaidAt}
+                  onChange={(event) => setPaymentPaidAt(event.target.value)}
+                />
+              </Field>
 
               <FormError message={paymentError} />
 
@@ -601,6 +667,15 @@ export function InvoiceDetailManager({
                   className={buttonPrimary}
                 >
                   {paymentBusy ? "Menyimpan…" : "Catat pembayaran"}
+                </button>
+                <button
+                  type="button"
+                  className={buttonGhost}
+                  onClick={() =>
+                    setPaymentRows((rows) => [...rows, emptyPaymentRow])
+                  }
+                >
+                  + Tambah metode
                 </button>
               </FormActions>
             </form>

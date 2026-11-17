@@ -17,7 +17,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
   return (
     <>
       <SiteHeader />
-      <div className="pb-[calc(58px+env(safe-area-inset-bottom))] md:pb-0">
+      <div className="pb-[calc(88px+env(safe-area-inset-bottom))] lg:pb-0">
         <main id="konten">{children}</main>
         <SiteFooter />
       </div>

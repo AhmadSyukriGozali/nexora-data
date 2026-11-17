@@ -139,7 +139,7 @@ export function Estimate({
             )}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-9 inline-flex rounded-full bg-electric px-6 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-white hover:text-navy"
+            className="mt-9 inline-flex rounded-full bg-[#25D366] px-6 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-navy"
           >
             Tanya lewat WhatsApp
           </a>

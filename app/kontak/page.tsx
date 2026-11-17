@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 export default function KontakPage() {
   return (
     <>
-      <Section tone="navy" className="pb-16 pt-[140px] md:pb-24 md:pt-[180px]">
+      <Section tone="navy" className="pb-16 pt-[140px] md:pb-24 lg:pt-[180px]">
         <div className="container-page grid gap-12 md:grid-cols-12 md:gap-x-14">
           <div className="md:col-span-7">
             <Reveal>
@@ -162,7 +162,7 @@ export default function KontakPage() {
                   href={mapsLinkUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-7 flex w-fit bg-electric px-5 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-white hover:text-ink"
+                  className="mt-7 flex w-fit bg-[#1e5eff] px-5 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-navy"
                 >
                   Buka di Google Maps
                 </a>

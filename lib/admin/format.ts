@@ -69,8 +69,21 @@ const dateOnly = new Intl.DateTimeFormat("id-ID", {
   timeZone: "Asia/Jakarta",
 });
 
+const ribuan = new Intl.NumberFormat("id-ID");
+
 export function formatRupiah(value: number | null | undefined): string {
   return rupiah.format(value ?? 0);
+}
+
+/** Format ketikan nominal: hanya digit, dipisah ribuan. "200000" -> "200.000". */
+export function formatRibuan(value: string): string {
+  const digits = value.replace(/\D/g, "");
+  return digits === "" ? "" : ribuan.format(Number(digits));
+}
+
+/** Angka dari input nominal berformat ribuan. Kosong = 0. */
+export function parseRibuan(value: string): number {
+  return Number(value.replace(/\D/g, ""));
 }
 
 export function formatDateTime(value: string | null | undefined): string {

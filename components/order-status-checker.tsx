@@ -359,7 +359,7 @@ export function OrderStatusChecker() {
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-fit bg-white/10 px-5 py-3 text-[14px] font-semibold text-chrome transition-colors hover:bg-electric hover:text-white"
+                className="w-fit bg-[#25D366] px-5 py-3 text-[14px] font-semibold text-white transition-colors hover:bg-navy"
               >
                 Tanya admin via WhatsApp
               </a>
