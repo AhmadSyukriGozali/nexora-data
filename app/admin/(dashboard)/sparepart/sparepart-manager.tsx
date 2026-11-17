@@ -19,6 +19,7 @@ import {
   EmptyState,
   StatStrip,
 } from "@/components/admin/ui";
+import { useToast } from "@/components/admin/toast";
 import { apiRequest } from "@/lib/admin/client-api";
 import {
   booleanValue,
@@ -60,6 +61,7 @@ export function SparepartManager({
   canSeeCost: boolean;
 }) {
   const router = useRouter();
+  const toast = useToast();
   const [search, setSearch] = useState("");
   const [activeFilter, setActiveFilter] = useState<ActiveFilter>("all");
   const [showForm, setShowForm] = useState(false);
@@ -175,6 +177,9 @@ export function SparepartManager({
       return;
     }
 
+    toast.success(
+      editing ? "Perubahan sparepart disimpan." : "Sparepart baru ditambahkan.",
+    );
     setShowForm(false);
     setEditing(null);
     router.refresh();
@@ -191,10 +196,11 @@ export function SparepartManager({
     setBusyId(null);
 
     if (!result.ok) {
-      window.alert(result.message);
+      toast.error(result.message);
       return;
     }
 
+    toast.success(`Sparepart "${sparepart.name}" dihapus.`);
     router.refresh();
   }
 
@@ -238,6 +244,9 @@ export function SparepartManager({
       return;
     }
 
+    toast.success(
+      `Stok ${stockTarget.name} diperbarui (${stockMovementLabels[stockType]}).`,
+    );
     setStockQuantity("");
     setStockNote("");
     setStockOrderId("");

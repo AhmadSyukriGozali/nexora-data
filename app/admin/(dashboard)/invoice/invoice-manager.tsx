@@ -20,6 +20,7 @@ import {
   InvoiceStatusBadge,
   StatStrip,
 } from "@/components/admin/ui";
+import { useToast } from "@/components/admin/toast";
 import { apiRequest } from "@/lib/admin/client-api";
 import {
   emptyToNull,
@@ -52,6 +53,7 @@ export function InvoiceManager({
   canDelete: boolean;
 }) {
   const router = useRouter();
+  const toast = useToast();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | InvoiceStatus>("all");
   const [showForm, setShowForm] = useState(false);
@@ -109,6 +111,7 @@ export function InvoiceManager({
       return;
     }
 
+    toast.success(`Invoice ${result.data.invoice_number} dibuat.`);
     setShowForm(false);
     router.refresh();
   }
@@ -130,10 +133,11 @@ export function InvoiceManager({
     setBusyId(null);
 
     if (!result.ok) {
-      window.alert(result.message);
+      toast.error(result.message);
       return;
     }
 
+    toast.success(`Invoice ${invoice.invoice_number} dihapus.`);
     router.refresh();
   }
 

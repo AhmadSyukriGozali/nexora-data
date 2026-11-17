@@ -109,9 +109,7 @@ export const deviceCreateSchema = z.strictObject({
   notes: z.string().trim().max(1000).nullish(),
 });
 
-export const deviceUpdateSchema = deviceCreateSchema
-  .omit({ customer_id: true })
-  .partial();
+export const deviceUpdateSchema = deviceCreateSchema.partial();
 
 export const devicesQuerySchema = z.strictObject({
   customer_id: uuidSchema.optional(),

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  deviceUpdateSchema,
   galleryItemCreateSchema,
   galleryItemUpdateSchema,
   heroUpdateSchema,
@@ -16,6 +17,17 @@ const base = {
   complaint: "Layar blank setelah kena air",
   method: "jemput",
 };
+
+describe("deviceUpdateSchema", () => {
+  // Form edit perangkat selalu mengirim customer_id; skema update wajib menerimanya.
+  it("menerima customer_id beserta field lain", () => {
+    const result = deviceUpdateSchema.safeParse({
+      customer_id: "11111111-1111-4111-8111-111111111111",
+      brand: "Asus",
+    });
+    expect(result.success).toBe(true);
+  });
+});
 
 describe("publicBookingSchema", () => {
   it("menormalkan nomor HP ke format lokal", () => {

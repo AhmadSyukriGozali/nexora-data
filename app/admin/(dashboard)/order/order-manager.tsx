@@ -21,6 +21,7 @@ import {
   ServiceStatusBadge,
   StatStrip,
 } from "@/components/admin/ui";
+import { useToast } from "@/components/admin/toast";
 import { apiRequest } from "@/lib/admin/client-api";
 import { equipmentFromFormData } from "@/lib/admin/equipment";
 import {
@@ -64,6 +65,7 @@ export function OrderManager({
   initialFilter?: OrderFilter;
 }) {
   const router = useRouter();
+  const toast = useToast();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<OrderFilter>(initialFilter);
   const [showForm, setShowForm] = useState(false);
@@ -143,6 +145,7 @@ export function OrderManager({
       return;
     }
 
+    toast.success(`Order ${result.data.ticket_number} dibuat.`);
     setShowForm(false);
     router.refresh();
   }
@@ -158,10 +161,11 @@ export function OrderManager({
     setBusyId(null);
 
     if (!result.ok) {
-      window.alert(result.message);
+      toast.error(result.message);
       return;
     }
 
+    toast.success(`Order ${order.ticket_number} dihapus.`);
     router.refresh();
   }
 

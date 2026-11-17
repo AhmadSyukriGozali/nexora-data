@@ -14,6 +14,7 @@ import {
   inputClass,
 } from "@/components/admin/form-controls";
 import { Card, EmptyState, StatStrip } from "@/components/admin/ui";
+import { useToast } from "@/components/admin/toast";
 import { apiRequest } from "@/lib/admin/client-api";
 import { emptyToNull, textValue } from "@/lib/admin/form-utils";
 import { formatDate } from "@/lib/admin/format";
@@ -29,6 +30,7 @@ export function CustomerManager({
   canDelete: boolean;
 }) {
   const router = useRouter();
+  const toast = useToast();
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Customer | null>(null);
@@ -96,6 +98,9 @@ export function CustomerManager({
       return;
     }
 
+    toast.success(
+      editing ? "Perubahan pelanggan disimpan." : "Pelanggan baru ditambahkan.",
+    );
     setEditing(null);
     setShowForm(false);
     router.refresh();
@@ -112,10 +117,11 @@ export function CustomerManager({
     setBusyId(null);
 
     if (!result.ok) {
-      window.alert(result.message);
+      toast.error(result.message);
       return;
     }
 
+    toast.success(`Pelanggan "${customer.full_name}" dihapus.`);
     router.refresh();
   }
 

@@ -15,6 +15,7 @@ import {
   StatStrip,
   TestimonialStatusBadge,
 } from "@/components/admin/ui";
+import { useToast } from "@/components/admin/toast";
 import { apiRequest } from "@/lib/admin/client-api";
 import {
   formatDateTime,
@@ -50,6 +51,7 @@ export function TestimonialManager({
   canDelete: boolean;
 }) {
   const router = useRouter();
+  const toast = useToast();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<
     "all" | TestimonialStatus
@@ -87,10 +89,15 @@ export function TestimonialManager({
     setBusyId(null);
 
     if (!result.ok) {
-      window.alert(result.message);
+      toast.error(result.message);
       return;
     }
 
+    toast.success(
+      status === "disetujui"
+        ? `Testimoni ${testimonial.customer_name} disetujui.`
+        : `Testimoni ${testimonial.customer_name} ditolak.`,
+    );
     router.refresh();
   }
 
@@ -111,10 +118,11 @@ export function TestimonialManager({
     setBusyId(null);
 
     if (!result.ok) {
-      window.alert(result.message);
+      toast.error(result.message);
       return;
     }
 
+    toast.success(`Testimoni ${testimonial.customer_name} dihapus.`);
     router.refresh();
   }
 

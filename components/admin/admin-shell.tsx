@@ -39,6 +39,7 @@ import {
   blockRoot,
   focusRing,
 } from "@/components/ui/app-dashboard-shell-utils/app-block-kit";
+import { TodayLabel } from "@/components/admin/today-label";
 import { type Module, type Permissions } from "@/lib/admin/access";
 import type { StaffRole } from "@/lib/admin/types";
 import { cn } from "@/lib/cn";
@@ -348,13 +349,11 @@ export function AdminShell({
   user,
   permissions,
   badges,
-  today,
   children,
 }: {
   user: ShellUser;
   permissions: Permissions;
   badges?: Badges;
-  today: string;
   children: ReactNode;
 }) {
   const router = useRouter();
@@ -451,9 +450,7 @@ export function AdminShell({
             </ol>
           </nav>
 
-          <span className="ml-auto hidden text-[11.5px] text-[color:var(--bjork-text-muted)] xl:block">
-            {today}
-          </span>
+          <TodayLabel className="ml-auto hidden text-[11.5px] text-[color:var(--bjork-text-muted)] xl:block" />
 
           {pending > 0 ? (
             <Link

@@ -19,6 +19,7 @@ import {
   EmptyState,
   StatStrip,
 } from "@/components/admin/ui";
+import { useToast } from "@/components/admin/toast";
 import { apiRequest } from "@/lib/admin/client-api";
 import {
   emptyToNull,
@@ -55,6 +56,7 @@ export function WarrantyManager({
   canDelete: boolean;
 }) {
   const router = useRouter();
+  const toast = useToast();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<WarrantyFilter>("all");
   const [showForm, setShowForm] = useState(false);
@@ -134,6 +136,9 @@ export function WarrantyManager({
       return;
     }
 
+    toast.success(
+      editing ? "Perubahan garansi disimpan." : "Garansi baru ditambahkan.",
+    );
     setShowForm(false);
     setEditing(null);
     router.refresh();
@@ -156,10 +161,13 @@ export function WarrantyManager({
     setBusyId(null);
 
     if (!result.ok) {
-      window.alert(result.message);
+      toast.error(result.message);
       return;
     }
 
+    toast.success(
+      `Garansi ${warranty.order?.ticket_number ?? "order ini"} dihapus.`,
+    );
     router.refresh();
   }
 

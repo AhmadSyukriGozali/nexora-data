@@ -19,6 +19,7 @@ import {
   EmptyState,
   StatStrip,
 } from "@/components/admin/ui";
+import { useToast } from "@/components/admin/toast";
 import { apiRequest } from "@/lib/admin/client-api";
 import { emptyToNull, textValue } from "@/lib/admin/form-utils";
 import { deviceTypeLabels, formatDate } from "@/lib/admin/format";
@@ -42,6 +43,7 @@ export function DeviceManager({
   canDelete: boolean;
 }) {
   const router = useRouter();
+  const toast = useToast();
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<"all" | DeviceType>("all");
   const [showForm, setShowForm] = useState(false);
@@ -116,6 +118,9 @@ export function DeviceManager({
       return;
     }
 
+    toast.success(
+      editing ? "Perubahan perangkat disimpan." : "Perangkat baru ditambahkan.",
+    );
     setEditing(null);
     setShowForm(false);
     router.refresh();
@@ -133,10 +138,11 @@ export function DeviceManager({
     setBusyId(null);
 
     if (!result.ok) {
-      window.alert(result.message);
+      toast.error(result.message);
       return;
     }
 
+    toast.success(`Perangkat "${label}" dihapus.`);
     router.refresh();
   }
 

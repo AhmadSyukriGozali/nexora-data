@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { AdminShell } from "@/components/admin/admin-shell";
 import { RealtimeRefresher } from "@/components/admin/realtime-refresher";
+import { ToastProvider } from "@/components/admin/toast";
 import { getStaffSession } from "@/lib/supabase/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -15,16 +16,6 @@ const ACTIVE_STATUSES = [
   "dikerjakan",
   "menunggu_sparepart",
 ];
-
-function todayLabel(): string {
-  return new Intl.DateTimeFormat("id-ID", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Asia/Jakarta",
-  }).format(new Date());
-}
 
 export default async function AdminDashboardLayout({
   children,
@@ -54,21 +45,22 @@ export default async function AdminDashboardLayout({
   ]);
 
   return (
-    <AdminShell
-      user={{
-        fullName: session.fullName,
-        email: session.email,
-        role: session.role,
-      }}
-      permissions={session.permissions}
-      today={todayLabel()}
-      badges={{
-        orders: orders.count ?? 0,
-        testimonials: testimonials.count ?? 0,
-      }}
-    >
-      <RealtimeRefresher />
-      {children}
-    </AdminShell>
+    <ToastProvider>
+      <AdminShell
+        user={{
+          fullName: session.fullName,
+          email: session.email,
+          role: session.role,
+        }}
+        permissions={session.permissions}
+        badges={{
+          orders: orders.count ?? 0,
+          testimonials: testimonials.count ?? 0,
+        }}
+      >
+        <RealtimeRefresher />
+        {children}
+      </AdminShell>
+    </ToastProvider>
   );
 }
