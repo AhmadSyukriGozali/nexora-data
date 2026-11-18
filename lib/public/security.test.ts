@@ -11,7 +11,7 @@ vi.mock("@/lib/supabase/admin", () => ({
 
 import { POST as serviceStatusHandler } from "@/app/api/public/service-status/route";
 import { POST as warrantyHandler } from "@/app/api/public/warranty/route";
-import { GET as testimonialsHandler } from "@/app/api/public/testimonials/route";
+import { GET as testimonialsHandler, POST as submitTestimonialHandler } from "@/app/api/public/testimonials/route";
 import { POST as bookingHandler } from "@/app/api/public/bookings/route";
 import { rateLimit } from "@/lib/supabase/rate-limit";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -349,7 +349,93 @@ describe("Pengujian Keamanan: Anti Brute-Force & Kebocoran Data", () => {
     });
   });
 
-  describe("6. Prinsip Fail-Closed pada Rate Limiting", () => {
+  describe("6. Penautan Tiket Testimoni Butuh Verifikasi Nomor HP", () => {
+    const submit = (body: unknown) =>
+      new Request("http://localhost/api/public/testimonials", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+
+    beforeEach(() => {
+      mockedRateLimit.mockResolvedValue({ ok: true, retryAfterSeconds: 0 });
+    });
+
+    it("tidak menautkan order bila nomor HP tidak disertakan", async () => {
+      const insert = vi.fn().mockResolvedValue({ error: null });
+      const from = vi.fn().mockReturnValue({ insert });
+
+      mockedAdminClient.mockReturnValue({
+        from,
+      } as unknown as ReturnType<typeof createSupabaseAdminClient>);
+
+      const res = await submitTestimonialHandler(
+        submit({
+          customer_name: "Budi Santoso",
+          rating: 5,
+          message: "Servis laptop cepat dan rapi",
+          ticket_number: "NXD-2611-001-K9M4",
+        }),
+      );
+
+      expect(res.status).toBe(201);
+      expect(insert).toHaveBeenCalledWith(
+        expect.objectContaining({ order_id: null }),
+      );
+      expect(from).not.toHaveBeenCalledWith("customers");
+    });
+
+    it("menautkan order hanya bila nomor HP sama dengan data pelanggan", async () => {
+      const insert = vi.fn().mockResolvedValue({ error: null });
+      const maybeSingle = (data: unknown) => () =>
+        Promise.resolve({ data, error: null });
+      const from = vi.fn((table: string) => {
+        if (table === "service_orders") {
+          return {
+            select: () => ({
+              eq: () => ({
+                maybeSingle: maybeSingle({
+                  id: "order-1",
+                  customer_id: "cust-1",
+                }),
+              }),
+            }),
+          };
+        }
+        if (table === "customers") {
+          return {
+            select: () => ({
+              eq: () => ({
+                maybeSingle: maybeSingle({ phone: "+62 812-3456-7890" }),
+              }),
+            }),
+          };
+        }
+        return { insert };
+      });
+
+      mockedAdminClient.mockReturnValue({
+        from,
+      } as unknown as ReturnType<typeof createSupabaseAdminClient>);
+
+      const res = await submitTestimonialHandler(
+        submit({
+          customer_name: "Budi Santoso",
+          phone: "0812-3456-7890",
+          rating: 5,
+          message: "Servis laptop cepat dan rapi",
+          ticket_number: "NXD-2611-001-K9M4",
+        }),
+      );
+
+      expect(res.status).toBe(201);
+      expect(insert).toHaveBeenCalledWith(
+        expect.objectContaining({ order_id: "order-1" }),
+      );
+    });
+  });
+
+  describe("7. Prinsip Fail-Closed pada Rate Limiting", () => {
     it("menolak akses publik jika service rate limit mengalami error database", async () => {
       // Simulasikan kegagalan database rate limiter (fail-closed)
       mockedRateLimit.mockResolvedValueOnce({

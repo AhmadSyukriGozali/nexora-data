@@ -1,3 +1,4 @@
+import { logAudit } from "@/lib/admin/audit";
 import { getStaffSession, requirePermission } from "@/lib/supabase/auth";
 import { dbErrorResponse, jsonError, jsonOk, parseBody } from "@/lib/supabase/http";
 import { testimonialModerationSchema, uuidParamSchema } from "@/lib/supabase/schemas";
@@ -25,12 +26,16 @@ export async function PATCH(request: Request, context: Context) {
   if ("error" in body) return body.error;
 
   const supabase = await createSupabaseServerClient();
+  const { status } = body.data;
+  // `menunggu` = tarik dari situs; constraint DB mewajibkan kedua kolom ini null.
+  const withdrawing = status === "menunggu";
+
   const { data, error } = await supabase
     .from("testimonials")
     .update({
-      status: body.data.status,
-      moderated_by: session.userId,
-      moderated_at: new Date().toISOString(),
+      status,
+      moderated_by: withdrawing ? null : session.userId,
+      moderated_at: withdrawing ? null : new Date().toISOString(),
     })
     .eq("id", parsedId.data)
     .select("*")
@@ -39,6 +44,13 @@ export async function PATCH(request: Request, context: Context) {
   const mapped = dbErrorResponse(error);
   if (mapped) return mapped;
   if (!data) return jsonError("Testimoni tidak ditemukan", 404);
+
+  await logAudit({
+    action: "testimonial.moderate",
+    entity: "testimonials",
+    entityId: parsedId.data,
+    metadata: { status },
+  });
 
   return jsonOk(data);
 }
@@ -65,6 +77,12 @@ export async function DELETE(_request: Request, context: Context) {
   const mapped = dbErrorResponse(error);
   if (mapped) return mapped;
   if (!data) return jsonError("Testimoni tidak ditemukan", 404);
+
+  await logAudit({
+    action: "testimonial.delete",
+    entity: "testimonials",
+    entityId: data.id,
+  });
 
   return jsonOk({ deleted: true, id: data.id });
 }

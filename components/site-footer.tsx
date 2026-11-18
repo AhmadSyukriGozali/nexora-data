@@ -10,6 +10,8 @@ const navLinks = [
   { href: "/tentang", label: "Tentang" },
   { href: "/faq", label: "FAQ" },
   { href: "/cek-status", label: "Cek status servis" },
+  { href: "/cek-status#garansi", label: "Cek garansi" },
+  { href: "/cek-status#testimoni", label: "Kirim testimoni" },
   { href: "/kontak", label: "Kontak" },
 ];
 

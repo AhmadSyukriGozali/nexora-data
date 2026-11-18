@@ -1,7 +1,7 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getClientIp, jsonError, jsonOk, parseBody } from "@/lib/supabase/http";
 import { rateLimit } from "@/lib/supabase/rate-limit";
-import { publicTestimonialSchema } from "@/lib/supabase/schemas";
+import { publicTestimonialSchema, normalizePhone } from "@/lib/supabase/schemas";
 
 type OrderRow = {
   id: string;
@@ -81,9 +81,10 @@ export async function POST(request: Request) {
 
   let orderId: string | null = null;
 
-  // Tiket opsional: dipakai hanya untuk menautkan testimoni ke order.
+  // Tiket hanya menaut ke order bila nomor HP ikut dicocokkan. Tanpa HP,
+  // siapa pun yang tahu nomor tiket bisa mengaku sebagai pelanggan order itu.
   // Tidak ada data pelanggan yang dikembalikan ke pemanggil.
-  if (ticket_number) {
+  if (ticket_number && phone) {
     const { data: order } = await supabase
       .from("service_orders")
       .select("id, customer_id")
@@ -91,18 +92,14 @@ export async function POST(request: Request) {
       .maybeSingle<OrderRow>();
 
     if (order) {
-      if (!phone) {
-        orderId = order.id;
-      } else {
-        const { data: customer } = await supabase
-          .from("customers")
-          .select("phone")
-          .eq("id", order.customer_id)
-          .maybeSingle<{ phone: string }>();
+      const { data: customer } = await supabase
+        .from("customers")
+        .select("phone")
+        .eq("id", order.customer_id)
+        .maybeSingle<{ phone: string }>();
 
-        if (customer?.phone && customer.phone.slice(-4) === phone.slice(-4)) {
-          orderId = order.id;
-        }
+      if (customer?.phone && normalizePhone(customer.phone) === phone) {
+        orderId = order.id;
       }
     }
   }

@@ -76,7 +76,7 @@ export function TestimonialManager({
 
   async function moderate(
     testimonial: Testimonial,
-    status: "disetujui" | "ditolak",
+    status: TestimonialStatus,
   ) {
     setBusyId(testimonial.id);
     const result = await apiRequest<Testimonial>(
@@ -94,9 +94,11 @@ export function TestimonialManager({
     }
 
     toast.success(
-      status === "disetujui"
-        ? `Testimoni ${testimonial.customer_name} disetujui.`
-        : `Testimoni ${testimonial.customer_name} ditolak.`,
+      status === "menunggu"
+        ? `Testimoni ${testimonial.customer_name} ditarik dari situs.`
+        : status === "disetujui"
+          ? `Testimoni ${testimonial.customer_name} disetujui.`
+          : `Testimoni ${testimonial.customer_name} ditolak.`,
     );
     router.refresh();
   }
@@ -235,6 +237,16 @@ export function TestimonialManager({
                     >
                       Tolak
                     </button>
+                    {testimonial.status === "disetujui" ? (
+                      <button
+                        type="button"
+                        className={buttonSmall}
+                        disabled={busyId === testimonial.id}
+                        onClick={() => moderate(testimonial, "menunggu")}
+                      >
+                        Tarik dari situs
+                      </button>
+                    ) : null}
                   </>
                 ) : null}
                 {canDelete ? (

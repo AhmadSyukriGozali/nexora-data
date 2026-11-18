@@ -169,7 +169,11 @@ export default function CekStatusPage() {
         </div>
       </Section>
 
-      <Section id="garansi" tone="navy" className="section-pad border-b border-white/10">
+      <Section
+        id="garansi"
+        tone="navy"
+        className="scroll-mt-24 section-pad border-b border-white/10"
+      >
         <div className="container-page grid gap-12 md:grid-cols-12 md:gap-x-14">
           <div className="md:col-span-5">
             <Reveal>
@@ -216,7 +220,7 @@ export default function CekStatusPage() {
         </div>
       </Section>
 
-      <Section tone="navy" className="section-pad">
+      <Section id="testimoni" tone="navy" className="scroll-mt-24 section-pad">
         <div className="container-page grid gap-12 md:grid-cols-12 md:gap-x-14">
           <div className="md:col-span-5">
             <Reveal>

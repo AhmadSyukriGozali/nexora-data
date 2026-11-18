@@ -41,6 +41,7 @@ const QC_PRESETS = [
 const WA_FOLLOW_UP_STATUSES: readonly ServiceStatus[] = [
   "menunggu_persetujuan",
   "selesai",
+  "diambil",
   "batal",
 ];
 

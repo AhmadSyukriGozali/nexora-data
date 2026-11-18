@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import { cn } from "@/lib/cn";
 import {
@@ -24,6 +24,21 @@ export function TestimonialForm() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
+  const [fromInvite, setFromInvite] = useState(false);
+
+  // Tautan ajakan ulasan dari WhatsApp membawa ?kode=; isi nomor tiketnya
+  // supaya pelanggan tidak perlu mengetik ulang.
+  useEffect(() => {
+    const kode = (new URLSearchParams(window.location.search).get("kode") ?? "")
+      .trim()
+      .toUpperCase();
+    if (!isTicketNumber(kode)) return;
+
+    // Query string hanya bisa dibaca setelah mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTicket(kode);
+    setFromInvite(true);
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -83,6 +98,7 @@ export function TestimonialForm() {
       setTicket("");
       setRating(0);
       setMessage("");
+      setFromInvite(false);
     } catch {
       setError("Tidak bisa menghubungi server. Periksa koneksi internet.");
     } finally {
@@ -101,7 +117,8 @@ export function TestimonialForm() {
         </h2>
         <p className="mt-2 max-w-[48ch] text-[15px] leading-relaxed text-dim">
           Testimoni Anda menunggu pemeriksaan admin. Setelah disetujui, ulasan
-          tampil di halaman depan dengan nama yang disingkat.
+          tampil di halaman depan dengan nama yang disingkat. Biasanya tayang
+          dalam 1×24 jam.
         </p>
         <button
           type="button"
@@ -120,8 +137,8 @@ export function TestimonialForm() {
         Kirim testimoni
       </h2>
       <p className="mt-2 max-w-[52ch] text-[15px] leading-relaxed text-dim">
-        Bagikan pengalaman servis Anda. Testimoni diperiksa admin lebih dulu
-        sebelum tampil di situs.
+        Cukup 30 detik. Kritik juga kami baca — testimoni tampil setelah
+        diperiksa admin.
       </p>
 
       <form onSubmit={handleSubmit} className="mt-7 grid gap-5">
@@ -142,53 +159,14 @@ export function TestimonialForm() {
           />
         </div>
 
-        <div className="grid gap-2">
-          <label htmlFor="testimonial_phone" className={labelClass}>
-            Nomor HP <span className="text-dim/70">(opsional)</span>
-          </label>
-          <input
-            id="testimonial_phone"
-            name="phone"
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            maxLength={20}
-            placeholder="0812…"
-            value={phone}
-            onChange={(event) => setPhone(event.target.value)}
-            className={`${fieldClass} font-mono`}
-          />
-          <p className="text-[13px] leading-relaxed text-dim">
-            Tidak dipublikasikan. Dipakai admin kalau perlu konfirmasi.
+        {fromInvite ? (
+          <p className="border border-electric/40 bg-electric/10 px-4 py-3 text-[14px] leading-relaxed text-electric-soft">
+            Ulasan untuk tiket <span className="font-mono">{ticket}</span>.
           </p>
-        </div>
-
-        <div className="grid gap-2">
-          <label htmlFor="testimonial_ticket" className={labelClass}>
-            Nomor tiket <span className="text-dim/70">(opsional)</span>
-          </label>
-          <input
-            id="testimonial_ticket"
-            name="ticket_number"
-            type="text"
-            autoComplete="off"
-            autoCapitalize="characters"
-            spellCheck={false}
-            maxLength={24}
-            placeholder={TICKET_NUMBER_PLACEHOLDER}
-            value={ticket}
-            onChange={(event) =>
-              setTicket(event.target.value.toUpperCase().replace(/\s+/g, ""))
-            }
-            className={`${fieldClass} font-mono tracking-[0.06em]`}
-          />
-          <p className="text-[13px] leading-relaxed text-dim">
-            Sertakan nomor tiket supaya ulasan tertaut ke order Anda.
-          </p>
-        </div>
+        ) : null}
 
         <fieldset className="grid gap-2">
-          <legend className={labelClass}>Rating</legend>
+          <legend className={labelClass}>Rating (wajib)</legend>
           <div className="flex items-center gap-1.5">
             {[1, 2, 3, 4, 5].map((value) => (
               <button
@@ -224,10 +202,71 @@ export function TestimonialForm() {
             onChange={(event) => setMessage(event.target.value)}
             className={`${fieldClass} resize-y`}
           />
+          <p className="text-[13px] leading-relaxed text-dim">
+            Jangan tulis nomor HP, alamat, atau data pribadi lain di isi
+            testimoni karena akan tampil apa adanya.
+          </p>
           <p className="text-right font-mono text-[12px] text-dim">
             {message.trim().length}/2000
           </p>
         </div>
+
+        <details className="border border-white/12 bg-white/[0.02]">
+          <summary className="cursor-pointer px-4 py-3 text-[14px] font-medium text-dim">
+            Tambah detail (opsional)
+          </summary>
+          <div className="grid gap-5 border-t border-white/12 p-4">
+            <div className="grid gap-2">
+              <label htmlFor="testimonial_phone" className={labelClass}>
+                Nomor HP <span className="text-dim/70">(opsional)</span>
+              </label>
+              <input
+                id="testimonial_phone"
+                name="phone"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                maxLength={20}
+                placeholder="0812…"
+                value={phone}
+                onChange={(event) => setPhone(event.target.value)}
+                className={`${fieldClass} font-mono`}
+              />
+              <p className="text-[13px] leading-relaxed text-dim">
+                Tidak dipublikasikan. Dipakai admin kalau perlu konfirmasi.
+              </p>
+            </div>
+
+            {fromInvite ? null : (
+              <div className="grid gap-2">
+                <label htmlFor="testimonial_ticket" className={labelClass}>
+                  Nomor tiket <span className="text-dim/70">(opsional)</span>
+                </label>
+                <input
+                  id="testimonial_ticket"
+                  name="ticket_number"
+                  type="text"
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  maxLength={24}
+                  placeholder={TICKET_NUMBER_PLACEHOLDER}
+                  value={ticket}
+                  onChange={(event) =>
+                    setTicket(
+                      event.target.value.toUpperCase().replace(/\s+/g, ""),
+                    )
+                  }
+                  className={`${fieldClass} font-mono tracking-[0.06em]`}
+                />
+                <p className="text-[13px] leading-relaxed text-dim">
+                  Sertakan nomor tiket dan nomor HP yang dipakai saat servis
+                  supaya ulasan tertaut ke order Anda.
+                </p>
+              </div>
+            )}
+          </div>
+        </details>
 
         {error ? (
           <p

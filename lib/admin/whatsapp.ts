@@ -1,4 +1,4 @@
-import { site, trackingUrl } from "@/lib/site";
+import { reviewUrl, site, trackingUrl } from "@/lib/site";
 
 import { serviceStatusLabels } from "./format";
 import type { Order, ServiceStatus } from "./types";
@@ -47,6 +47,15 @@ export function orderStatusMessage(
     "",
     `Cek progres: ${trackingUrl(order.ticket_number)}`,
     "Balas pesan ini kalau ada pertanyaan.",
+    // Ajakan ulasan hanya setelah unit diserahkan, bukan saat masih dikerjakan.
+    ...(status === "diambil"
+      ? [
+          "",
+          "Puas dengan hasil servisnya? Boleh minta 30 detik untuk menulis ulasan?",
+          "Kritik juga kami baca dan pakai untuk perbaikan.",
+          `Tulis ulasan: ${reviewUrl(order.ticket_number)}`,
+        ]
+      : []),
   ].join("\n");
 }
 

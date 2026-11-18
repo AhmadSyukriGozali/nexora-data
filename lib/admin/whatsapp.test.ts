@@ -62,6 +62,14 @@ describe("orderStatusMessage", () => {
     expect(message).toContain("Status: Batal");
     expect(message).toContain("Servis dibatalkan");
   });
+
+  it("mengajak ulasan hanya setelah unit diambil", () => {
+    const diambil = orderStatusMessage(order, "diambil");
+    expect(diambil).toContain("30 detik");
+    expect(diambil).toContain("#testimoni");
+
+    expect(orderStatusMessage(order, "selesai")).not.toContain("30 detik");
+  });
 });
 
 describe("waCustomerLink", () => {

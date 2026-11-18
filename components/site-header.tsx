@@ -23,12 +23,25 @@ const serviceLinks = [
   { href: "/layanan", label: "Semua layanan" },
 ];
 
-const links = [
-  { href: "/booking", label: "Booking" },
-  { href: "/tarif", label: "Tarif" },
-  { href: "/tentang", label: "Tentang" },
-  { href: "/cek-status", label: "Cek Servis" },
-  { href: "/kontak", label: "Kontak" },
+type NavItem =
+  | { label: string; href: string }
+  | { label: string; active: string; items: { href: string; label: string }[] };
+
+const links: NavItem[] = [
+  { label: "Layanan", active: "/layanan", items: serviceLinks },
+  { label: "Booking", href: "/booking" },
+  { label: "Tarif", href: "/tarif" },
+  { label: "Tentang", href: "/tentang" },
+  {
+    label: "Cek Servis",
+    active: "/cek-status",
+    items: [
+      { href: "/cek-status", label: "Status servis" },
+      { href: "/cek-status#garansi", label: "Cek garansi" },
+      { href: "/cek-status#testimoni", label: "Kirim testimoni" },
+    ],
+  },
+  { label: "Kontak", href: "/kontak" },
 ];
 
 /** Jarak scroll naik minimal sebelum header mengembang kembali. */
@@ -76,11 +89,76 @@ const menuIconVariants: Variants = {
   },
 };
 
+/** Menu dropdown navbar; state buka/tutup dikelola header agar hanya satu yang terbuka. */
+function NavDropdown({
+  label,
+  active,
+  items,
+  open,
+  onOpen,
+  onClose,
+  onToggle,
+}: {
+  label: string;
+  active: boolean;
+  items: { href: string; label: string }[];
+  open: boolean;
+  onOpen: () => void;
+  onClose: () => void;
+  onToggle: () => void;
+}) {
+  return (
+    <div
+      className="relative"
+      onMouseEnter={onOpen}
+      onMouseLeave={onClose}
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-haspopup="true"
+        onClick={onToggle}
+        className={cn(
+          "inline-flex items-center gap-1 rounded-full px-3.5 py-2 transition-colors hover:bg-white/10",
+          active && "bg-white/10 text-white",
+        )}
+      >
+        {label}
+        <ChevronDown
+          aria-hidden="true"
+          className={cn(
+            "h-4 w-4 transition-transform duration-200",
+            open && "rotate-180",
+          )}
+        />
+      </button>
+
+      {open ? (
+        <div className="absolute left-0 top-full w-[220px] pt-3">
+          <ul className="overflow-hidden rounded-2xl border border-white/10 bg-navy p-1.5 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.8)]">
+            {items.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  onClick={onClose}
+                  className="block rounded-xl px-3.5 py-2.5 text-[14px] text-white/85 transition-colors hover:bg-white/10 hover:text-white"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export function SiteHeader() {
   const pathname = usePathname();
   const [expanded, setExpanded] = useState(true);
-  const [servicesOpen, setServicesOpen] = useState(false);
-  const servicesRef = useRef<HTMLDivElement>(null);
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const navRef = useRef<HTMLElement>(null);
 
   const lastScrollY = useRef(0);
   const collapseAt = useRef(0);
@@ -91,7 +169,7 @@ export function SiteHeader() {
 
     if (expanded && latest > previous && latest > 150) {
       setExpanded(false);
-      setServicesOpen(false);
+      setOpenMenu(null);
       collapseAt.current = latest;
     } else if (
       !expanded &&
@@ -105,14 +183,14 @@ export function SiteHeader() {
   });
 
   useEffect(() => {
-    if (!servicesOpen) return;
+    if (!openMenu) return;
 
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setServicesOpen(false);
+      if (event.key === "Escape") setOpenMenu(null);
     };
     const onPointer = (event: PointerEvent) => {
-      if (!servicesRef.current?.contains(event.target as Node)) {
-        setServicesOpen(false);
+      if (!navRef.current?.contains(event.target as Node)) {
+        setOpenMenu(null);
       }
     };
 
@@ -122,7 +200,7 @@ export function SiteHeader() {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onPointer);
     };
-  }, [servicesOpen]);
+  }, [openMenu]);
 
   return (
     <>
@@ -169,68 +247,49 @@ export function SiteHeader() {
             </Link>
 
             <nav
+              ref={navRef}
               aria-label="Navigasi utama"
               className="flex items-center gap-1 text-[14px] font-medium"
             >
-              <div
-                ref={servicesRef}
-                className="relative"
-                onMouseEnter={() => setServicesOpen(true)}
-                onMouseLeave={() => setServicesOpen(false)}
-              >
-                <button
-                  type="button"
-                  aria-expanded={servicesOpen}
-                  aria-haspopup="true"
-                  onClick={() => setServicesOpen((value) => !value)}
-                  className={cn(
-                    "inline-flex items-center gap-1 rounded-full px-3.5 py-2 transition-colors hover:bg-white/10",
-                    pathname === "/layanan" && "bg-white/10 text-white",
-                  )}
-                >
-                  Layanan
-                  <ChevronDown
-                    aria-hidden="true"
-                    className={cn(
-                      "h-4 w-4 transition-transform duration-200",
-                      servicesOpen && "rotate-180",
-                    )}
-                  />
-                </button>
+              {links.map((item) => {
+                if ("items" in item) {
+                  const open = openMenu === item.active;
 
-                {servicesOpen ? (
-                  <div className="absolute left-0 top-full w-[220px] pt-3">
-                    <ul className="overflow-hidden rounded-2xl border border-white/10 bg-navy p-1.5 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.8)]">
-                      {serviceLinks.map((item) => (
-                        <li key={item.href}>
-                          <Link
-                            href={item.href}
-                            onClick={() => setServicesOpen(false)}
-                            className="block rounded-xl px-3.5 py-2.5 text-[14px] text-white/85 transition-colors hover:bg-white/10 hover:text-white"
-                          >
-                            {item.label}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : null}
-              </div>
+                  return (
+                    <NavDropdown
+                      key={item.label}
+                      label={item.label}
+                      active={pathname === item.active}
+                      items={item.items}
+                      open={open}
+                      onOpen={() => setOpenMenu(item.active)}
+                      onClose={() =>
+                        setOpenMenu((current) =>
+                          current === item.active ? null : current,
+                        )
+                      }
+                      onToggle={() =>
+                        setOpenMenu((current) =>
+                          current === item.active ? null : item.active,
+                        )
+                      }
+                    />
+                  );
+                }
 
-              {links.map((link) => {
-                const active = pathname === link.href;
+                const active = pathname === item.href;
 
                 return (
                   <Link
-                    key={link.href}
-                    href={link.href}
+                    key={item.href}
+                    href={item.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
                       "rounded-full px-3.5 py-2 transition-colors hover:bg-white/10",
                       active ? "bg-white/10 text-white" : "text-white/80",
                     )}
                   >
-                    {link.label}
+                    {item.label}
                   </Link>
                 );
               })}

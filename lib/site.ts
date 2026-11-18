@@ -53,6 +53,11 @@ export function trackingUrl(ticketNumber: string) {
   return `${site.url}/cek-status?kode=${encodeURIComponent(ticketNumber)}`;
 }
 
+/** Tautan formulir ulasan; nomor tiket ikut terisi otomatis. */
+export function reviewUrl(ticketNumber: string) {
+  return `${site.url}/cek-status?kode=${encodeURIComponent(ticketNumber)}#testimoni`;
+}
+
 export const waDefault = waLink(
   "Halo Nexora Data, saya mau tanya soal servis perangkat saya.",
 );

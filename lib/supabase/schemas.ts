@@ -61,7 +61,12 @@ export const stockMovementTypeSchema = z.enum([
   "penyesuaian",
 ]);
 
-export const testimonialModerationSchema = z.enum(["disetujui", "ditolak"]);
+/** `menunggu` dipakai untuk menarik ulasan yang sudah tayang. */
+export const testimonialModerationSchema = z.enum([
+  "menunggu",
+  "disetujui",
+  "ditolak",
+]);
 
 const uuidSchema = z.uuid("ID tidak valid");
 export const uuidParamSchema = uuidSchema;
