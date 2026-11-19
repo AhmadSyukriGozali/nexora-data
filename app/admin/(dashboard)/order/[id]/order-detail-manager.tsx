@@ -695,7 +695,7 @@ export function OrderDetailManager({
       >
         {step?.fields.includes("equipment") ? (
           <div className="mb-3 space-y-2">
-            <p className="text-[11px] text-[color:var(--bjork-text-muted)]">
+            <p className="text-[16px] font-bold text-[color:#white(--bjork-text-bolt)]">
               Periksa ulang kelengkapan unit. Tidak wajib ada perubahan.
             </p>
             {canAssign ? (
