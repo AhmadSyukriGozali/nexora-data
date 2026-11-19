@@ -46,6 +46,7 @@ export function BookingForm() {
     setError(null);
 
     const form = new FormData(event.currentTarget);
+    const address = String(form.get("address") ?? "").trim();
     const payload = {
       full_name: String(form.get("full_name") ?? "").trim(),
       phone: String(form.get("phone") ?? "").trim(),
@@ -54,7 +55,7 @@ export function BookingForm() {
       model: String(form.get("model") ?? "").trim(),
       complaint: String(form.get("complaint") ?? "").trim(),
       method: String(form.get("method") ?? ""),
-      address: String(form.get("address") ?? "").trim(),
+      ...(address ? { address } : {}),
     };
 
     try {

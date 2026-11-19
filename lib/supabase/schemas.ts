@@ -490,7 +490,17 @@ export const publicBookingSchema = z
     model: z.string().trim().max(120).optional(),
     complaint: z.string().trim().min(10).max(2000),
     method: bookingMethodSchema,
-    address: z.string().trim().min(10).max(300).optional(),
+    // Form publik boleh mengirim string kosong saat "datang ke toko".
+    address: z.preprocess(
+      (value) =>
+        typeof value === "string" && value.trim() === "" ? undefined : value,
+      z
+        .string()
+        .trim()
+        .min(10, "Alamat minimal 10 karakter")
+        .max(300, "Alamat maksimal 300 karakter")
+        .optional(),
+    ),
   })
   .refine((value) => value.method === "datang" || Boolean(value.address), {
     path: ["address"],

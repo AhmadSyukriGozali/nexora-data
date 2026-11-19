@@ -83,6 +83,17 @@ describe("publicBookingSchema", () => {
         .success,
     ).toBe(true);
   });
+
+  it("menerima alamat kosong dari form untuk datang ke toko", () => {
+    expect(
+      publicBookingSchema.safeParse({ ...base, method: "datang", address: "" })
+        .success,
+    ).toBe(true);
+    expect(
+      publicBookingSchema.safeParse({ ...base, method: "jemput", address: "  " })
+        .success,
+    ).toBe(false);
+  });
 });
 
 type ParseResult = {
