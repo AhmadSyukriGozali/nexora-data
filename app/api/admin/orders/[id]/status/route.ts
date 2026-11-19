@@ -51,6 +51,23 @@ export async function POST(request: Request, context: Context) {
     return jsonError("Order tidak ditemukan", 404);
   }
 
+  // Unit tidak diserahkan sebelum pembayaran lunas (aturan bisnis, bukan UI saja).
+  if (body.data.status === "diambil") {
+    const { data: invoice, error: invoiceError } = await supabase
+      .from("invoices")
+      .select("status")
+      .eq("order_id", parsedId.data)
+      .maybeSingle<{ status: string }>();
+    const invoiceMapped = dbErrorResponse(invoiceError);
+    if (invoiceMapped) return invoiceMapped;
+    if (invoice && invoice.status !== "lunas") {
+      return jsonError(
+        "Invoice belum lunas. Lunasi dulu sebelum menyerahkan unit.",
+        422,
+      );
+    }
+  }
+
   const from = current.status as Parameters<typeof canTransitionOrder>[0];
   const to = body.data.status;
   if (from !== to && !canTransitionOrder(from, to)) {

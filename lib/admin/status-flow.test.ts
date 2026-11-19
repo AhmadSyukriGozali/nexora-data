@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   MANUAL_INVOICE_FLOW,
   ORDER_SEQUENCE,
+  ORDER_STEP_FORM,
   canTransitionBooking,
   canTransitionOrder,
+  orderStepError,
 } from "./status-flow";
 
 describe("alur status order", () => {
@@ -28,6 +30,57 @@ describe("alur status order", () => {
 
   it("tidak membiarkan staf memilih lunas", () => {
     expect(MANUAL_INVOICE_FLOW.draft).not.toContain("lunas");
+  });
+});
+
+describe("isian popup per alur status", () => {
+  const empty = { diagnosis: "", amount: 0, note: "", approval: false };
+
+  it("tidak mewajibkan isian saat masuk ke diagnosa", () => {
+    expect(ORDER_STEP_FORM.diagnosa.fields).toEqual(["equipment"]);
+    expect(orderStepError("diagnosa", empty)).toBeNull();
+  });
+
+  it("meminta diagnosa lalu biaya saat menunggu persetujuan", () => {
+    expect(orderStepError("menunggu_persetujuan", empty)).toBe(
+      "Diagnosa wajib diisi minimal 10 karakter.",
+    );
+    expect(
+      orderStepError("menunggu_persetujuan", {
+        ...empty,
+        diagnosis: "LCD rusak total",
+      }),
+    ).toBe("Estimasi biaya wajib diisi lebih dari 0.");
+    expect(
+      orderStepError("menunggu_persetujuan", {
+        ...empty,
+        diagnosis: "LCD rusak total",
+        amount: 250_000,
+      }),
+    ).toBeNull();
+  });
+
+  it("meminta persetujuan pelanggan sebelum dikerjakan", () => {
+    expect(orderStepError("dikerjakan", empty)).toBe(
+      "Centang persetujuan pelanggan dulu.",
+    );
+    expect(orderStepError("dikerjakan", { ...empty, approval: true })).toBeNull();
+  });
+
+  it("mewajibkan catatan saat menunggu sparepart", () => {
+    expect(ORDER_STEP_FORM.menunggu_sparepart.noteRequired).toBe(true);
+    expect(orderStepError("menunggu_sparepart", empty)).toBe(
+      "Catatan wajib diisi minimal 3 karakter.",
+    );
+    expect(
+      orderStepError("menunggu_sparepart", { ...empty, note: "tunggu LCD" }),
+    ).toBeNull();
+  });
+
+  it("tidak meminta isian tambahan untuk status final", () => {
+    for (const status of ["masuk", "selesai", "diambil", "batal"] as const) {
+      expect(orderStepError(status, empty)).toBeNull();
+    }
   });
 });
 

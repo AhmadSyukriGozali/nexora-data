@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import {
@@ -19,12 +19,19 @@ import { equipmentFromFormData } from "@/lib/admin/equipment";
 import { emptyToNull, numberValue, textValue } from "@/lib/admin/form-utils";
 import {
   formatDateTime,
+  formatRibuan,
   fromJakartaInput,
+  parseRibuan,
   serviceStatusLabels,
   toJakartaInput,
 } from "@/lib/admin/format";
-import { ORDER_SEQUENCE, nextOrderStatuses } from "@/lib/admin/status-flow";
-import type { Order, ServiceStatus } from "@/lib/admin/types";
+import {
+  ORDER_SEQUENCE,
+  ORDER_STEP_FORM,
+  nextOrderStatuses,
+  orderStepError,
+} from "@/lib/admin/status-flow";
+import type { InvoiceStatus, Order, ServiceStatus } from "@/lib/admin/types";
 import { waCustomerLink } from "@/lib/admin/whatsapp";
 import { cn } from "@/lib/cn";
 
@@ -51,6 +58,7 @@ export function OrderDetailManager({
   canDelete,
   canApproveCancel,
   hasInvoice,
+  invoiceStatus,
   canAssign,
   technicians,
 }: {
@@ -59,12 +67,18 @@ export function OrderDetailManager({
   canDelete: boolean;
   canApproveCancel: boolean;
   hasInvoice: boolean;
+  invoiceStatus: InvoiceStatus | null;
   canAssign: boolean;
   technicians: { id: string; full_name: string }[];
 }) {
   const router = useRouter();
+  const equipmentFormRef = useRef<HTMLFormElement>(null);
   const [target, setTarget] = useState<ServiceStatus | null>(null);
   const [statusNote, setStatusNote] = useState("");
+  const [stepDiagnosis, setStepDiagnosis] = useState("");
+  const [stepEstimate, setStepEstimate] = useState("");
+  const [amountInput, setAmountInput] = useState("");
+  const [approval, setApproval] = useState(false);
   const [qcChecks, setQcChecks] = useState<string[]>([]);
   const [qcExtra, setQcExtra] = useState("");
   const [warrantyDays, setWarrantyDays] = useState("");
@@ -73,6 +87,7 @@ export function OrderDetailManager({
   const [statusBusy, setStatusBusy] = useState(false);
   const [waFollowUp, setWaFollowUp] = useState<string | null>(null);
 
+  const [editOpen, setEditOpen] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);
   const [editBusy, setEditBusy] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -96,15 +111,45 @@ export function OrderDetailManager({
 
   const needsQc = target === "selesai";
   const needsWarranty = target === "diambil";
+  const step = target ? ORDER_STEP_FORM[target] : null;
+  // Teknisi tidak boleh menyentuh biaya; pakai nilai yang sudah tersimpan.
+  const stepAmount = canAssign ? parseRibuan(amountInput) : order.total_amount;
+  const stepError = target
+    ? orderStepError(target, {
+        diagnosis: stepDiagnosis,
+        amount: stepAmount,
+        note: statusNote,
+        approval,
+      })
+    : null;
+  const invoiceBlocked =
+    needsWarranty && invoiceStatus !== null && invoiceStatus !== "lunas";
   const qcReady = qcChecks.length > 0 || qcExtra.trim() !== "";
   const warrantyReady =
     !needsWarranty ||
     (Number(warrantyDays) >= 1 && Number(warrantyDays) <= 3650);
-  const statusReady = (!needsQc || qcReady) && warrantyReady;
+  const statusReady =
+    (!needsQc || qcReady) && warrantyReady && !stepError && !invoiceBlocked;
+
+  function openStatusDialog(status: ServiceStatus) {
+    setStatusError(null);
+    setStatusNote("");
+    setStepDiagnosis(order.diagnosis ?? "");
+    setStepEstimate(toJakartaInput(order.estimated_finish_at));
+    setAmountInput(
+      order.total_amount > 0 ? formatRibuan(String(order.total_amount)) : "",
+    );
+    setApproval(false);
+    setTarget(status);
+  }
 
   function closeStatusDialog() {
     setTarget(null);
     setStatusNote("");
+    setStepDiagnosis("");
+    setStepEstimate("");
+    setAmountInput("");
+    setApproval(false);
     setQcChecks([]);
     setQcExtra("");
     setWarrantyDays("");
@@ -117,7 +162,39 @@ export function OrderDetailManager({
     setWaFollowUp(null);
     setStatusBusy(true);
 
+    const patch: Record<string, unknown> = {};
+    const equipmentForm = equipmentFormRef.current;
+    if (step?.fields.includes("equipment") && canAssign && equipmentForm) {
+      const formData = new FormData(equipmentForm);
+      patch.equipment = equipmentFromFormData(
+        (name) => formData.get(name),
+        (name) => formData.getAll(name),
+      );
+    }
+    if (step?.fields.includes("diagnosis")) {
+      patch.diagnosis = stepDiagnosis.trim();
+    }
+    if (step?.fields.includes("estimate")) {
+      patch.estimated_finish_at = fromJakartaInput(stepEstimate);
+    }
+    if (step?.fields.includes("amount") && canAssign) {
+      patch.total_amount = parseRibuan(amountInput);
+    }
+
+    if (Object.keys(patch).length > 0) {
+      const saved = await apiRequest<Order>(`/api/admin/orders/${order.id}`, {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+      });
+      if (!saved.ok) {
+        setStatusBusy(false);
+        setStatusError(saved.message);
+        return;
+      }
+    }
+
     const noteParts: string[] = [];
+    if (approval) noteParts.push("Pelanggan setuju");
     if (needsQc) {
       noteParts.push(`QC: ${qcChecks.join("; ") || "-"}`);
       if (qcExtra.trim()) noteParts.push(`QC tambahan: ${qcExtra.trim()}`);
@@ -161,6 +238,7 @@ export function OrderDetailManager({
 
   async function handleEdit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!editOpen) return;
     setEditError(null);
     setEditBusy(true);
 
@@ -199,6 +277,7 @@ export function OrderDetailManager({
       return;
     }
 
+    setEditOpen(false);
     router.refresh();
   }
 
@@ -374,10 +453,7 @@ export function OrderDetailManager({
                 <button
                   key={status}
                   type="button"
-                  onClick={() => {
-                    setStatusError(null);
-                    setTarget(status);
-                  }}
+                  onClick={() => openStatusDialog(status)}
                   className={buttonPrimary}
                 >
                   {serviceStatusLabels[status]}
@@ -446,95 +522,129 @@ export function OrderDetailManager({
 
       {canManage ? (
         <Card>
-          <h2 className="text-[13.5px] font-semibold">Ubah detail order</h2>
-          <p className="mt-0.5 text-[12px] text-[color:var(--bjork-text-muted)]">
-            {canAssign
-              ? "Perbarui keluhan, diagnosa, estimasi selesai, biaya, dan teknisi."
-              : "Perbarui diagnosa dan estimasi selesai."}
-          </p>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-[13.5px] font-semibold">Ubah detail order</h2>
+              <p className="mt-0.5 text-[12px] text-[color:var(--bjork-text-muted)]">
+                {canAssign
+                  ? "Perbarui keluhan, diagnosa, estimasi selesai, biaya, dan teknisi."
+                  : "Perbarui diagnosa dan estimasi selesai."}
+              </p>
+            </div>
+            {!editOpen ? (
+              <button
+                type="button"
+                className={buttonGhost}
+                onClick={() => {
+                  setEditError(null);
+                  setEditOpen(true);
+                }}
+              >
+                Ubah detail
+              </button>
+            ) : null}
+          </div>
 
           <form onSubmit={handleEdit} className="mt-4 space-y-4">
-            {canAssign ? (
-              <Field label="Keluhan">
+            <fieldset
+              disabled={!editOpen}
+              className="space-y-4 border-0 p-0"
+            >
+              {canAssign ? (
+                <Field label="Keluhan">
+                  <textarea
+                    name="complaint"
+                    className={inputClass}
+                    rows={3}
+                    required
+                    minLength={3}
+                    maxLength={2000}
+                    defaultValue={order.complaint}
+                  />
+                </Field>
+              ) : null}
+
+              <Field label="Diagnosa">
                 <textarea
-                  name="complaint"
+                  name="diagnosis"
                   className={inputClass}
                   rows={3}
-                  required
-                  minLength={3}
                   maxLength={2000}
-                  defaultValue={order.complaint}
+                  defaultValue={order.diagnosis ?? ""}
                 />
               </Field>
-            ) : null}
 
-            <Field label="Diagnosa">
-              <textarea
-                name="diagnosis"
-                className={inputClass}
-                rows={3}
-                maxLength={2000}
-                defaultValue={order.diagnosis ?? ""}
-              />
-            </Field>
-
-            <Field label="Estimasi selesai">
-              <input
-                name="estimated_finish_at"
-                type="datetime-local"
-                className={inputClass}
-                defaultValue={toJakartaInput(order.estimated_finish_at)}
-              />
-            </Field>
-
-            {canAssign ? (
-              <Field label="Estimasi biaya (Rp)">
+              <Field label="Estimasi selesai">
                 <input
-                  name="total_amount"
-                  type="number"
-                  min={0}
-                  step={1000}
+                  name="estimated_finish_at"
+                  type="datetime-local"
                   className={inputClass}
-                  defaultValue={order.total_amount}
+                  defaultValue={toJakartaInput(order.estimated_finish_at)}
                 />
               </Field>
-            ) : null}
 
-            {canAssign ? (
-              <Field
-                label="Teknisi"
-                hint="Hanya teknisi yang ditugaskan yang bisa membuka order ini."
-              >
-                <select
-                  name="assigned_technician_id"
-                  className={inputClass}
-                  defaultValue={order.assigned_technician_id ?? ""}
+              {canAssign ? (
+                <Field label="Estimasi biaya (Rp)">
+                  <input
+                    name="total_amount"
+                    type="number"
+                    min={0}
+                    step={1000}
+                    className={inputClass}
+                    defaultValue={order.total_amount}
+                  />
+                </Field>
+              ) : null}
+
+              {canAssign ? (
+                <Field
+                  label="Teknisi"
+                  hint="Hanya teknisi yang ditugaskan yang bisa membuka order ini."
                 >
-                  <option value="">Belum ditugaskan</option>
-                  {technicians.map((technician) => (
-                    <option key={technician.id} value={technician.id}>
-                      {technician.full_name}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-            ) : null}
+                  <select
+                    name="assigned_technician_id"
+                    className={inputClass}
+                    defaultValue={order.assigned_technician_id ?? ""}
+                  >
+                    <option value="">Belum ditugaskan</option>
+                    {technicians.map((technician) => (
+                      <option key={technician.id} value={technician.id}>
+                        {technician.full_name}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              ) : null}
 
-            {canAssign ? (
-              <EquipmentField initial={order.equipment ?? []} showReturned />
-            ) : null}
+              {canAssign ? (
+                <EquipmentField initial={order.equipment ?? []} showReturned />
+              ) : null}
+            </fieldset>
 
             <FormError message={editError} />
 
-            <FormActions>
-              <button
-                type="submit"
-                disabled={editBusy}
-                className={buttonPrimary}
-              >
-                {editBusy ? "Menyimpan…" : "Simpan detail"}
-              </button>
-            </FormActions>
+            {editOpen ? (
+              <FormActions>
+                <button
+                  type="submit"
+                  disabled={editBusy}
+                  className={buttonPrimary}
+                >
+                  {editBusy ? "Menyimpan…" : "Simpan detail"}
+                </button>
+                <button
+                  type="button"
+                  className={buttonGhost}
+                  disabled={editBusy}
+                  onClick={() => {
+                    setEditError(null);
+                    setEditOpen(false);
+                  }}
+                >
+                  Batal
+                </button>
+              </FormActions>
+            ) : null}
           </form>
         </Card>
       ) : null}
@@ -583,6 +693,114 @@ export function OrderDetailManager({
         }}
         onConfirm={handleStatus}
       >
+        {step?.fields.includes("equipment") ? (
+          <div className="mb-3 space-y-2">
+            <p className="text-[11px] text-[color:var(--bjork-text-muted)]">
+              Periksa ulang kelengkapan unit. Tidak wajib ada perubahan.
+            </p>
+            {canAssign ? (
+              <form
+                ref={equipmentFormRef}
+                onSubmit={(event) => event.preventDefault()}
+              >
+                <EquipmentField initial={order.equipment ?? []} />
+              </form>
+            ) : order.equipment && order.equipment.length > 0 ? (
+              <ul className="space-y-1 text-[13px] text-[color:var(--bjork-text)]">
+                {order.equipment.map((item) => (
+                  <li key={item.label}>• {item.label}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-[13px] text-[color:var(--bjork-text-muted)]">
+                Tidak ada bawaan yang dicatat.
+              </p>
+            )}
+            <p className="text-[11px] text-[color:var(--bjork-text-muted)]">
+              Unggah foto kondisi sebelum servis di kartu Foto sebelum &amp;
+              sesudah.
+            </p>
+          </div>
+        ) : null}
+
+        {step?.fields.includes("diagnosis") ? (
+          <div className="mb-3">
+            <Field
+              label="Diagnosa"
+              hint="Wajib, minimal 10 karakter. Tersimpan di detail order."
+            >
+              <textarea
+                rows={3}
+                maxLength={2000}
+                value={stepDiagnosis}
+                onChange={(event) => setStepDiagnosis(event.target.value)}
+                className={inputClass}
+                placeholder="Contoh: LCD pecah, perlu ganti panel."
+              />
+            </Field>
+          </div>
+        ) : null}
+
+        {step?.fields.includes("amount") ? (
+          <div className="mb-3">
+            {canAssign ? (
+              <Field
+                label="Estimasi biaya (Rp)"
+                hint="Wajib diisi. Angka ini yang dikirim ke pelanggan."
+              >
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  value={amountInput}
+                  onChange={(event) =>
+                    setAmountInput(formatRibuan(event.target.value))
+                  }
+                  className={inputClass}
+                  placeholder="Contoh: 250.000"
+                />
+              </Field>
+            ) : (
+              <p className="text-[12px] text-[color:var(--bjork-text-muted)]">
+                {order.total_amount > 0
+                  ? `Estimasi biaya dari admin: ${formatRibuan(String(order.total_amount))}.`
+                  : "Estimasi biaya belum diisi admin. Minta admin mengisinya dulu."}
+              </p>
+            )}
+          </div>
+        ) : null}
+
+        {step?.fields.includes("estimate") ? (
+          <div className="mb-3">
+            <Field label="Estimasi selesai (opsional)">
+              <input
+                type="datetime-local"
+                value={stepEstimate}
+                onChange={(event) => setStepEstimate(event.target.value)}
+                className={inputClass}
+              />
+            </Field>
+          </div>
+        ) : null}
+
+        {step?.requiresApproval ? (
+          <label className="mb-3 flex items-start gap-2 text-[13px] text-[color:var(--bjork-text)]">
+            <input
+              type="checkbox"
+              checked={approval}
+              onChange={(event) => setApproval(event.target.checked)}
+              className="mt-0.5 size-4 accent-[var(--bjork-accent)]"
+            />
+            Pelanggan sudah setuju biaya dan pengerjaan.
+          </label>
+        ) : null}
+
+        {invoiceBlocked ? (
+          <p className="mb-3 rounded-lg border border-[var(--blk-error)]/40 bg-[var(--blk-error-soft)] px-3 py-2 text-[12px] text-[color:var(--blk-error)]">
+            Invoice belum lunas. Lunasi invoice dulu sebelum menyerahkan unit.
+          </p>
+        ) : null}
+
         {needsQc ? (
           <div className="mb-3">
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[color:var(--bjork-text-muted)]">
@@ -659,7 +877,12 @@ export function OrderDetailManager({
         ) : null}
 
         {target !== "batal" ? (
-          <Field label="Catatan (opsional)">
+          <Field
+            label={step?.noteRequired ? "Catatan" : "Catatan (opsional)"}
+            hint={
+              step?.noteRequired ? "Wajib, minimal 3 karakter." : undefined
+            }
+          >
             <textarea
               className={inputClass}
               rows={2}
@@ -669,6 +892,11 @@ export function OrderDetailManager({
               placeholder="Contoh: pelanggan setuju biaya perbaikan."
             />
           </Field>
+        ) : null}
+        {stepError ? (
+          <p className="mt-3 text-[11px] text-[color:var(--blk-warning)]">
+            {stepError}
+          </p>
         ) : null}
         {statusError ? (
           <p

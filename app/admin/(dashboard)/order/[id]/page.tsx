@@ -16,7 +16,12 @@ import {
   serviceStatusLabels,
 } from "@/lib/admin/format";
 import { requireStaffPage } from "@/lib/admin/guard";
-import type { Order, OrderAttachment, OrderHistory } from "@/lib/admin/types";
+import type {
+  InvoiceStatus,
+  Order,
+  OrderAttachment,
+  OrderHistory,
+} from "@/lib/admin/types";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import { OrderAttachments } from "./order-attachments";
@@ -63,7 +68,7 @@ export default async function OrderDetailPage({ params }: Context) {
   const invoice = invoiceResult.data as {
     id: string;
     invoice_number: string;
-    status: string;
+    status: InvoiceStatus;
   } | null;
 
   const canAssign = session.role !== "teknisi";
@@ -310,6 +315,7 @@ export default async function OrderDetailPage({ params }: Context) {
           canDelete={can(session.permissions, "orders", "delete")}
           canApproveCancel={session.role === "owner"}
           hasInvoice={Boolean(invoice)}
+          invoiceStatus={invoice?.status ?? null}
           canAssign={canAssign}
           technicians={technicians}
         />

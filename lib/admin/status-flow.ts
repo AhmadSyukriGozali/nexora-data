@@ -37,6 +37,59 @@ export function canTransitionOrder(
   return ORDER_FLOW[from].includes(to);
 }
 
+/** Field tambahan yang diminta popup saat pindah ke status tertentu. */
+export type OrderStepField = "diagnosis" | "amount" | "estimate" | "equipment";
+
+export type OrderStepForm = {
+  fields: readonly OrderStepField[];
+  requiresApproval?: boolean;
+  noteRequired?: boolean;
+};
+
+/**
+ * Isi popup per status tujuan, mengikuti ORDER_FLOW. Setiap langkah hanya
+ * meminta data yang relevan dengan statusnya; QC dan garansi ditangani
+ * terpisah di dialog.
+ */
+export const ORDER_STEP_FORM: Record<ServiceStatus, OrderStepForm> = {
+  masuk: { fields: [] },
+  diagnosa: { fields: ["equipment"] },
+  menunggu_persetujuan: { fields: ["diagnosis", "amount", "estimate"] },
+  dikerjakan: { fields: [], requiresApproval: true },
+  menunggu_sparepart: { fields: ["estimate"], noteRequired: true },
+  selesai: { fields: [] },
+  diambil: { fields: [] },
+  batal: { fields: [] },
+};
+
+export type OrderStepInput = {
+  diagnosis: string;
+  amount: number;
+  note: string;
+  approval: boolean;
+};
+
+/** Pesan kesalahan isian popup, atau null bila siap dikirim. */
+export function orderStepError(
+  target: ServiceStatus,
+  input: OrderStepInput,
+): string | null {
+  const step = ORDER_STEP_FORM[target];
+  if (step.fields.includes("diagnosis") && input.diagnosis.trim().length < 10) {
+    return "Diagnosa wajib diisi minimal 10 karakter.";
+  }
+  if (step.fields.includes("amount") && input.amount <= 0) {
+    return "Estimasi biaya wajib diisi lebih dari 0.";
+  }
+  if (step.requiresApproval && !input.approval) {
+    return "Centang persetujuan pelanggan dulu.";
+  }
+  if (step.noteRequired && input.note.trim().length < 3) {
+    return "Catatan wajib diisi minimal 3 karakter.";
+  }
+  return null;
+}
+
 /**
  * Alur penuh invoice termasuk transisi otomatis dari trigger pembayaran
  * (lunas kembali ke terkirim saat pembayaran dibatalkan).
