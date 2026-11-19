@@ -42,6 +42,8 @@ export type Booking = {
   complaint: string;
   method: BookingMethod;
   status: BookingStatus;
+  address: string | null;
+  scheduled_at: string | null;
   note: string | null;
   order_id: string | null;
   created_at: string;

@@ -6,7 +6,12 @@ import { useMemo, useState } from "react";
 import { buttonSmall, inputClass } from "@/components/admin/form-controls";
 import { Badge, Card, EmptyState, StatStrip } from "@/components/admin/ui";
 import { apiRequest } from "@/lib/admin/client-api";
-import { formatDateTime } from "@/lib/admin/format";
+import {
+  formatDateTime,
+  fromJakartaInput,
+  toJakartaInput,
+} from "@/lib/admin/format";
+import { BOOKING_FLOW, isBookingConvertible } from "@/lib/admin/status-flow";
 import type {
   Booking,
   BookingMethod,
@@ -49,6 +54,11 @@ const FILTERS: Array<{ value: BookingStatus | "semua"; label: string }> = [
   { value: "dibatalkan", label: "Dibatalkan" },
 ];
 
+/** Nilai awal input jadwal: satu jam dari sekarang, waktu Jakarta. */
+function defaultScheduleInput() {
+  return toJakartaInput(new Date(Date.now() + 60 * 60_000).toISOString());
+}
+
 export function BookingManager({
   bookings,
   canManage,
@@ -63,6 +73,10 @@ export function BookingManager({
   const [search, setSearch] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [scheduleFor, setScheduleFor] = useState<{
+    id: string;
+    value: string;
+  } | null>(null);
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -80,13 +94,16 @@ export function BookingManager({
   const count = (status: BookingStatus) =>
     bookings.filter((booking) => booking.status === status).length;
 
-  async function updateStatus(booking: Booking, status: BookingStatus) {
+  async function patchBooking(
+    booking: Booking,
+    payload: { status?: BookingStatus; scheduled_at?: string | null },
+  ) {
     setBusyId(booking.id);
     setError(null);
 
     const result = await apiRequest(`/api/admin/bookings/${booking.id}`, {
       method: "PATCH",
-      body: JSON.stringify({ status }),
+      body: JSON.stringify(payload),
     });
 
     setBusyId(null);
@@ -96,7 +113,37 @@ export function BookingManager({
       return;
     }
 
+    setScheduleFor(null);
     router.refresh();
+  }
+
+  async function updateStatus(booking: Booking, status: BookingStatus) {
+    if (status === "dijadwalkan") {
+      setScheduleFor({
+        id: booking.id,
+        value: toJakartaInput(booking.scheduled_at) || defaultScheduleInput(),
+      });
+      return;
+    }
+
+    await patchBooking(booking, { status });
+  }
+
+  async function saveSchedule(booking: Booking) {
+    const value = scheduleFor?.id === booking.id ? scheduleFor.value : "";
+    const iso = fromJakartaInput(value);
+
+    if (!iso) {
+      setError("Jadwal wajib diisi.");
+      return;
+    }
+
+    await patchBooking(
+      booking,
+      booking.status === "dijadwalkan"
+        ? { scheduled_at: iso }
+        : { status: "dijadwalkan", scheduled_at: iso },
+    );
   }
 
   async function convert(booking: Booking) {
@@ -197,6 +244,7 @@ export function BookingManager({
                   <th className="px-4 py-3 font-semibold">Perangkat</th>
                   <th className="px-4 py-3 font-semibold">Metode</th>
                   <th className="px-4 py-3 font-semibold">Masuk</th>
+                  <th className="px-4 py-3 font-semibold">Jadwal</th>
                   <th className="px-4 py-3 font-semibold">Status</th>
                   <th className="px-4 py-3 text-right font-semibold">Aksi</th>
                 </tr>
@@ -217,6 +265,11 @@ export function BookingManager({
                       <p className="text-xs text-[color:var(--bjork-text-muted)]">
                         {booking.phone}
                       </p>
+                      {booking.address ? (
+                        <p className="mt-1 max-w-[16rem] text-xs text-[color:var(--bjork-text-muted)]">
+                          {booking.address}
+                        </p>
+                      ) : null}
                     </td>
                     <td className="px-4 py-3 text-[color:var(--bjork-text-muted)]">
                       <p>{DEVICE_LABELS[booking.device_type]}</p>
@@ -235,33 +288,98 @@ export function BookingManager({
                     <td className="whitespace-nowrap px-4 py-3 text-xs text-[color:var(--bjork-text-muted)]">
                       {formatDateTime(booking.created_at)}
                     </td>
+                    <td className="whitespace-nowrap px-4 py-3 text-xs text-[color:var(--bjork-text-muted)]">
+                      {booking.status === "dijadwalkan"
+                        ? formatDateTime(booking.scheduled_at)
+                        : "—"}
+                    </td>
                     <td className="px-4 py-3">
-                      {canManage ? (
-                        <select
-                          aria-label={`Status booking ${booking.reference}`}
-                          className={`${inputClass} max-w-[150px]`}
-                          value={booking.status}
-                          disabled={busyId === booking.id}
-                          onChange={(event) =>
-                            void updateStatus(
-                              booking,
-                              event.target.value as BookingStatus,
-                            )
-                          }
-                        >
-                          {FILTERS.filter((item) => item.value !== "semua").map(
-                            (item) => (
-                              <option key={item.value} value={item.value}>
-                                {item.label}
-                              </option>
-                            ),
-                          )}
-                        </select>
-                      ) : (
+                      <div className="flex flex-col gap-2">
                         <Badge tone={STATUS_TONES[booking.status]}>
                           {STATUS_LABELS[booking.status]}
                         </Badge>
-                      )}
+
+                        {canManage && !booking.order_id ? (
+                          scheduleFor?.id === booking.id ? (
+                            <div className="flex flex-col gap-1.5">
+                              <input
+                                type="datetime-local"
+                                aria-label={`Jadwal booking ${booking.reference}`}
+                                className={inputClass}
+                                value={scheduleFor.value}
+                                disabled={busyId === booking.id}
+                                onChange={(event) =>
+                                  setScheduleFor({
+                                    id: booking.id,
+                                    value: event.target.value,
+                                  })
+                                }
+                              />
+                              <div className="flex gap-1.5">
+                                <button
+                                  type="button"
+                                  className={buttonSmall}
+                                  disabled={busyId === booking.id}
+                                  onClick={() => void saveSchedule(booking)}
+                                >
+                                  Simpan
+                                </button>
+                                <button
+                                  type="button"
+                                  className={buttonSmall}
+                                  disabled={busyId === booking.id}
+                                  onClick={() => setScheduleFor(null)}
+                                >
+                                  Batal
+                                </button>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="flex flex-col items-start gap-1.5">
+                              {booking.status === "dijadwalkan" ? (
+                                <button
+                                  type="button"
+                                  className={buttonSmall}
+                                  onClick={() =>
+                                    setScheduleFor({
+                                      id: booking.id,
+                                      value:
+                                        toJakartaInput(booking.scheduled_at) ||
+                                        defaultScheduleInput(),
+                                    })
+                                  }
+                                >
+                                  Ubah jadwal
+                                </button>
+                              ) : null}
+
+                              {BOOKING_FLOW[booking.status].length > 0 ? (
+                                <select
+                                  aria-label={`Ubah status booking ${booking.reference}`}
+                                  className={`${inputClass} max-w-[150px]`}
+                                  value=""
+                                  disabled={busyId === booking.id}
+                                  onChange={(event) =>
+                                    void updateStatus(
+                                      booking,
+                                      event.target.value as BookingStatus,
+                                    )
+                                  }
+                                >
+                                  <option value="" disabled>
+                                    Ubah status…
+                                  </option>
+                                  {BOOKING_FLOW[booking.status].map((next) => (
+                                    <option key={next} value={next}>
+                                      {STATUS_LABELS[next]}
+                                    </option>
+                                  ))}
+                                </select>
+                              ) : null}
+                            </div>
+                          )
+                        ) : null}
+                      </div>
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-2">
@@ -273,7 +391,7 @@ export function BookingManager({
                             Lihat tiket
                           </a>
                         ) : canConvert &&
-                          booking.status !== "dibatalkan" ? (
+                          isBookingConvertible(booking.status) ? (
                           <button
                             type="button"
                             className={buttonSmall}

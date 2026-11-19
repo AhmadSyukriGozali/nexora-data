@@ -16,6 +16,7 @@ const base = {
   device_type: "laptop",
   complaint: "Layar blank setelah kena air",
   method: "jemput",
+  address: "Jl. Pulo Gebang No. 10, Jakarta Timur",
 };
 
 describe("deviceUpdateSchema", () => {
@@ -65,6 +66,22 @@ describe("publicBookingSchema", () => {
       publicBookingSchema.safeParse({ ...base, status: "dikonfirmasi" })
         .success,
     ).toBe(false);
+  });
+
+  it("mewajibkan alamat untuk panggil dan jemput", () => {
+    expect(
+      publicBookingSchema.safeParse({ ...base, address: undefined }).success,
+    ).toBe(false);
+    expect(
+      publicBookingSchema.safeParse({ ...base, method: "panggil" }).success,
+    ).toBe(true);
+  });
+
+  it("mengizinkan datang tanpa alamat", () => {
+    expect(
+      publicBookingSchema.safeParse({ ...base, method: "datang", address: undefined })
+        .success,
+    ).toBe(true);
   });
 });
 

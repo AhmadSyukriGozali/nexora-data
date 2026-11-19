@@ -481,19 +481,26 @@ export const bookingStatusSchema = z.enum([
   "dibatalkan",
 ]);
 
-export const publicBookingSchema = z.strictObject({
-  full_name: z.string().trim().min(2).max(80),
-  phone: phoneSchema,
-  device_type: deviceTypeSchema,
-  brand: z.string().trim().max(80).optional(),
-  model: z.string().trim().max(120).optional(),
-  complaint: z.string().trim().min(10).max(2000),
-  method: bookingMethodSchema,
-});
+export const publicBookingSchema = z
+  .strictObject({
+    full_name: z.string().trim().min(2).max(80),
+    phone: phoneSchema,
+    device_type: deviceTypeSchema,
+    brand: z.string().trim().max(80).optional(),
+    model: z.string().trim().max(120).optional(),
+    complaint: z.string().trim().min(10).max(2000),
+    method: bookingMethodSchema,
+    address: z.string().trim().min(10).max(300).optional(),
+  })
+  .refine((value) => value.method === "datang" || Boolean(value.address), {
+    path: ["address"],
+    message: "Alamat wajib diisi untuk panggil teknisi atau kurir jemput-antar",
+  });
 
 export const bookingUpdateSchema = z.strictObject({
   status: bookingStatusSchema.optional(),
   note: z.string().trim().max(500).nullish(),
+  scheduled_at: optionalTimestamp,
 });
 
 export const rateKindSchema = z.enum(["keluhan", "tabel"]);

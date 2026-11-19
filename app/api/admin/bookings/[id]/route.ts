@@ -1,4 +1,6 @@
 import { logAudit } from "@/lib/admin/audit";
+import { canTransitionBooking } from "@/lib/admin/status-flow";
+import type { BookingStatus } from "@/lib/admin/types";
 import { getStaffSession, requirePermission } from "@/lib/supabase/auth";
 import {
   dbErrorResponse,
@@ -29,6 +31,35 @@ export async function PATCH(request: Request, context: Context) {
   }
 
   const supabase = await createSupabaseServerClient();
+
+  const { data: current, error: readError } = await supabase
+    .from("service_bookings")
+    .select("status")
+    .eq("id", parsedId.data)
+    .maybeSingle<{ status: BookingStatus }>();
+
+  const readMapped = dbErrorResponse(readError);
+  if (readMapped) return readMapped;
+  if (!current) return jsonError("Booking tidak ditemukan", 404);
+
+  const { status, scheduled_at } = body.data;
+
+  if (status && status !== current.status) {
+    if (!canTransitionBooking(current.status, status)) {
+      return jsonError(
+        `Status ${current.status} tidak boleh langsung ke ${status}.`,
+        422,
+      );
+    }
+    if (status === "dijadwalkan" && !scheduled_at) {
+      return jsonError("Jadwal wajib diisi saat menjadwalkan booking.", 422);
+    }
+  }
+
+  if (scheduled_at && (status ?? current.status) !== "dijadwalkan") {
+    return jsonError("Jadwal hanya bisa diisi untuk status dijadwalkan.", 422);
+  }
+
   const { data, error } = await supabase
     .from("service_bookings")
     .update(body.data)

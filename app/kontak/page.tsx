@@ -103,7 +103,7 @@ export default function KontakPage() {
           <div className="md:col-span-7">
             <Reveal>
               <h2 className="font-display text-[clamp(1.5rem,2.4vw,2rem)] font-semibold text-chrome">
-                Ceritakan keluhanmu
+                Ceritakan Kendala Pada Gadgetmu...
               </h2>
               <p className="mt-3 max-w-[58ch] text-[16px] leading-relaxed text-dim">
                 Isi tiga kolom di bawah, lalu pesan WhatsApp akan terbuka

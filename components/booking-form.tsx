@@ -38,6 +38,7 @@ export function BookingForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reference, setReference] = useState<string | null>(null);
+  const [method, setMethod] = useState("datang");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -53,6 +54,7 @@ export function BookingForm() {
       model: String(form.get("model") ?? "").trim(),
       complaint: String(form.get("complaint") ?? "").trim(),
       method: String(form.get("method") ?? ""),
+      address: String(form.get("address") ?? "").trim(),
     };
 
     try {
@@ -62,14 +64,18 @@ export function BookingForm() {
         body: JSON.stringify(payload),
       });
       const result = (await response.json().catch(() => null)) as
-        | { data?: { reference?: string }; error?: { message?: string } }
+        | {
+            data?: { reference?: string };
+            error?: { message?: string; details?: { message?: string }[] };
+          }
         | null;
 
       setBusy(false);
 
       if (!response.ok || !result?.data?.reference) {
         setError(
-          result?.error?.message ??
+          result?.error?.details?.[0]?.message ??
+            result?.error?.message ??
             "Booking gagal dikirim. Coba lagi beberapa saat.",
         );
         return;
@@ -81,6 +87,8 @@ export function BookingForm() {
       setError("Tidak bisa menghubungi server. Periksa koneksi internet.");
     }
   }
+
+  const needsAddress = method !== "datang";
 
   if (reference) {
     return (
@@ -233,6 +241,7 @@ export function BookingForm() {
                   value={method.value}
                   required
                   defaultChecked={index === 0}
+                  onChange={() => setMethod(method.value)}
                   className="accent-electric"
                 />
                 {method.label}
@@ -242,6 +251,27 @@ export function BookingForm() {
           ))}
         </div>
       </fieldset>
+
+      <div className="grid gap-2">
+        <label htmlFor="address" className="text-[15px] font-medium text-dim">
+          Alamat{needsAddress ? "" : " (opsional)"}
+        </label>
+        <textarea
+          id="address"
+          name="address"
+          rows={2}
+          required={needsAddress}
+          minLength={10}
+          maxLength={300}
+          placeholder="Alamat lengkap untuk panggil teknisi atau jemput-antar"
+          className={`${fieldClass} resize-y`}
+        />
+        <p className="text-[13px] leading-relaxed text-dim">
+          {needsAddress
+            ? "Wajib diisi karena perangkat dijemput atau teknisi datang ke lokasi."
+            : "Boleh dikosongkan jika perangkat diantar sendiri ke toko."}
+        </p>
+      </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <button

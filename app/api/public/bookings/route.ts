@@ -21,8 +21,16 @@ export async function POST(request: Request) {
   const body = await parseBody(request, publicBookingSchema);
   if ("error" in body) return body.error;
 
-  const { full_name, phone, device_type, brand, model, complaint, method } =
-    body.data;
+  const {
+    full_name,
+    phone,
+    device_type,
+    brand,
+    model,
+    complaint,
+    method,
+    address,
+  } = body.data;
   const supabase = createSupabaseAdminClient();
 
   // Referensi BKG-YYMM-XXX dibuat trigger database.
@@ -36,6 +44,7 @@ export async function POST(request: Request) {
       model: model ? model : null,
       complaint,
       method,
+      address: address ? address : null,
     })
     .select("reference")
     .single<{ reference: string }>();

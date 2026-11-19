@@ -1,4 +1,4 @@
-import type { InvoiceStatus, ServiceStatus } from "./types";
+import type { BookingStatus, InvoiceStatus, ServiceStatus } from "./types";
 
 /**
  * Alur status order. Hanya transisi di daftar ini yang diizinkan, sehingga
@@ -74,4 +74,26 @@ export function canManualInvoiceTransition(
   to: InvoiceStatus,
 ): boolean {
   return MANUAL_INVOICE_FLOW[from].includes(to);
+}
+
+/**
+ * Alur booking: maju satu langkah, batal boleh dari status mana pun yang
+ * belum final. Konversi ke tiket hanya untuk dikonfirmasi/dijadwalkan.
+ */
+export const BOOKING_FLOW: Record<BookingStatus, readonly BookingStatus[]> = {
+  baru: ["dikonfirmasi", "dibatalkan"],
+  dikonfirmasi: ["dijadwalkan", "dibatalkan"],
+  dijadwalkan: ["dibatalkan"],
+  dibatalkan: [],
+};
+
+export function canTransitionBooking(
+  from: BookingStatus,
+  to: BookingStatus,
+): boolean {
+  return BOOKING_FLOW[from].includes(to);
+}
+
+export function isBookingConvertible(status: BookingStatus): boolean {
+  return status === "dikonfirmasi" || status === "dijadwalkan";
 }
