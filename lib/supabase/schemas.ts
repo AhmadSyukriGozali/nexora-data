@@ -177,6 +177,7 @@ export const ordersQuerySchema = z.strictObject({
 export const invoiceCreateSchema = z.strictObject({
   order_id: uuidSchema,
   discount_amount: z.number().int().min(0).max(1_000_000_000_000).optional(),
+  pph21_enabled: z.boolean().optional(),
   due_at: optionalTimestamp,
   notes: z.string().trim().max(1000).nullish(),
 });
@@ -184,6 +185,7 @@ export const invoiceCreateSchema = z.strictObject({
 export const invoiceUpdateSchema = z.strictObject({
   status: invoiceStatusSchema.optional(),
   discount_amount: z.number().int().min(0).max(1_000_000_000_000).optional(),
+  pph21_enabled: z.boolean().optional(),
   due_at: optionalTimestamp,
   notes: z.string().trim().max(1000).nullish(),
 });

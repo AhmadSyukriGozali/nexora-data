@@ -11,12 +11,13 @@ import {
   Field,
   FormActions,
   FormError,
+  formatRupiahInput,
   inputClass,
 } from "@/components/admin/form-controls";
 import { Card, ServiceStatusBadge } from "@/components/admin/ui";
 import { apiRequest } from "@/lib/admin/client-api";
 import { equipmentFromFormData } from "@/lib/admin/equipment";
-import { emptyToNull, numberValue, textValue } from "@/lib/admin/form-utils";
+import { emptyToNull, textValue } from "@/lib/admin/form-utils";
 import {
   formatDateTime,
   formatRibuan,
@@ -250,7 +251,7 @@ export function OrderDetailManager({
           estimated_finish_at: fromJakartaInput(
             textValue(form.get("estimated_finish_at")),
           ),
-          total_amount: numberValue(form.get("total_amount"), 0),
+          total_amount: parseRibuan(textValue(form.get("total_amount"))),
           assigned_technician_id:
             textValue(form.get("assigned_technician_id")) || null,
           equipment: equipmentFromFormData(
@@ -587,11 +588,12 @@ export function OrderDetailManager({
                 <Field label="Estimasi biaya (Rp)">
                   <input
                     name="total_amount"
-                    type="number"
-                    min={0}
-                    step={1000}
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
                     className={inputClass}
-                    defaultValue={order.total_amount}
+                    defaultValue={formatRibuan(String(order.total_amount))}
+                    onChange={formatRupiahInput}
                   />
                 </Field>
               ) : null}

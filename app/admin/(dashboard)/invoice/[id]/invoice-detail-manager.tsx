@@ -12,6 +12,7 @@ import {
   Field,
   FormActions,
   FormError,
+  formatRupiahInput,
   inputClass,
 } from "@/components/admin/form-controls";
 import {
@@ -19,7 +20,7 @@ import {
   InvoiceStatusBadge,
 } from "@/components/admin/ui";
 import { apiRequest } from "@/lib/admin/client-api";
-import { emptyToNull, numberValue, textValue } from "@/lib/admin/form-utils";
+import { emptyToNull, textValue } from "@/lib/admin/form-utils";
 import {
   formatDateTime,
   formatRibuan,
@@ -128,7 +129,8 @@ export function InvoiceDetailManager({
 
     const form = new FormData(event.currentTarget);
     const error = await patchInvoice({
-      discount_amount: numberValue(form.get("discount_amount"), 0),
+      discount_amount: parseRibuan(textValue(form.get("discount_amount"))),
+      pph21_enabled: form.get("pph21_enabled") === "on",
       due_at: fromJakartaInput(textValue(form.get("due_at"))),
       notes: emptyToNull(form.get("notes")),
     });
@@ -154,7 +156,7 @@ export function InvoiceDetailManager({
     setItemError(null);
 
     const quantity = Number(itemQuantity);
-    const unitPrice = Number(itemUnitPrice);
+    const unitPrice = parseRibuan(itemUnitPrice);
 
     if (!Number.isInteger(quantity) || quantity < 1) {
       setItemError("Jumlah minimal 1.");
@@ -469,12 +471,15 @@ export function InvoiceDetailManager({
                 <Field label="Harga satuan (Rp)">
                   <input
                     className={inputClass}
-                    type="number"
-                    min={0}
-                    step={1000}
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
                     required
+                    placeholder="Contoh: 250.000"
                     value={itemUnitPrice}
-                    onChange={(event) => setItemUnitPrice(event.target.value)}
+                    onChange={(event) =>
+                      setItemUnitPrice(formatRibuan(event.target.value))
+                    }
                   />
                 </Field>
               </div>
@@ -777,6 +782,16 @@ export function InvoiceDetailManager({
                 {formatRupiah(invoice.discount_amount)}
               </dd>
             </div>
+            {invoice.pph21_enabled ? (
+              <div className="flex justify-between gap-3">
+                <dt className="text-[color:var(--bjork-text-muted)]">
+                  PPh 21 (2,5%)
+                </dt>
+                <dd className="text-[color:var(--bjork-text)]">
+                  −{formatRupiah(invoice.pph21_amount)}
+                </dd>
+              </div>
+            ) : null}
             <div className="flex justify-between gap-3 border-t border-[color:var(--bjork-border)] pt-2">
               <dt className="font-semibold text-[color:var(--bjork-text)]">
                 Total
@@ -822,11 +837,12 @@ export function InvoiceDetailManager({
               <Field label="Diskon (Rp)">
                 <input
                   name="discount_amount"
-                  type="number"
-                  min={0}
-                  step={1000}
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="off"
                   className={inputClass}
-                  defaultValue={invoice.discount_amount}
+                  defaultValue={formatRibuan(String(invoice.discount_amount))}
+                  onChange={formatRupiahInput}
                 />
               </Field>
 
@@ -838,6 +854,22 @@ export function InvoiceDetailManager({
                   defaultValue={toJakartaInput(invoice.due_at)}
                 />
               </Field>
+
+              <label className="flex items-start gap-2 text-[13px] text-[color:var(--bjork-text)]">
+                <input
+                  type="checkbox"
+                  name="pph21_enabled"
+                  defaultChecked={invoice.pph21_enabled}
+                  className="mt-0.5 size-4 accent-[var(--bjork-accent)]"
+                />
+                <span>
+                  Klien memotong PPh 21 (2,5%)
+                  <span className="block text-[11px] text-[color:var(--bjork-text-muted)]">
+                    Centang hanya untuk perusahaan/instansi. Total tagihan
+                    dikurangi PPh.
+                  </span>
+                </span>
+              </label>
 
               <Field label="Catatan">
                 <textarea

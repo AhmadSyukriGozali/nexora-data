@@ -64,6 +64,12 @@ export default async function InvoiceDetailPage({ params }: Context) {
         <Link href={orderHref} className={buttonPrimary}>
           Lihat order
         </Link>
+        <Link
+          href={`/admin/nota-pembayaran/${invoice.id}`}
+          className={buttonGhost}
+        >
+          Cetak nota
+        </Link>
       </PageHeader>
 
       <InvoiceDetailManager

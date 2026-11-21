@@ -277,22 +277,36 @@ function Skeleton({ className }: { className?: string }) {
   );
 }
 
+/** Bentuk halaman daftar: judul, strip statistik, lalu satu panel tabel. */
 export function DashboardSkeleton() {
   return (
-    <div className="space-y-6" aria-busy="true" aria-label="Memuat dashboard">
+    <div className="space-y-6" aria-busy="true" aria-label="Memuat halaman">
       <div className="space-y-2">
+        <Skeleton className="h-3 w-24" />
         <Skeleton className="h-7 w-48" />
-        <Skeleton className="h-4 w-80 max-w-full" />
       </div>
       <div className="grid grid-cols-2 gap-2.5 @3xl/main:grid-cols-4">
         {Array.from({ length: 4 }).map((_, index) => (
-          <Skeleton key={index} className="h-[124px] rounded-2xl" />
+          <Skeleton key={index} className="h-[76px] rounded-2xl" />
         ))}
       </div>
-      <div className="grid gap-4 @4xl/main:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <Skeleton className="h-[320px] rounded-2xl" />
-        <Skeleton className="h-[320px] rounded-2xl" />
+      <Skeleton className="h-[420px] rounded-2xl" />
+    </div>
+  );
+}
+
+/** Bentuk halaman detail: header ringkas lalu beberapa kartu bertumpuk. */
+export function DetailSkeleton() {
+  return (
+    <div className="space-y-6" aria-busy="true" aria-label="Memuat detail">
+      <div className="space-y-2">
+        <Skeleton className="h-3 w-20" />
+        <Skeleton className="h-7 w-56" />
+        <Skeleton className="h-4 w-96 max-w-full" />
       </div>
+      <Skeleton className="h-[260px] rounded-2xl" />
+      <Skeleton className="h-[220px] rounded-2xl" />
+      <Skeleton className="h-[180px] rounded-2xl" />
     </div>
   );
 }

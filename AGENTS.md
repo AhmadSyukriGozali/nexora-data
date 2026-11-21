@@ -56,3 +56,16 @@ Verifikasi = `npm test` + `tsc --noEmit` + `eslint` (+ `build` untuk perubahan s
 - `panduan_refactor/docs/` — PRD, ARCHITECTURE, DATABASE, DESIGN-SYSTEM, SECURITY, DEVELOPMENT-ROADMAP.
 - `.taste-skill/` hanya artefak skill desain (screenshot & direction), bukan kode app — jangan diubah.
 - Path alias `@/*` = root repo (`tsconfig.json`).
+
+# Project Rules & Skill Usage — Nexora Data
+
+## 1. Mandatory Skill Discovery
+Sebelum mulai menulis atau mengubah kode apa pun:
+- Periksa daftar `skills` yang tersedia di sistem/lingkungan kerja ini.
+- Muat dan gunakan (`load`/`invoke`) semua *skill* yang relevan dengan tugas saat ini, terutama yang berkaitan dengan **Frontend Design, UI/UX Architecture, Tailwind CSS, Next.js/React, dan Web Animation/Motion**.
+- Jika ada *skill* terkait *code review* atau *accessibility*, aktifkan juga sebelum menyelesaikan tugas.
+
+## 2. Design Identity (Dark Tech Metallic)
+- Pertahankan seluruh logika bisnis, *fetching data*, *routing*, dan tautan WhatsApp yang sudah ada.
+- Gunakan tema gelap (*Obsidian Black* `#090B10`, *Carbon Slate* `#121722`) dengan aksen *Nexora Royal Blue* (`#1D56C9`), *Electric Blue* (`#3B82F6`), dan *Chrome Silver* (`#CBD5E1`).
+- Pastikan semua animasi (*motion*) menggunakan durasi `200ms–400ms` dan mendukung `prefers-reduced-motion`.

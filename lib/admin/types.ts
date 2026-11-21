@@ -136,6 +136,8 @@ export type Invoice = {
   status: InvoiceStatus;
   subtotal: number;
   discount_amount: number;
+  pph21_amount: number;
+  pph21_enabled: boolean;
   total_amount: number;
   paid_amount: number;
   issued_at: string;

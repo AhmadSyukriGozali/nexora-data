@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
+import type { ChangeEvent, ReactNode } from "react";
 
+import { formatRibuan } from "@/lib/admin/format";
 import { cn } from "@/lib/cn";
 
 const focus =
@@ -9,6 +10,11 @@ export const inputClass = cn(
   "w-full rounded-lg border border-[color:var(--bjork-border-strong)] bg-[var(--bjork-panel)] px-3 py-2 text-sm text-[color:var(--bjork-text)] placeholder:text-[color:var(--bjork-text-faint)] transition-colors focus:border-[color:var(--bjork-accent)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50",
   focus,
 );
+
+/** Format input rupiah saat diketik: "200000" -> "200.000". */
+export function formatRupiahInput(event: ChangeEvent<HTMLInputElement>) {
+  event.currentTarget.value = formatRibuan(event.currentTarget.value);
+}
 
 export const buttonPrimary = cn(
   "inline-flex min-h-9 items-center justify-center rounded-lg bg-[var(--blk-accent-fill)] px-4 py-2 text-sm font-semibold text-[color:var(--blk-accent-fill-ink)] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] transition-[filter,opacity] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50",

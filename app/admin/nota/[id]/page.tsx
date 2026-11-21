@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 
 import { buttonGhost } from "@/components/admin/form-controls";
+import { NotaPaper, NotaRow } from "@/components/admin/nota-paper";
 import {
   deviceTypeLabels,
   formatDateTime,
@@ -12,8 +13,6 @@ import { requireStaffPage } from "@/lib/admin/guard";
 import type { Order } from "@/lib/admin/types";
 import { site, trackingUrl } from "@/lib/site";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-
-import { PrintButton } from "./print-button";
 
 export const instant = false;
 
@@ -57,14 +56,13 @@ export default async function ReceiptPage({ params }: Context) {
 
   return (
     <div className="min-h-screen bg-paper py-6 print:min-h-0 print:bg-white print:py-0">
-      <div className="mx-auto w-[72mm] print:w-[72mm]">
-        <div className="mb-3 flex items-center justify-between gap-2 print:hidden">
+      <NotaPaper
+        back={
           <Link href={`/admin/order/${order.id}`} className={buttonGhost}>
             Kembali ke order
           </Link>
-          <PrintButton />
-        </div>
-
+        }
+      >
         <article className="rounded-lg bg-white px-3 py-4 text-[10px] leading-[1.45] text-black print:rounded-none print:px-0 print:py-0">
           <header className="border-b border-black pb-2 text-center">
             <h1 className="text-[13px] font-bold tracking-[0.08em] uppercase">
@@ -88,10 +86,16 @@ export default async function ReceiptPage({ params }: Context) {
           </p>
 
           <dl className="mt-3 space-y-1">
-            <Row label="Tanggal masuk" value={formatDateTime(order.created_at)} />
-            <Row label="Pelanggan" value={order.customer?.full_name ?? "—"} />
-            <Row label="WhatsApp" value={order.customer?.phone ?? "—"} />
-            <Row
+            <NotaRow
+              label="Tanggal masuk"
+              value={formatDateTime(order.created_at)}
+            />
+            <NotaRow
+              label="Pelanggan"
+              value={order.customer?.full_name ?? "—"}
+            />
+            <NotaRow label="WhatsApp" value={order.customer?.phone ?? "—"} />
+            <NotaRow
               label="Perangkat"
               value={
                 order.device
@@ -99,7 +103,10 @@ export default async function ReceiptPage({ params }: Context) {
                   : "—"
               }
             />
-            <Row label="Serial" value={order.device?.serial_number ?? "—"} />
+            <NotaRow
+              label="Serial"
+              value={order.device?.serial_number ?? "—"}
+            />
           </dl>
 
           <section className="mt-3 border-t border-dashed border-black pt-2">
@@ -156,16 +163,8 @@ export default async function ReceiptPage({ params }: Context) {
             </div>
           </div>
         </article>
-      </div>
+      </NotaPaper>
     </div>
   );
 }
 
-function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex gap-1">
-      <dt className="w-[26mm] shrink-0">{label}</dt>
-      <dd className="min-w-0 flex-1">: {value}</dd>
-    </div>
-  );
-}

@@ -59,7 +59,7 @@ export function reviewUrl(ticketNumber: string) {
 }
 
 export const waDefault = waLink(
-  "Halo Nexora Data, saya mau tanya soal servis perangkat saya.",
+  "Halo, Nexora Data! Saya mau konsultasi tentang perangkat saya.",
 );
 
 /**

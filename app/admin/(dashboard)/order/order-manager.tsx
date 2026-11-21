@@ -12,6 +12,7 @@ import {
   Field,
   FormActions,
   FormError,
+  formatRupiahInput,
   inputClass,
 } from "@/components/admin/form-controls";
 import {
@@ -26,7 +27,6 @@ import { apiRequest } from "@/lib/admin/client-api";
 import { equipmentFromFormData } from "@/lib/admin/equipment";
 import {
   emptyToNull,
-  numberValue,
   textValue,
 } from "@/lib/admin/form-utils";
 import {
@@ -34,6 +34,7 @@ import {
   formatDateTime,
   formatRupiah,
   fromJakartaInput,
+  parseRibuan,
   serviceStatusLabels,
 } from "@/lib/admin/format";
 import type {
@@ -126,7 +127,7 @@ export function OrderManager({
       estimated_finish_at: fromJakartaInput(
         textValue(form.get("estimated_finish_at")),
       ),
-      total_amount: numberValue(form.get("total_amount"), 0),
+      total_amount: parseRibuan(textValue(form.get("total_amount"))),
       equipment: equipmentFromFormData(
         (name) => form.get(name),
         (name) => form.getAll(name),
@@ -315,11 +316,13 @@ export function OrderManager({
                 <Field label="Estimasi biaya (Rp)">
                   <input
                     name="total_amount"
-                    type="number"
-                    min={0}
-                    step={1000}
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
                     className={inputClass}
-                    defaultValue={0}
+                    defaultValue=""
+                    placeholder="Contoh: 250.000"
+                    onChange={formatRupiahInput}
                   />
                 </Field>
               </div>

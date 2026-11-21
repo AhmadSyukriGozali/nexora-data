@@ -39,6 +39,7 @@ import {
   blockRoot,
   focusRing,
 } from "@/components/ui/app-dashboard-shell-utils/app-block-kit";
+import { RequestProgress } from "@/components/admin/request-progress";
 import { TodayLabel } from "@/components/admin/today-label";
 import { type Module, type Permissions } from "@/lib/admin/access";
 import type { StaffRole } from "@/lib/admin/types";
@@ -482,6 +483,8 @@ export function AdminShell({
           <div className="relative mx-auto w-full max-w-7xl space-y-6">{children}</div>
         </main>
       </div>
+
+      <RequestProgress />
 
       <div className="lg:hidden">
         <BlockDrawer

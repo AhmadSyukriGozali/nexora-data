@@ -12,6 +12,7 @@ import {
   Field,
   FormActions,
   FormError,
+  formatRupiahInput,
   inputClass,
 } from "@/components/admin/form-controls";
 import {
@@ -24,7 +25,6 @@ import { useToast } from "@/components/admin/toast";
 import { apiRequest } from "@/lib/admin/client-api";
 import {
   emptyToNull,
-  numberValue,
   textValue,
 } from "@/lib/admin/form-utils";
 import {
@@ -32,6 +32,7 @@ import {
   formatRupiah,
   fromJakartaInput,
   invoiceStatusLabels,
+  parseRibuan,
 } from "@/lib/admin/format";
 import type {
   Invoice,
@@ -94,7 +95,7 @@ export function InvoiceManager({
     const form = new FormData(event.currentTarget);
     const payload = {
       order_id: textValue(form.get("order_id")),
-      discount_amount: numberValue(form.get("discount_amount"), 0),
+      discount_amount: parseRibuan(textValue(form.get("discount_amount"))),
       due_at: fromJakartaInput(textValue(form.get("due_at"))),
       notes: emptyToNull(form.get("notes")),
     };
@@ -266,11 +267,13 @@ export function InvoiceManager({
                 <Field label="Diskon (Rp)">
                   <input
                     name="discount_amount"
-                    type="number"
-                    min={0}
-                    step={1000}
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
                     className={inputClass}
-                    defaultValue={0}
+                    defaultValue=""
+                    placeholder="0"
+                    onChange={formatRupiahInput}
                   />
                 </Field>
 

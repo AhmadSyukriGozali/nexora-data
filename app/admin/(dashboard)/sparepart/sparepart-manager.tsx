@@ -11,6 +11,7 @@ import {
   Field,
   FormActions,
   FormError,
+  formatRupiahInput,
   inputClass,
 } from "@/components/admin/form-controls";
 import {
@@ -29,7 +30,9 @@ import {
 } from "@/lib/admin/form-utils";
 import {
   formatDateTime,
+  formatRibuan,
   formatRupiah,
+  parseRibuan,
   stockMovementLabels,
 } from "@/lib/admin/format";
 import type {
@@ -154,11 +157,11 @@ export function SparepartManager({
       name: textValue(form.get("name")),
       category: emptyToNull(form.get("category")),
       unit: textValue(form.get("unit")) || "pcs",
-      sell_price: numberValue(form.get("sell_price"), 0),
+      sell_price: parseRibuan(textValue(form.get("sell_price"))),
       min_stock: numberValue(form.get("min_stock"), 0),
       is_active: booleanValue(form.get("is_active")),
       ...(canSeeCost && rawCostPrice !== null
-        ? { cost_price: numberValue(rawCostPrice, 0) }
+        ? { cost_price: parseRibuan(String(rawCostPrice)) }
         : {}),
     };
 
@@ -390,11 +393,12 @@ export function SparepartManager({
                   <Field label="Harga modal (Rp)" hint="Hanya terlihat oleh owner.">
                     <input
                       name="cost_price"
-                      type="number"
-                      min={0}
-                      step={1000}
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="off"
                       className={inputClass}
-                      defaultValue={editing?.cost_price ?? 0}
+                      defaultValue={formatRibuan(String(editing?.cost_price ?? 0))}
+                      onChange={formatRupiahInput}
                     />
                   </Field>
                 ) : null}
@@ -402,11 +406,12 @@ export function SparepartManager({
                 <Field label="Harga jual (Rp)">
                   <input
                     name="sell_price"
-                    type="number"
-                    min={0}
-                    step={1000}
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
                     className={inputClass}
-                    defaultValue={editing?.sell_price ?? 0}
+                    defaultValue={formatRibuan(String(editing?.sell_price ?? 0))}
+                    onChange={formatRupiahInput}
                   />
                 </Field>
 

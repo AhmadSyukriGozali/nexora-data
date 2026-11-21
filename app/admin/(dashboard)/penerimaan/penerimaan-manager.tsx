@@ -10,13 +10,18 @@ import {
   Field,
   FormActions,
   FormError,
+  formatRupiahInput,
   inputClass,
 } from "@/components/admin/form-controls";
 import { Card } from "@/components/admin/ui";
 import { apiRequest } from "@/lib/admin/client-api";
 import { equipmentFromFormData } from "@/lib/admin/equipment";
-import { emptyToNull, numberValue, textValue } from "@/lib/admin/form-utils";
-import { deviceTypeLabels, fromJakartaInput } from "@/lib/admin/format";
+import { emptyToNull, textValue } from "@/lib/admin/form-utils";
+import {
+  deviceTypeLabels,
+  fromJakartaInput,
+  parseRibuan,
+} from "@/lib/admin/format";
 import type {
   Customer,
   CustomerOption,
@@ -164,7 +169,7 @@ export function PenerimaanManager({
         estimated_finish_at: fromJakartaInput(
           textValue(form.get("estimated_finish_at")),
         ),
-        total_amount: numberValue(form.get("total_amount"), 0),
+        total_amount: parseRibuan(textValue(form.get("total_amount"))),
         equipment: equipmentFromFormData(
           (name) => form.get(name),
           (name) => form.getAll(name),
@@ -455,11 +460,13 @@ export function PenerimaanManager({
               <Field label="Estimasi biaya (Rp)">
                 <input
                   name="total_amount"
-                  type="number"
-                  min={0}
-                  step={1000}
-                  defaultValue={0}
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  defaultValue=""
+                  placeholder="Contoh: 250.000"
                   className={inputClass}
+                  onChange={formatRupiahInput}
                 />
               </Field>
             </div>

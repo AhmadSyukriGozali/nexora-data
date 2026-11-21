@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SiteNavMobile } from "@/components/site-nav-mobile";
+import { WhatsAppFab } from "@/components/whatsapp-fab";
 
 /** Header, footer, and mobile tabs do not render inside the admin panel. */
 export function SiteChrome({ children }: { children: ReactNode }) {
@@ -17,11 +18,12 @@ export function SiteChrome({ children }: { children: ReactNode }) {
   return (
     <>
       <SiteHeader />
-      <div className="pb-[calc(88px+env(safe-area-inset-bottom))] lg:pb-0">
+      <div className="pb-[calc(140px+env(safe-area-inset-bottom))] lg:pb-0">
         <main id="konten">{children}</main>
         <SiteFooter />
       </div>
       <SiteNavMobile />
+      <WhatsAppFab />
     </>
   );
 }
