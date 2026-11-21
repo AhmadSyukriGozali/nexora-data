@@ -190,14 +190,28 @@ export default async function LayananPage() {
                   >
                     <Link
                       href={service.href}
-                      className="flex h-full items-start gap-4 px-5 py-5 text-ink transition-colors hover:bg-paper"
+                      className="flex h-full flex-col text-ink transition-colors hover:bg-paper"
                     >
-                      <Icon
-                        aria-hidden="true"
-                        strokeWidth={1.7}
-                        className="mt-0.5 h-6 w-6 shrink-0 text-electric"
-                      />
-                      <span>
+                      {service.imageUrl ? (
+                        <span className="relative aspect-[16/10] overflow-hidden bg-paper-deep">
+                          <Image
+                            src={service.imageUrl}
+                            alt={service.imageAlt || service.title}
+                            fill
+                            sizes="(min-width: 640px) 50vw, 100vw"
+                            className="object-cover"
+                          />
+                        </span>
+                      ) : (
+                        <span className="flex aspect-[16/10] items-center justify-center bg-paper-deep">
+                          <Icon
+                            aria-hidden="true"
+                            strokeWidth={1.7}
+                            className="h-10 w-10 text-electric"
+                          />
+                        </span>
+                      )}
+                      <span className="block px-5 py-5">
                         <span className="block font-display text-[17px] font-semibold">
                           {service.title}
                         </span>
