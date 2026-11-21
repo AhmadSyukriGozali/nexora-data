@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { LiquidMetalButton } from "@/components/ui/liquid-metal-button";
+import { BrandWhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { cn } from "@/lib/cn";
 import {
   deviceOrder,
@@ -133,16 +135,18 @@ export function Estimate({
             {data.note} Harga final ditentukan setelah pemeriksaan langsung.
           </p>
 
-          <a
+          <LiquidMetalButton
             href={waLink(
               `Halo Nexora Data, saya mau servis ${data.full.toLowerCase()} dengan keluhan: ${item.issue}. Estimasi di situs ${item.price}. Bisa dibantu?`,
             )}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-9 inline-flex rounded-full bg-[#25D366] px-6 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-navy"
-          >
-            Tanya lewat WhatsApp
-          </a>
+            label="Tanya lewat WhatsApp"
+            icon={<BrandWhatsAppIcon className="h-5 w-5" />}
+            fill="#25D366"
+            labelClassName="text-ink"
+            className="mt-9 text-[15px] font-semibold"
+          />
         </div>
 
         <p className="mt-5 text-[14px] leading-relaxed text-ink-soft">

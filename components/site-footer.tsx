@@ -3,6 +3,7 @@ import Link from "next/link";
 import { imageCredits } from "@/lib/media";
 import { mapsLinkUrl, site, waDefault } from "@/lib/site";
 import { BrandWhatsAppIcon } from "@/components/ui/whatsapp-icon";
+import { LiquidMetalButton } from "@/components/ui/liquid-metal-button";
 
 const navLinks = [
   { href: "/layanan", label: "Layanan" },
@@ -35,15 +36,17 @@ export function SiteFooter() {
               gratis, harga disepakati sebelum dikerjakan, bergaransi{" "}
               {site.guarantee}.
             </p>
-            <a
+            <LiquidMetalButton
               href={waDefault}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-7 inline-flex items-center rounded-full bg-[#25D366] px-5 py-3 text-[14px] font-semibold text-white transition-colors hover:bg-navy"
-            >
-              <BrandWhatsAppIcon className="mr-2 h-5 w-5" />
-              Chat WhatsApp
-            </a>
+              label="Konsultasi WhatsApp"
+              icon={<BrandWhatsAppIcon className="h-5 w-5" />}
+              fill="#25D366"
+              // putih di #25D366 cuma 1,98:1; teks gelap menembus AA
+              labelClassName="text-ink"
+              className="mt-6 text-[15px] font-semibold"
+            />
           </div>
 
           <nav aria-label="Navigasi footer">

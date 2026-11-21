@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 
 import { BookingForm } from "@/components/booking-form";
 import { Reveal } from "@/components/reveal";
-import { ButtonLink } from "@/components/ui/button-link";
+import { LiquidMetalButton } from "@/components/ui/liquid-metal-button";
 import { Section } from "@/components/ui/section";
+import { BrandWhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { waDefault } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -99,9 +100,16 @@ export default function BookingPage() {
 
             <Reveal delay={220}>
               <div className="mt-8">
-                <ButtonLink href={waDefault} tone="wa">
-                  Tanya dulu via WhatsApp
-                </ButtonLink>
+                <LiquidMetalButton
+                  href={waDefault}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  label="Tanya dulu via WhatsApp"
+                  icon={<BrandWhatsAppIcon className="h-5 w-5" />}
+                  fill="#25D366"
+                  labelClassName="text-ink"
+                  className="text-[15px] font-semibold"
+                />
               </div>
             </Reveal>
           </div>

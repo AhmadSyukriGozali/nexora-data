@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-
 import { OrderStatusChecker } from "@/components/order-status-checker";
 import { Reveal } from "@/components/reveal";
 import { TestimonialForm } from "@/components/testimonial-form";
 import { WarrantyChecker } from "@/components/warranty-checker";
-import { ButtonLink } from "@/components/ui/button-link";
+import ArrowFillButton from "@/components/ui/arrow-fill-button";
+import { LiquidMetalButton } from "@/components/ui/liquid-metal-button";
 import { Section } from "@/components/ui/section";
+import { BrandWhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { site, waDefault } from "@/lib/site";
 import { TICKET_NUMBER_PLACEHOLDER } from "@/lib/tickets/ticket-number";
 
@@ -94,15 +94,22 @@ export default function CekStatusPage() {
 
             <Reveal delay={220}>
               <div className="mt-8 flex flex-wrap gap-3">
-                <ButtonLink href={waDefault} tone="wa">
-                  Tanya via WhatsApp
-                </ButtonLink>
-                <Link
+                <LiquidMetalButton
+                  href={waDefault}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  label="Tanya via WhatsApp"
+                  icon={<BrandWhatsAppIcon className="h-5 w-5" />}
+                  fill="#25D366"
+                  labelClassName="text-ink"
+                  className="text-[15px] font-semibold"
+                />
+                <ArrowFillButton
                   href="/layanan"
-                  className="inline-flex items-center border border-white/20 px-6 py-3.5 text-[15px] font-semibold text-chrome transition-colors hover:border-white/50"
-                >
-                  Lihat layanan
-                </Link>
+                  btnText="Lihat layanan"
+                  tone="on-dark"
+                  className="py-3.5"
+                />
               </div>
             </Reveal>
           </div>

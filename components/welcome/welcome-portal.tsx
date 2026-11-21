@@ -3,10 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import ArrowFillButton from "@/components/ui/arrow-fill-button";
 import GlyphPortal, {
   type GlyphPortalStyle,
 } from "@/components/ui/glyph-portal";
-import { ShinyLink } from "@/components/ui/shiny-link";
 import { atmospherePhotos } from "@/lib/media";
 import { site, waDefault } from "@/lib/site";
 
@@ -201,15 +201,13 @@ export function WelcomePortal() {
 
             <div className="flex flex-col gap-6">
               <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
-                <ShinyLink
+                <ArrowFillButton
                   href="/"
-                  tone="chrome"
-                  size="lg"
-                  cursor="Masuk beranda"
-                >
-                  Masuk ke beranda
-                  <span aria-hidden="true">→</span>
-                </ShinyLink>
+                  btnText="Masuk ke beranda"
+                  tone="on-blue"
+                  data-cursor="Masuk beranda"
+                  className="py-3.5"
+                />
 
                 <Link
                   href="/layanan"

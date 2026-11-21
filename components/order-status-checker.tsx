@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
+import { LiquidMetalButton } from "@/components/ui/liquid-metal-button";
+import { BrandWhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { cn } from "@/lib/cn";
 import { waLink } from "@/lib/site";
 import {
@@ -353,16 +355,18 @@ export function OrderStatusChecker() {
             )}
 
             <div className="mt-6 flex flex-col gap-3 border-t border-white/12 pt-5 sm:flex-row sm:items-center sm:justify-between">
-              <a
+              <LiquidMetalButton
                 href={waLink(
                   `Halo Nexora Data, saya mau tanya progres servis tiket ${result.ticket_number}.`,
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-fit bg-[#25D366] px-5 py-3 text-[14px] font-semibold text-white transition-colors hover:bg-navy"
-              >
-                Tanya admin via WhatsApp
-              </a>
+                label="Tanya admin via WhatsApp"
+                icon={<BrandWhatsAppIcon className="h-5 w-5" />}
+                fill="#25D366"
+                labelClassName="text-ink"
+                className="w-fit text-[14px] font-semibold"
+              />
               {checkedAt ? (
                 <p className="text-[12px] text-dim">
                   Dicek {formatDateTime(checkedAt)}

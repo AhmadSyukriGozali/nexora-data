@@ -3,6 +3,7 @@ import { Phone } from "lucide-react";
 import { Reveal } from "@/components/reveal";
 import { Section } from "@/components/ui/section";
 import { BrandWhatsAppIcon } from "@/components/ui/whatsapp-icon";
+import { LiquidMetalButton } from "@/components/ui/liquid-metal-button";
 import { site, waDefault } from "@/lib/site";
 
 export function CallToAction() {
@@ -26,15 +27,16 @@ export function CallToAction() {
             </div>
 
             <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
-              <a
+              <LiquidMetalButton
                 href={waDefault}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2.5 rounded-full bg-[#25D366] px-6 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-navy"
-              >
-                <BrandWhatsAppIcon className="h-5 w-5" />
-                Chat WhatsApp
-              </a>
+                label="Chat WhatsApp"
+                icon={<BrandWhatsAppIcon className="h-5 w-5" />}
+                fill="#25D366"
+                labelClassName="text-ink"
+                className="text-[15px] font-semibold"
+              />
               <a
                 href={`tel:+${site.phone.intl}`}
                 className="inline-flex items-center justify-center gap-2.5 rounded-full border border-white/20 px-6 py-3.5 text-[15px] font-semibold text-white transition-colors hover:border-white/50"

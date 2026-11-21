@@ -1,8 +1,9 @@
 import { CalendarSearch, ShieldCheck, Wallet } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
 import { Reveal } from "@/components/reveal";
+import ArrowFillButton from "@/components/ui/arrow-fill-button";
 import { Section } from "@/components/ui/section";
+import { LiquidMetalButton } from "@/components/ui/liquid-metal-button";
 import { BrandWhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { site, waDefault } from "@/lib/site";
 import type { SiteHero } from "@/lib/site-content";
@@ -43,22 +44,23 @@ export async function Hero({ hero }: { hero: SiteHero }) {
           </ul>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <a
+            <LiquidMetalButton
               href={waDefault}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 rounded-full bg-[#25D366] px-6 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-navy"
-            >
-              <BrandWhatsAppIcon className="h-5 w-5" />
-              Konsultasi WhatsApp
-            </a>
+              label="Konsultasi WhatsApp"
+              icon={<BrandWhatsAppIcon className="h-5 w-5" />}
+              fill="#25D366"
+              // putih di #25D366 cuma 1,98:1; teks gelap menembus AA
+              labelClassName="text-ink"
+              className="text-[15px] font-semibold"
+            />
 
-            <Link
+            <ArrowFillButton
               href="/cek-status"
-              className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-6 py-3.5 text-[15px] font-semibold text-ink transition-colors hover:border-ink/30"
-            >
-              Cek status servis
-            </Link>
+              btnText="Cek status servis"
+              className="py-3.5"
+            />
           </div>
 
           <p className="mt-6 text-[14px] text-ink-soft">

@@ -2,6 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 
+import { LiquidMetalButton } from "@/components/ui/liquid-metal-button";
+import { BrandWhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { cn } from "@/lib/cn";
 import { waLink } from "@/lib/site";
 import {
@@ -231,16 +233,18 @@ export function WarrantyChecker() {
             </div>
 
             <div className="mt-6 flex flex-wrap gap-3 border-t border-white/12 pt-5">
-              <a
+              <LiquidMetalButton
                 href={waLink(
                   `Halo Nexora Data, saya mau tanya klaim garansi tiket ${result.ticket_number}.`,
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-fit bg-[#25D366] px-5 py-3 text-[14px] font-semibold text-white transition-colors hover:bg-navy"
-              >
-                Ajukan klaim via WhatsApp
-              </a>
+                label="Ajukan klaim via WhatsApp"
+                icon={<BrandWhatsAppIcon className="h-5 w-5" />}
+                fill="#25D366"
+                labelClassName="text-ink"
+                className="w-fit text-[14px] font-semibold"
+              />
             </div>
           </div>
         ) : null}

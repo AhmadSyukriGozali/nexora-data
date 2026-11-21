@@ -3,6 +3,7 @@ import Link from "next/link";
 import { MapPin, Phone } from "lucide-react";
 import { Reveal } from "@/components/reveal";
 import { Section } from "@/components/ui/section";
+import { LiquidMetalButton } from "@/components/ui/liquid-metal-button";
 import { BrandWhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import {
   capabilities,
@@ -174,15 +175,16 @@ export default function TentangPage() {
           </ul>
 
           <div className="mt-10 flex flex-wrap items-center gap-4">
-            <a
+            <LiquidMetalButton
               href={waDefault}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 rounded-full bg-[#25D366] px-6 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-navy"
-            >
-              <BrandWhatsAppIcon className="h-5 w-5" />
-              Tanya lewat WhatsApp
-            </a>
+              label="Tanya lewat WhatsApp"
+              icon={<BrandWhatsAppIcon className="h-5 w-5" />}
+              fill="#25D366"
+              labelClassName="text-ink"
+              className="text-[15px] font-semibold"
+            />
             <Link
               href="/layanan"
               className="text-[15px] font-semibold text-ink underline underline-offset-4 hover:text-electric"

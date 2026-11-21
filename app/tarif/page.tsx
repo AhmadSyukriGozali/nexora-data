@@ -4,6 +4,7 @@ import { Estimate } from "@/components/estimate";
 import { Reveal } from "@/components/reveal";
 import { PriceTable } from "@/components/tarif/pricing";
 import { Section } from "@/components/ui/section";
+import { LiquidMetalButton } from "@/components/ui/liquid-metal-button";
 import { BrandWhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { site, waDefault } from "@/lib/site";
 import { getPublicRates } from "@/lib/rates-data";
@@ -75,15 +76,16 @@ export default async function TarifPage() {
               </Link>
             </div>
 
-            <a
+            <LiquidMetalButton
               href={waDefault}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex w-fit items-center gap-2.5 rounded-full bg-[#25D366] px-6 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-navy"
-            >
-              <BrandWhatsAppIcon className="h-5 w-5" />
-              Tanya estimasi
-            </a>
+              label="Tanya estimasi"
+              icon={<BrandWhatsAppIcon className="h-5 w-5" />}
+              fill="#25D366"
+              labelClassName="text-ink"
+              className="w-fit text-[15px] font-semibold"
+            />
           </div>
         </div>
       </Section>
