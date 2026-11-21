@@ -8,6 +8,7 @@ import { deviceOrder, type DeviceKey } from "@/lib/content";
 import { getPublicRates } from "@/lib/rates-data";
 import { site, waLink } from "@/lib/site";
 import { getSiteContent } from "@/lib/site-content-data";
+import { serviceIcon } from "@/lib/site-content";
 
 export const metadata: Metadata = {
   title: "Layanan Servis HP, Laptop, PC & Printer",
@@ -31,6 +32,9 @@ export default async function LayananPage() {
         deviceOrder.indexOf(a.slug as DeviceKey) -
         deviceOrder.indexOf(b.slug as DeviceKey),
     );
+  const extraServices = content.services.filter(
+    (item) => item.kind === "tambahan",
+  );
 
   return (
     <>
@@ -56,7 +60,7 @@ export default async function LayananPage() {
                   <a
                     key={device}
                     href={`#${device}`}
-                    className="rounded-full border border-line bg-white px-4 py-2 text-[14px] font-medium text-ink transition-colors hover:border-ink/30"
+                    className="rounded-full border border-line bg-card px-4 py-2 text-[14px] font-medium text-ink transition-colors hover:border-ink/30"
                   >
                     {rates.estimates[device].label}
                   </a>
@@ -145,7 +149,7 @@ export default async function LayananPage() {
                         )}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-5 py-3 text-[14px] font-semibold text-white transition-colors hover:bg-navy"
+                        className="inline-flex items-center gap-2 rounded-full bg-live px-5 py-3 text-[14px] font-semibold text-paper transition-colors hover:bg-white"
                       >
                         <BrandWhatsAppIcon className="h-4 w-4" />
                         Tanya soal {data.label}
@@ -164,6 +168,53 @@ export default async function LayananPage() {
           </Section>
         );
       })}
+
+      {extraServices.length > 0 ? (
+        <Section id="layanan-tambahan" tone="paper" className="scroll-mt-24 border-t border-line">
+          <div className="container-page section-pad">
+            <Reveal>
+              <h2 className="display-lg text-[clamp(1.8rem,3.2vw,2.6rem)] text-ink">
+                Layanan tambahan
+              </h2>
+            </Reveal>
+
+            <div className="mt-8 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2">
+              {extraServices.map((service, index) => {
+                const Icon = serviceIcon(service.slug);
+
+                return (
+                  <Reveal
+                    key={service.id}
+                    delay={index * 50}
+                    className="bg-card"
+                  >
+                    <Link
+                      href={service.href}
+                      className="flex h-full items-start gap-4 px-5 py-5 text-ink transition-colors hover:bg-paper"
+                    >
+                      <Icon
+                        aria-hidden="true"
+                        strokeWidth={1.7}
+                        className="mt-0.5 h-6 w-6 shrink-0 text-electric"
+                      />
+                      <span>
+                        <span className="block font-display text-[17px] font-semibold">
+                          {service.title}
+                        </span>
+                        {service.description ? (
+                          <span className="mt-1 block text-[14px] leading-relaxed text-ink-soft">
+                            {service.description}
+                          </span>
+                        ) : null}
+                      </span>
+                    </Link>
+                  </Reveal>
+                );
+              })}
+            </div>
+          </div>
+        </Section>
+      ) : null}
 
       <Section tone="navy">
         <div className="container-page section-pad">
@@ -185,7 +236,7 @@ export default async function LayananPage() {
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-6 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-navy"
+                className="inline-flex items-center gap-2 rounded-full bg-live px-6 py-3.5 text-[15px] font-semibold text-paper transition-colors hover:bg-white"
               >
                 <BrandWhatsAppIcon className="h-5 w-5" />
                 Chat WhatsApp
