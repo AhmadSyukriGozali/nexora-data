@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { ExtraServices } from "@/components/layanan/extra-services";
 import { Reveal } from "@/components/reveal";
 import { Section } from "@/components/ui/section";
 import { BrandWhatsAppIcon } from "@/components/ui/whatsapp-icon";
@@ -8,7 +9,6 @@ import { deviceOrder, type DeviceKey } from "@/lib/content";
 import { getPublicRates } from "@/lib/rates-data";
 import { site, waLink } from "@/lib/site";
 import { getSiteContent } from "@/lib/site-content-data";
-import { serviceIcon } from "@/lib/site-content";
 
 export const metadata: Metadata = {
   title: "Layanan Servis HP, Laptop, PC & Printer",
@@ -169,66 +169,7 @@ export default async function LayananPage() {
         );
       })}
 
-      {extraServices.length > 0 ? (
-        <Section id="layanan-tambahan" tone="paper" className="scroll-mt-24 border-t border-line">
-          <div className="container-page section-pad">
-            <Reveal>
-              <h2 className="display-lg text-[clamp(1.8rem,3.2vw,2.6rem)] text-ink">
-                Layanan tambahan
-              </h2>
-            </Reveal>
-
-            <div className="mt-8 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2">
-              {extraServices.map((service, index) => {
-                const Icon = serviceIcon(service.slug);
-
-                return (
-                  <Reveal
-                    key={service.id}
-                    delay={index * 50}
-                    className="bg-card"
-                  >
-                    <Link
-                      href={service.href}
-                      className="flex h-full flex-col text-ink transition-colors hover:bg-paper"
-                    >
-                      {service.imageUrl ? (
-                        <span className="relative aspect-[16/10] overflow-hidden bg-paper-deep">
-                          <Image
-                            src={service.imageUrl}
-                            alt={service.imageAlt || service.title}
-                            fill
-                            sizes="(min-width: 640px) 50vw, 100vw"
-                            className="object-cover"
-                          />
-                        </span>
-                      ) : (
-                        <span className="flex aspect-[16/10] items-center justify-center bg-paper-deep">
-                          <Icon
-                            aria-hidden="true"
-                            strokeWidth={1.7}
-                            className="h-10 w-10 text-electric"
-                          />
-                        </span>
-                      )}
-                      <span className="block px-5 py-5">
-                        <span className="block font-display text-[17px] font-semibold">
-                          {service.title}
-                        </span>
-                        {service.description ? (
-                          <span className="mt-1 block text-[14px] leading-relaxed text-ink-soft">
-                            {service.description}
-                          </span>
-                        ) : null}
-                      </span>
-                    </Link>
-                  </Reveal>
-                );
-              })}
-            </div>
-          </div>
-        </Section>
-      ) : null}
+      <ExtraServices services={extraServices} />
 
       <Section tone="navy">
         <div className="container-page section-pad">
@@ -238,7 +179,7 @@ export default async function LayananPage() {
                 Belum yakin rusaknya?
               </h2>
               <p className="mt-3 max-w-[52ch] text-[16px] leading-relaxed text-dim">
-                Bawa perangkatnya ke {site.address.line2}. Diagnosa gratis, dan
+                Bawa perangkat anda ke {site.address.full}. Diagnosa gratis, dan
                 kamu tetap boleh pulang tanpa perbaikan.
               </p>
             </div>
