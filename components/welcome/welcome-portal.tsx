@@ -86,9 +86,9 @@ function useDisplayFace() {
 const css = `
   [data-welcome] [data-gp-caption]{inset:calc(var(--gp-word-bottom,50%) + 92px) 24px auto;justify-content:center;}
   [data-welcome] [data-gp-hint]{display:none;}
-  [data-welcome] [data-gp-enter]{min-height:48px;padding:0 24px;gap:24px;background:#1e5eff;color:#fff;font-size:14px;font-weight:600;transition:background-color .2s;}
+  [data-welcome] [data-gp-enter]{min-height:48px;padding:0 24px;gap:24px;background:var(--color-electric);color:#fff;font-size:14px;font-weight:600;transition:background-color .2s;}
   [data-welcome] [data-gp-enter]:hover{background:#081227;}
-  [data-welcome] [data-gp-enter]:focus-visible{outline:2px solid #081227;outline-offset:4px;background:#1e5eff;color:#fff;margin:0;padding:0 24px;}
+  [data-welcome] [data-gp-enter]:focus-visible{outline:2px solid #081227;outline-offset:4px;background:var(--color-electric);color:#fff;margin:0;padding:0 24px;}
   [data-welcome] [data-gp-touch-picker]{top:auto;bottom:18px;}
   [data-welcome] [data-gp-select]{border-color:transparent;font-size:12px;color:#46536a;}
   [data-welcome] [data-gp-content]{padding:6.5rem clamp(1.25rem,5vw,5rem) 5rem;}
@@ -115,7 +115,8 @@ export function WelcomePortal() {
     // Dibuka langsung lewat /selamat-datang pun dihitung sudah disambut,
   // supaya "/" tidak mengembalikan pengunjung ke sini sekali lagi.
   useEffect(() => {
-    document.cookie = `${WELCOME_COOKIE}=1; max-age=${WELCOME_MAX_AGE}; path=/; samesite=lax`;
+    const secure = window.location.protocol === "https:" ? "; secure" : "";
+    document.cookie = `${WELCOME_COOKIE}=1; max-age=${WELCOME_MAX_AGE}; path=/; samesite=lax${secure}`;
   }, []);
 
   // The fixed header reads data-chapter: paper while the word is on paper,
@@ -124,6 +125,47 @@ export function WelcomePortal() {
     const element = frame.current;
     if (element) element.dataset.chapter = progress > 0.85 ? "dark" : "light";
   };
+
+  // CSS smooth-scroll tidak punya durasi; klik "Masuk" punya durasi sendiri di sini
+  // supaya perjalanan kamera tidak terasa ngebut. Nomor harus sinkron dengan scrollLength.
+  const ENTER_DURATION_MS = 2500;
+
+  useEffect(() => {
+    const container = frame.current;
+    if (!container) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const onClick = (event: MouseEvent) => {
+      const anchor = (event.target as Element).closest<HTMLAnchorElement>("a[data-gp-enter]");
+      const content = container.querySelector<HTMLElement>("[data-gp-content]");
+      if (!anchor || !content) return;
+      event.preventDefault();
+      // Focus pada tombol memaksa caption tetap terlihat lewat :focus-within di GlyphPortal.
+      anchor.blur();
+
+      const startY = window.scrollY;
+      const endY = startY + content.getBoundingClientRect().top;
+      // scroll-behavior:smooth di html akan melawan loop ini, jadi paksa instant.
+      const jump = (top: number) => window.scrollTo({ top, behavior: "instant" });
+
+      if (reduceMotion.matches) {
+        jump(endY);
+        return;
+      }
+
+      const startedAt = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - startedAt) / ENTER_DURATION_MS);
+        const eased = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+        jump(startY + (endY - startY) * eased);
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+
+    container.addEventListener("click", onClick);
+    return () => container.removeEventListener("click", onClick);
+  }, []);
 
   return (
     <div
@@ -141,7 +183,7 @@ export function WelcomePortal() {
           word={WORD}
           fontFamily={face}
           fontWeight={800}
-          scrollLength={2.6}
+          scrollLength={3.4}
           enterLabel="Masuk"
           className="font-sans"
           style={portalStyle}

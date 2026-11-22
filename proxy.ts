@@ -39,6 +39,7 @@ export async function proxy(request: NextRequest) {
     maxAge: WELCOME_MAX_AGE,
     path: "/",
     sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
   });
   return response;
 }

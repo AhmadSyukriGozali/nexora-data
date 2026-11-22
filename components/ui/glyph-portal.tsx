@@ -412,7 +412,7 @@ export default function GlyphPortal({
           <a data-gp-enter href={`#${uid}-content`}>{enterLabel}<span aria-hidden="true">↘</span></a>
         </div>
       </div>
-      <div data-gp-content id={`${uid}-content`} tabIndex={-1}>
+      <div data-gp-content id={`${uid}-content`}>
         {children ?? <div><h2 data-gp-default-title>A letter becomes a place.</h2><p data-gp-default-copy>The shape opens onto whatever comes next.</p></div>}
       </div>
     </section>

@@ -7,11 +7,11 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteNavMobile } from "@/components/site-nav-mobile";
 import { WhatsAppFab } from "@/components/whatsapp-fab";
 
-/** Header, footer, and mobile tabs do not render inside the admin panel. */
+/** Header, footer, and mobile tabs do not render inside the admin panel or the welcome gate. */
 export function SiteChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
-  if (pathname.startsWith("/admin")) {
+  if (pathname.startsWith("/admin") || pathname === "/selamat-datang") {
     return <>{children}</>;
   }
 
