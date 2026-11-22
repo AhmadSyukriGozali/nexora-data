@@ -119,13 +119,6 @@ export function WelcomePortal() {
     document.cookie = `${WELCOME_COOKIE}=1; max-age=${WELCOME_MAX_AGE}; path=/; samesite=lax${secure}`;
   }, []);
 
-  // The fixed header reads data-chapter: paper while the word is on paper,
-  // navy once the camera has gone through into the blue field.
-  const onProgress = (progress: number) => {
-    const element = frame.current;
-    if (element) element.dataset.chapter = progress > 0.85 ? "dark" : "light";
-  };
-
   // CSS smooth-scroll tidak punya durasi; klik "Masuk" punya durasi sendiri di sini
   // supaya perjalanan kamera tidak terasa ngebut. Nomor harus sinkron dengan scrollLength.
   const ENTER_DURATION_MS = 2500;
@@ -168,12 +161,7 @@ export function WelcomePortal() {
   }, []);
 
   return (
-    <div
-      ref={frame}
-      data-welcome
-      data-chapter="light"
-      className="bg-paper text-ink"
-    >
+    <div ref={frame} data-welcome className="bg-paper text-ink">
       <style>{css}</style>
 
       <h1 className="sr-only">Selamat datang di {site.name}</h1>
@@ -187,7 +175,6 @@ export function WelcomePortal() {
           enterLabel="Masuk"
           className="font-sans"
           style={portalStyle}
-          onProgress={onProgress}
           background={
             <div
               className="absolute inset-0"
