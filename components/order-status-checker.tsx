@@ -1,10 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import ShinyText from "@/components/ShinyText";
 
-import { LiquidMetalButton } from "@/components/ui/liquid-metal-button";
+import StarBorder from "@/components/StarBorder";
 import { BrandWhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { cn } from "@/lib/cn";
+import { Check } from "lucide-react";
 import { waLink } from "@/lib/site";
 import {
   TICKET_NUMBER_PLACEHOLDER,
@@ -191,9 +193,7 @@ export function OrderStatusChecker() {
 
   return (
     <div className="border border-white/12 bg-white/[0.04] p-6 sm:p-8">
-      <h2 className="font-display text-[clamp(1.4rem,2.2vw,1.8rem)] font-semibold tracking-[-0.02em] text-chrome">
-        Lacak progres perbaikan
-      </h2>
+      <h2 className="font-display text-[clamp(1.4rem,2.2vw,1.8rem)] font-semibold tracking-[-0.02em] text-chrome"><ShinyText>Lacak progres perbaikan</ShinyText></h2>
       <p className="mt-2 max-w-[52ch] text-[15px] leading-relaxed text-dim">
         Masukkan nomor tiket yang ada di nota servis. Data pelanggan tidak
         ditampilkan.
@@ -325,7 +325,15 @@ export function OrderStatusChecker() {
                               : "border-white/20 bg-navy text-dim",
                         )}
                       >
-                        {done ? "✓" : index + 1}
+                        {done ? (
+                          <Check
+                            aria-hidden="true"
+                            className="h-3.5 w-3.5"
+                            strokeWidth={3}
+                          />
+                        ) : (
+                          index + 1
+                        )}
                       </span>
 
                       <div className="min-w-0 pb-1">
@@ -355,18 +363,22 @@ export function OrderStatusChecker() {
             )}
 
             <div className="mt-6 flex flex-col gap-3 border-t border-white/12 pt-5 sm:flex-row sm:items-center sm:justify-between">
-              <LiquidMetalButton
+              <StarBorder
+                as="a"
                 href={waLink(
                   `Halo Nexora Data, saya mau tanya progres servis tiket ${result.ticket_number}.`,
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                label="Tanya admin via WhatsApp"
-                icon={<BrandWhatsAppIcon className="h-5 w-5" />}
-                fill="#25D366"
-                labelClassName="text-ink"
+                backgroundColor="#25D366"
+                textColor="#090B10"
+                borderColor="rgba(9,11,16,0.18)"
+                radius={999}
                 className="w-fit text-[14px] font-semibold"
-              />
+              >
+                <BrandWhatsAppIcon className="h-5 w-5" />
+                Tanya admin via WhatsApp
+              </StarBorder>
               {checkedAt ? (
                 <p className="text-[12px] text-dim">
                   Dicek {formatDateTime(checkedAt)}

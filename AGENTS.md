@@ -24,17 +24,21 @@ npx eslint .           # lint (package.json: lint = "eslint")
 
 Verifikasi = `npm test` + `tsc --noEmit` + `eslint` (+ `build` untuk perubahan struktur halaman/Route Handler).
 
+- Single test: `npx vitest run lib/admin/access.test.ts`. Test colocated `*.test.ts` di seluruh repo, environment node, **murni logika tanpa database** — tidak ada test integrasi/E2E otomatis.
+
 ## Arsitektur
 
 - **Halaman publik**: `app/` — beranda, `layanan`, `tarif`, `kontak`, `faq`, `tentang`, `cek-status`, `selamat-datang` (welcome gate). Konten bisnis di `lib/content.ts` + `lib/site.ts`; JSON-LD di `lib/structured-data.ts`.
-- **Admin**: `app/admin/(dashboard)/` dengan path bahasa Indonesia (`order`, `pelanggan`, `perangkat`, `sparepart`, `invoice`, `garansi`, `testimoni`, `staf`). Client component per modul di `components/admin/*-manager.tsx`.
+- **Admin**: `app/admin/(dashboard)/` dengan path bahasa Indonesia (`order`, `booking`, `penerimaan`, `pelanggan`, `perangkat`, `sparepart`, `invoice`, `garansi`, `tarif`, `konten`, `laporan`, `testimoni`, `staf`). Client component per modul di `components/admin/`.
 - **`proxy.ts`** (middleware) mengurus dua hal: welcome-gate kunjungan pertama ke `/` (skip untuk bot, RSC/prefetch) dan guard sesi untuk `/admin/*`. **API admin TIDAK lewat proxy** — setiap Route Handler wajib cek sesi & permission sendiri (lihat `app/api/admin/orders/route.ts` sebagai pola).
 - **API**: `app/api/admin/*` dan `app/api/public/*`. Pola wajib: `getStaffSession()` → `requirePermission(session, module, action)` → `parseBody`/`parseQuery` (skema zod di `lib/supabase/schemas.ts`) → `dbErrorResponse`/`jsonOk`/`jsonError` dari `lib/supabase/http`.
 - **Klien → API** dari komponen admin memakai `apiRequest()` di `lib/admin/client-api.ts` (balikan `{ ok, data | message }`), bukan fetch mentah.
+- **Nota cetak**: `app/admin/nota/[id]` dan `app/admin/nota-pembayaran/[id]` (tampilan cetak, bukan modul dashboard).
+- **Galeri konten**: foto di bucket publik Supabase; `next.config.ts` mendaftarkan remote pattern dari `NEXT_PUBLIC_SUPABASE_URL` saat build — URL env baru butuh restart dev server.
 
 ## Supabase
 
-- `supabase/migrations/001..013` = sumber kebenaran skema: `counters`, `profiles`, `customers`, `devices`, `service_orders`, `service_status_history`, `spareparts`, `stock_movements`, `sparepart_costs`, `invoices`, `invoice_items`, `payments`, `service_warranties`, `testimonials`, `staff_permissions`, `rate_limits`, `audit_logs`, `service_attachments`. RLS ada di `002` + penyesuaian di `006`/`009`/`013`. Jika mengubah skema, tulis migrasi baru — jangan ubah migrasi lama. Urutan deploy: migrasi dulu, kode sesudahnya (lihat `docs/runbooks/2026-11-13-foundation-migrations.md`).
+- `supabase/migrations/001..023` = sumber kebenaran skema (`service_orders`, `bookings`, `service_rates`, `site_content`, `service_attachments`, `stock_movements`, `invoices`, `payments`, `service_warranties`, `staff_permissions`, `rate_limits`, `audit_logs`, dll; lihat nama file migrasi untuk daftar lengkap). RLS ada di `002` + penyesuaian di `006`/`009`/`013`. Jika mengubah skema, tulis migrasi baru — jangan ubah migrasi lama. Urutan deploy: migrasi dulu, kode sesudahnya (lihat `docs/runbooks/2026-11-13-foundation-migrations.md`).
 - Klien Supabase di `lib/supabase/`: `server.ts` (server component/Route Handler), `client.ts` (browser), `auth.ts` (`getStaffSession`, `requirePermission`). Jangan buat instance sendiri.
 - Env di `.env.local` (di-gitignore): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`. Akses lewat helper `lib/supabase/env.ts` (error jelas jika kosong). Service role key **hanya server, jangan pernah `NEXT_PUBLIC_`**.
 - Rate limit endpoint publik memakai `lib/supabase/rate-limit.ts` → RPC `consume_rate_limit` (migrasi `010`), jadi batas berlaku lintas instance. Gagal query = tolak (fail closed).
@@ -53,8 +57,10 @@ Verifikasi = `npm test` + `tsc --noEmit` + `eslint` (+ `build` untuk perubahan s
 ## Referensi lain
 
 - `README.md` — struktur file & checklist "sebelum publikasi" (harga, `site.url`, foto placeholder Wikimedia, koordinat peta).
-- `panduan_refactor/docs/` — PRD, ARCHITECTURE, DATABASE, DESIGN-SYSTEM, SECURITY, DEVELOPMENT-ROADMAP.
+- `docs/runbooks/` — runbook deploy migrasi, quality gate (test+typecheck+lint+build wajib bersih, RBAC matrix), tarif approval, CMS konten.
+- `docs/superpowers/plans|specs/` — rencana & desain fitur lama; baca kalau menyentuh area terkait.
 - `.taste-skill/` hanya artefak skill desain (screenshot & direction), bukan kode app — jangan diubah.
+- `scripts/verify-ticket-concurrency.mjs` — uji 20 tiket paralel, butuh env Supabase.
 - Path alias `@/*` = root repo (`tsconfig.json`).
 
 # Project Rules & Skill Usage — Nexora Data

@@ -62,7 +62,7 @@ export function PhotoBand({ photo, className, overlay }: PhotoBandProps) {
           <motion.span
             aria-hidden="true"
             style={{ y: wordY }}
-            className="absolute bottom-2 left-4 select-none font-display text-[clamp(3.4rem,13vw,12rem)] font-extrabold uppercase leading-none tracking-[-0.05em] text-white/15 md:bottom-4 md:left-11"
+            className="absolute bottom-2 left-4 select-none font-display text-[clamp(3.4rem,13vw,12rem)] font-extrabold uppercase leading-none tracking-[-0.05em] text-white/35 md:bottom-4 md:left-11"
           >
             {overlay}
           </motion.span>

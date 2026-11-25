@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { createElement, useState, type ChangeEvent, type ReactNode } from "react";
+import { useState, type ChangeEvent, type ReactNode } from "react";
 
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import {
@@ -18,7 +18,7 @@ import { Badge, Card, EmptyState } from "@/components/admin/ui";
 import { validateAttachment } from "@/lib/admin/attachments";
 import { apiRequest } from "@/lib/admin/client-api";
 import { cn } from "@/lib/cn";
-import { serviceIcon, staticHero } from "@/lib/site-content";
+import { staticHero } from "@/lib/site-content";
 import type {
   GalleryItemRow,
   ServiceOfferingRow,
@@ -332,9 +332,8 @@ function HeroPanel({
 type ServiceKind = ServiceOfferingRow["kind"];
 
 const kindLabels: Record<ServiceKind, string> = {
-  utama: "Kartu utama",
   tambahan: "Layanan tambahan",
-  detail: "Blok /layanan",
+  detail: "Layanan utama",
 };
 
 type ServiceDraft = {
@@ -345,6 +344,8 @@ type ServiceDraft = {
   title: string;
   description: string;
   href: string;
+  slugTouched: boolean;
+  hrefTouched: boolean;
   imageUrl: string;
   imageAlt: string;
   sortOrder: string;
@@ -360,6 +361,8 @@ function makeServiceDraft(row: ServiceOfferingRow): ServiceDraft {
     title: row.title,
     description: row.description ?? "",
     href: row.href ?? "",
+    slugTouched: false,
+    hrefTouched: false,
     imageUrl: row.image_url ?? "",
     imageAlt: row.image_alt ?? "",
     sortOrder: String(row.sort_order ?? 0),
@@ -376,6 +379,8 @@ function blankServiceDraft(): ServiceDraft {
     title: "",
     description: "",
     href: "",
+    slugTouched: false,
+    hrefTouched: false,
     imageUrl: "",
     imageAlt: "",
     sortOrder: "0",
@@ -489,7 +494,7 @@ function ServicesPanel({
         <div>
           <h2 className="text-[13.5px] font-semibold">Layanan</h2>
           <p className="mt-0.5 text-[12px] text-[color:var(--bjork-text-muted)]">
-            Kartu utama, tautan layanan tambahan, dan blok di halaman /layanan.
+            Layanan utama dan layanan tambahan di beranda dan halaman /layanan.
           </p>
         </div>
         {canManage ? (
@@ -559,8 +564,6 @@ function ServiceRow({
   onSave: () => void;
   onDelete: () => void;
 }) {
-  const Icon = serviceIcon(draft.slug);
-
   return (
     <div className="rounded-lg border border-[color:var(--bjork-border)] p-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -568,12 +571,6 @@ function ServiceRow({
           {kindLabels[draft.kind]}
         </Badge>
         {draft.isActive ? null : <Badge tone="amber">Nonaktif</Badge>}
-        {draft.kind === "utama" ? (
-          <span className="inline-flex items-center gap-1.5 text-[11px] text-[color:var(--bjork-text-muted)]">
-            {createElement(Icon, { className: "size-4", "aria-hidden": true })}
-            Ikon kartu
-          </span>
-        ) : null}
       </div>
 
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -593,12 +590,19 @@ function ServiceRow({
             ))}
           </select>
         </Field>
-        <Field label="Slug" hint="Kartu utama: hp, laptop, pc, atau printer.">
+        <Field label="Slug" hint="Layanan utama: hp, laptop, pc, atau printer. Layanan tambahan: bebas.">
           <input
             className={inputClass}
             value={draft.slug}
             maxLength={40}
-            onChange={(event) => onChange({ slug: event.target.value })}
+            onChange={(event) => {
+              const slug = event.target.value;
+              const patch: Partial<ServiceDraft> = { slug, slugTouched: true };
+              if (draft.kind === "tambahan" && !draft.hrefTouched) {
+                patch.href = `/layanan#${slug.trim()}`;
+              }
+              onChange(patch);
+            }}
             disabled={disabled}
           />
         </Field>
@@ -607,7 +611,24 @@ function ServiceRow({
             className={inputClass}
             value={draft.title}
             maxLength={80}
-            onChange={(event) => onChange({ title: event.target.value })}
+            onChange={(event) => {
+              const title = event.target.value;
+              const patch: Partial<ServiceDraft> = { title };
+              const slugified = title
+                .toLowerCase()
+                .trim()
+                .replace(/[^a-z0-9\s-]/g, "")
+                .replace(/\s+/g, "-")
+                .replace(/-+/g, "-")
+                .replace(/^-|-$/g, "");
+              if (!draft.slugTouched && slugified) {
+                patch.slug = slugified;
+                if (draft.kind === "tambahan" && !draft.hrefTouched) {
+                  patch.href = `/layanan#${slugified}`;
+                }
+              }
+              onChange(patch);
+            }}
             disabled={disabled}
           />
         </Field>
@@ -616,7 +637,7 @@ function ServiceRow({
             className={inputClass}
             value={draft.href}
             maxLength={200}
-            onChange={(event) => onChange({ href: event.target.value })}
+            onChange={(event) => onChange({ href: event.target.value, hrefTouched: true })}
             disabled={disabled}
           />
         </Field>
@@ -652,7 +673,7 @@ function ServiceRow({
         </Field>
         <div className="sm:col-span-2">
           <ImagePicker
-            label="Foto (wajib untuk blok detail)"
+            label="Foto (wajib untuk layanan utama)"
             url={draft.imageUrl}
             onChange={(url) => onChange({ imageUrl: url })}
             disabled={disabled}

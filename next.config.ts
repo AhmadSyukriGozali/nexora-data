@@ -23,6 +23,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
+  experimental: {
+    globalNotFound: true,
+  },
   images: {
     remotePatterns: galleryRemotePatterns(),
   },

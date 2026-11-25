@@ -94,10 +94,7 @@ export function BookingForm() {
   if (reference) {
     return (
       <div className="border border-electric/40 bg-electric/10 p-6 sm:p-8">
-        <p className="text-[13px] font-semibold uppercase tracking-[0.2em] text-electric-soft">
-          Booking diterima
-        </p>
-        <p className="mt-3 font-mono text-[22px] tracking-[0.06em] text-chrome">
+        <p className="mt-3 font-display text-[22px] font-semibold tracking-[0.06em] text-chrome">
           {reference}
         </p>
         <p className="mt-3 max-w-[46ch] text-[15px] leading-relaxed text-dim">

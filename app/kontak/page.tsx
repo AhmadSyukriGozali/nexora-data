@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import ShinyText from "@/components/ShinyText";
 import Image from "next/image";
 import { ContactForm } from "@/components/contact-form";
 import { Reveal } from "@/components/reveal";
@@ -25,9 +26,7 @@ export default function KontakPage() {
         <div className="container-page grid gap-12 md:grid-cols-12 md:gap-x-14">
           <div className="md:col-span-7">
             <Reveal>
-              <h1 className="display-xl text-[clamp(2.9rem,8vw,7.5rem)] text-chrome">
-                Kontak
-              </h1>
+              <h1 className="display-xl text-[clamp(2.9rem,8vw,7.5rem)] text-chrome"><ShinyText>Kontak</ShinyText></h1>
             </Reveal>
 
             <Reveal delay={80}>
@@ -102,9 +101,7 @@ export default function KontakPage() {
         <div className="container-page grid gap-14 md:grid-cols-12 md:gap-x-14">
           <div className="md:col-span-7">
             <Reveal>
-              <h2 className="font-display text-[clamp(1.5rem,2.4vw,2rem)] font-semibold text-chrome">
-                Ceritakan Kendala Pada Gadgetmu...
-              </h2>
+              <h2 className="font-display text-[clamp(1.5rem,2.4vw,2rem)] font-semibold text-chrome"><ShinyText>Ceritakan Kendala Pada Gadgetmu...</ShinyText></h2>
               <p className="mt-3 max-w-[58ch] text-[16px] leading-relaxed text-dim">
                 Isi tiga kolom di bawah, lalu pesan WhatsApp akan terbuka
                 dengan ringkasan yang sudah siap dikirim.
@@ -119,9 +116,7 @@ export default function KontakPage() {
           <div className="md:col-span-5">
             <Reveal delay={120}>
               <div className="bg-surface p-7 md:p-8">
-                <h2 className="text-[15px] font-semibold text-dim">
-                  Kunjungi
-                </h2>
+                <h2 className="text-[15px] font-semibold text-dim"><ShinyText>Kunjungi</ShinyText></h2>
 
                 <address className="mt-4 not-italic text-[16px] leading-relaxed text-chrome">
                   {site.address.line1}
@@ -185,9 +180,7 @@ export default function KontakPage() {
       <Section tone="paper">
         <div className="container-page py-14 md:py-20">
           <Reveal>
-            <h2 className="font-display text-[clamp(1.5rem,2.4vw,2rem)] font-semibold">
-              Peta lokasi
-            </h2>
+            <h2 className="font-display text-[clamp(1.5rem,2.4vw,2rem)] font-semibold"><ShinyText>Peta lokasi</ShinyText></h2>
           </Reveal>
 
           <Reveal delay={70}>

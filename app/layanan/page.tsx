@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import ShinyText from "@/components/ShinyText";
 import Image from "next/image";
 import Link from "next/link";
 import { ExtraServices } from "@/components/layanan/extra-services";
 import { Reveal } from "@/components/reveal";
 import { Section } from "@/components/ui/section";
 import { BrandWhatsAppIcon } from "@/components/ui/whatsapp-icon";
+import StarBorder from "@/components/StarBorder";
 import { deviceOrder, type DeviceKey } from "@/lib/content";
 import { getPublicRates } from "@/lib/rates-data";
 import { site, waLink } from "@/lib/site";
@@ -41,9 +43,7 @@ export default async function LayananPage() {
       <Section tone="paper" className="page-top">
         <div className="container-page pb-8 md:pb-12">
           <Reveal>
-            <h1 className="display-xl text-[clamp(2.2rem,5vw,3.6rem)] text-ink">
-              Layanan
-            </h1>
+            <h1 className="display-xl text-[clamp(2.2rem,5vw,3.6rem)] text-ink"><ShinyText>Layanan</ShinyText></h1>
           </Reveal>
           <Reveal delay={60}>
             <p className="mt-4 max-w-[58ch] text-[17px] leading-relaxed text-ink-soft">
@@ -115,9 +115,7 @@ export default async function LayananPage() {
                   }
                 >
                   <Reveal>
-                    <h2 className="display-lg text-[clamp(1.8rem,3.4vw,2.8rem)] text-ink">
-                      {block.title}
-                    </h2>
+                    <h2 className="display-lg text-[clamp(1.8rem,3.4vw,2.8rem)] text-ink"><ShinyText>{block.title}</ShinyText></h2>
                     <p className="mt-3 max-w-[52ch] text-[16px] leading-relaxed text-ink-soft md:text-[17px]">
                       {block.description}
                     </p>
@@ -143,17 +141,22 @@ export default async function LayananPage() {
                     </p>
 
                     <div className="mt-6 flex flex-wrap items-center gap-4">
-                      <a
+                      <StarBorder
+                        as="a"
                         href={waLink(
                           `Halo Nexora Data, saya mau servis ${data.full.toLowerCase()}. Bisa dibantu cek estimasinya?`,
                         )}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-full bg-live px-5 py-3 text-[14px] font-semibold text-paper transition-colors hover:bg-white"
+                        backgroundColor="#25D366"
+                        textColor="#090B10"
+                        borderColor="rgba(9,11,16,0.18)"
+                        radius={999}
+                        className="text-[14px] font-semibold"
                       >
                         <BrandWhatsAppIcon className="h-4 w-4" />
                         Tanya soal {data.label}
-                      </a>
+                      </StarBorder>
                       <Link
                         href="/tarif"
                         className="text-[14px] font-semibold text-ink underline underline-offset-4 hover:text-electric"
@@ -175,9 +178,7 @@ export default async function LayananPage() {
         <div className="container-page section-pad">
           <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
             <div>
-              <h2 className="display-lg text-[clamp(1.7rem,3vw,2.4rem)] text-white">
-                Belum yakin rusaknya?
-              </h2>
+              <h2 className="display-lg text-[clamp(1.7rem,3vw,2.4rem)] text-white"><ShinyText>Belum yakin rusaknya?</ShinyText></h2>
               <p className="mt-3 max-w-[52ch] text-[16px] leading-relaxed text-dim">
                 Bawa perangkat anda ke {site.address.full}. Diagnosa gratis, dan
                 kamu tetap boleh pulang tanpa perbaikan.
@@ -185,17 +186,22 @@ export default async function LayananPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-4">
-              <a
+              <StarBorder
+                as="a"
                 href={waLink(
                   "Halo Nexora Data, saya belum tahu kerusakan perangkat saya. Bisa dibantu diagnosa?",
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-live px-6 py-3.5 text-[15px] font-semibold text-paper transition-colors hover:bg-white"
+                backgroundColor="#25D366"
+                textColor="#090B10"
+                borderColor="rgba(9,11,16,0.18)"
+                radius={999}
+                className="text-[15px] font-semibold"
               >
                 <BrandWhatsAppIcon className="h-5 w-5" />
                 Chat WhatsApp
-              </a>
+              </StarBorder>
               <a
                 href={`tel:+${site.phone.intl}`}
                 className="text-[15px] font-semibold text-white underline underline-offset-4"

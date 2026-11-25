@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import ShinyText from "@/components/ShinyText";
 import {
   AnimatePresence,
   motion,
@@ -10,6 +11,7 @@ import {
 } from "motion/react";
 import { useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/reveal";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Section } from "@/components/ui/section";
@@ -84,9 +86,7 @@ export function Capabilities() {
     <Section id="layanan" tone="paper" className="scroll-mt-20 section-pad">
       <div className="container-page relative">
         <Reveal variant="mask">
-          <h2 className="display-lg text-[clamp(1.9rem,5.2vw,4.6rem)] text-ink-soft">
-            Yang kami tangani
-          </h2>
+          <h2 className="display-lg text-[clamp(1.9rem,5.2vw,4.6rem)] text-ink-soft"><ShinyText>Yang kami tangani</ShinyText></h2>
         </Reveal>
 
         <Reveal delay={80} className="mt-9 md:hidden">
@@ -157,7 +157,7 @@ export function Capabilities() {
                       active === index ? "opacity-100" : "opacity-0",
                     )}
                   >
-                    ↗
+                    <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
                   </span>
                 </h3>
 
@@ -172,7 +172,7 @@ export function Capabilities() {
         <Reveal delay={60} className="mt-12 md:mt-16">
           <ButtonLink href="/layanan" tone="on-light">
             Detail layanan per perangkat
-            <span aria-hidden="true">→</span>
+            <ArrowRight aria-hidden="true" className="h-4 w-4" />
           </ButtonLink>
         </Reveal>
       </div>

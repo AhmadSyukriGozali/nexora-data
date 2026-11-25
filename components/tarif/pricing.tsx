@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ShinyText from "@/components/ShinyText";
 import { Reveal } from "@/components/reveal";
 import { Section } from "@/components/ui/section";
 import {
@@ -21,9 +22,7 @@ export function PriceTable({
     <Section id="tabel" tone="paper" className="scroll-mt-24 border-t border-line">
       <div className="container-page section-pad">
         <Reveal>
-          <h2 className="display-lg text-[clamp(1.8rem,3.2vw,2.6rem)] text-ink">
-            Tabel tarif
-          </h2>
+          <h2 className="display-lg text-[clamp(1.8rem,3.2vw,2.6rem)] text-ink"><ShinyText>Tabel tarif</ShinyText></h2>
           <p className="mt-3 max-w-[58ch] text-[15px] leading-relaxed text-ink-soft">
             Rentang harga jasa dan part yang paling sering diminta, dalam
             Rupiah. Semua angka dikonfirmasi setelah diagnosa gratis.

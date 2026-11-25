@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import ShinyText from "@/components/ShinyText";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import ArrowFillButton from "@/components/ui/arrow-fill-button";
@@ -203,9 +204,7 @@ export function WelcomePortal() {
         >
           <div className="mx-auto flex w-full max-w-[1180px] flex-col items-start gap-10 md:gap-14">
             <div className="flex flex-col gap-5">
-              <h2 className="max-w-[20ch] font-display text-[clamp(2rem,1.1rem+3.4vw,3.75rem)] font-bold leading-[1.04] tracking-[-0.03em] text-white">
-                Servis yang jelas, dari diagnosa sampai garansi.
-              </h2>
+              <h2 className="max-w-[20ch] font-display text-[clamp(2rem,1.1rem+3.4vw,3.75rem)] font-bold leading-[1.04] tracking-[-0.03em] text-white"><ShinyText>Servis yang jelas, dari diagnosa sampai garansi.</ShinyText></h2>
               <p className="max-w-[48ch] text-[16px] leading-relaxed text-white md:text-[18px]">
                 Ceritakan keluhan perangkatmu. Kami periksa dulu, sebutkan
                 biayanya, baru dikerjakan.

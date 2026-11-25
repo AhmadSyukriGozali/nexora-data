@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import ShinyText from "@/components/ShinyText";
+import { Star } from "lucide-react";
 
 import { Reveal } from "@/components/reveal";
 import { Section } from "@/components/ui/section";
@@ -44,9 +46,7 @@ export function Testimonials() {
     <Section tone="paper">
       <div className="container-page section-pad">
         <Reveal>
-          <h2 className="display-lg text-[clamp(1.8rem,3.2vw,2.6rem)] text-ink">
-            Kata pelanggan
-          </h2>
+          <h2 className="display-lg text-[clamp(1.8rem,3.2vw,2.6rem)] text-ink"><ShinyText>Kata pelanggan</ShinyText></h2>
         </Reveal>
 
         <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -59,12 +59,19 @@ export function Testimonials() {
               <figure className="flex h-full flex-col rounded-2xl border border-line bg-white p-6">
                 <div
                   aria-label={`${item.rating} dari 5 bintang`}
-                  className="text-[13px] tracking-[0.2em] text-electric"
+                  className="flex items-center gap-1 text-electric"
                 >
-                  {"★".repeat(item.rating)}
-                  <span className="text-ink/20">
-                    {"★".repeat(5 - item.rating)}
-                  </span>
+                  {Array.from({ length: 5 }, (_, star) => (
+                    <Star
+                      key={star}
+                      aria-hidden="true"
+                      className={
+                        star < item.rating
+                          ? "h-3.5 w-3.5 fill-current"
+                          : "h-3.5 w-3.5 text-ink/20"
+                      }
+                    />
+                  ))}
                 </div>
 
                 <blockquote className="mt-4 text-[15px] leading-relaxed text-ink-soft">

@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import ShinyText from "@/components/ShinyText";
 
-import { cn } from "@/lib/cn";
+import PeekRating from "@/components/PeekRating";
 import {
   TICKET_NUMBER_PLACEHOLDER,
   isTicketNumber,
@@ -109,12 +110,10 @@ export function TestimonialForm() {
   if (sent) {
     return (
       <div className="border border-white/12 bg-white/[0.04] p-6 sm:p-8">
-        <p className="font-mono text-[13px] uppercase tracking-[0.16em] text-electric-soft">
+        <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-electric-soft">
           Terkirim
         </p>
-        <h2 className="mt-3 font-display text-[clamp(1.4rem,2.2vw,1.8rem)] font-semibold tracking-[-0.02em] text-chrome">
-          Terima kasih atas ulasannya
-        </h2>
+        <h2 className="mt-3 font-display text-[clamp(1.4rem,2.2vw,1.8rem)] font-semibold tracking-[-0.02em] text-chrome"><ShinyText>Terima kasih atas ulasannya</ShinyText></h2>
         <p className="mt-2 max-w-[48ch] text-[15px] leading-relaxed text-dim">
           Testimoni Anda menunggu pemeriksaan admin. Setelah disetujui, ulasan
           tampil di halaman depan dengan nama yang disingkat. Biasanya tayang
@@ -133,9 +132,7 @@ export function TestimonialForm() {
 
   return (
     <div className="border border-white/12 bg-white/[0.04] p-6 sm:p-8">
-      <h2 className="font-display text-[clamp(1.4rem,2.2vw,1.8rem)] font-semibold tracking-[-0.02em] text-chrome">
-        Kirim testimoni
-      </h2>
+      <h2 className="font-display text-[clamp(1.4rem,2.2vw,1.8rem)] font-semibold tracking-[-0.02em] text-chrome"><ShinyText>Kirim testimoni</ShinyText></h2>
       <p className="mt-2 max-w-[52ch] text-[15px] leading-relaxed text-dim">
         Cukup 30 detik. Kritik juga kami baca — testimoni tampil setelah
         diperiksa admin.
@@ -167,24 +164,17 @@ export function TestimonialForm() {
 
         <fieldset className="grid gap-2">
           <legend className={labelClass}>Rating (wajib)</legend>
-          <div className="flex items-center gap-1.5">
-            {[1, 2, 3, 4, 5].map((value) => (
-              <button
-                key={value}
-                type="button"
-                aria-label={`${value} bintang`}
-                aria-pressed={rating === value}
-                onClick={() => setRating(value)}
-                className={cn(
-                  "text-[28px] leading-none transition-colors",
-                  value <= rating ? "text-amber-300" : "text-white/20",
-                  "hover:text-amber-200",
-                )}
-              >
-                ★
-              </button>
-            ))}
-          </div>
+          <PeekRating
+            value={rating}
+            onChange={setRating}
+            count={5}
+            shape="star"
+            allowClear={false}
+            activeColor="#fbbf24"
+            idleColor="rgba(255,255,255,0.5)"
+            size={28}
+            ariaLabel="Rating testimoni"
+          />
         </fieldset>
 
         <div className="grid gap-2">
@@ -206,7 +196,7 @@ export function TestimonialForm() {
             Jangan tulis nomor HP, alamat, atau data pribadi lain di isi
             testimoni karena akan tampil apa adanya.
           </p>
-          <p className="text-right font-mono text-[12px] text-dim">
+          <p className="text-right text-[12px] text-dim tabular-nums">
             {message.trim().length}/2000
           </p>
         </div>
@@ -218,7 +208,7 @@ export function TestimonialForm() {
           <div className="grid gap-5 border-t border-white/12 p-4">
             <div className="grid gap-2">
               <label htmlFor="testimonial_phone" className={labelClass}>
-                Nomor HP <span className="text-dim/70">(opsional)</span>
+                Nomor HP <span className="text-dim">(opsional)</span>
               </label>
               <input
                 id="testimonial_phone"
@@ -230,7 +220,7 @@ export function TestimonialForm() {
                 placeholder="0812…"
                 value={phone}
                 onChange={(event) => setPhone(event.target.value)}
-                className={`${fieldClass} font-mono`}
+                className={fieldClass}
               />
               <p className="text-[13px] leading-relaxed text-dim">
                 Tidak dipublikasikan. Dipakai admin kalau perlu konfirmasi.
@@ -240,7 +230,7 @@ export function TestimonialForm() {
             {fromInvite ? null : (
               <div className="grid gap-2">
                 <label htmlFor="testimonial_ticket" className={labelClass}>
-                  Nomor tiket <span className="text-dim/70">(opsional)</span>
+                  Nomor tiket <span className="text-dim">(opsional)</span>
                 </label>
                 <input
                   id="testimonial_ticket"

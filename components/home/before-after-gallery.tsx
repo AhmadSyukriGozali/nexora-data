@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import ShinyText from "@/components/ShinyText";
+import { Clock } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { Section } from "@/components/ui/section";
 import {
@@ -68,7 +70,7 @@ function ComparisonCard({ item }: { item: BeforeAfterItem }) {
   };
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-white/10 bg-navy/80 shadow-xl backdrop-blur-sm transition-all hover:border-white/20">
+    <article className="overflow-hidden rounded-2xl border border-line bg-white transition-[border-color] hover:border-ink/25">
       {/* Area Visual Slider */}
       <div
         ref={containerRef}
@@ -84,7 +86,7 @@ function ComparisonCard({ item }: { item: BeforeAfterItem }) {
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
         className={cn(
-          "relative aspect-[16/10] w-full select-none overflow-hidden bg-black/40 cursor-ew-resize focus:outline-none focus:ring-2 focus:ring-electric",
+          "relative aspect-[16/10] w-full select-none overflow-hidden bg-paper-deep cursor-ew-resize focus:outline-none focus:ring-2 focus:ring-electric",
           isDragging && "cursor-grabbing",
         )}
       >
@@ -97,7 +99,7 @@ function ComparisonCard({ item }: { item: BeforeAfterItem }) {
             sizes="(max-width: 768px) 100vw, 50vw"
             className="object-cover"
           />
-          <span className="absolute top-3 right-3 rounded-md bg-emerald-600/90 px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm backdrop-blur-md">
+          <span className="absolute top-3 right-3 rounded-md bg-emerald-600/90 px-2.5 py-1 text-[11px] font-semibold text-white">
             Sesudah
           </span>
         </div>
@@ -114,17 +116,17 @@ function ComparisonCard({ item }: { item: BeforeAfterItem }) {
             sizes="(max-width: 768px) 100vw, 50vw"
             className="object-cover"
           />
-          <span className="absolute top-3 left-3 rounded-md bg-amber-600/90 px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm backdrop-blur-md">
+          <span className="absolute top-3 left-3 rounded-md bg-amber-600/90 px-2.5 py-1 text-[11px] font-semibold text-white">
             Sebelum
           </span>
         </div>
 
         {/* Garis Pembagi Tengah & Handle Slider */}
         <div
-          className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow-[0_0_10px_rgba(255,255,255,0.7)]"
+          className="pointer-events-none absolute inset-y-0 w-0.5 bg-white"
           style={{ left: `${sliderPos}%` }}
         >
-          <div className="absolute top-1/2 left-1/2 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-navy text-electric shadow-lg">
+          <div className="absolute top-1/2 left-1/2 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-white text-electric">
             <svg
               className="h-4 w-4"
               fill="none"
@@ -143,15 +145,15 @@ function ComparisonCard({ item }: { item: BeforeAfterItem }) {
 
         {/* Instruksi Menggeser */}
         <div className="pointer-events-none absolute bottom-2.5 inset-x-0 text-center">
-          <span className="rounded-full bg-black/60 px-3 py-1 text-[10.5px] font-medium tracking-wide text-white/90 backdrop-blur-md">
+          <span className="rounded-full bg-ink/75 px-3 py-1 text-[10.5px] font-medium tracking-wide text-white">
             Geser slider untuk melihat perbandingan
           </span>
         </div>
       </div>
 
       {/* Kontrol Toggle Aksesibilitas */}
-      <div className="flex items-center justify-between border-b border-white/5 bg-surface/50 px-4 py-2.5 text-xs text-dim">
-        <span className="font-mono text-[11px]">Posisi: {sliderPos}%</span>
+      <div className="flex items-center justify-between border-b border-line bg-paper px-4 py-2.5 text-xs text-ink-soft">
+        <span className="text-[11px]">Posisi: {sliderPos}%</span>
         <div className="flex gap-1">
           <button
             type="button"
@@ -159,8 +161,8 @@ function ComparisonCard({ item }: { item: BeforeAfterItem }) {
             className={cn(
               "rounded px-2 py-1 text-[11px] font-medium transition-colors",
               sliderPos === 100
-                ? "bg-amber-500/20 text-amber-300 font-semibold"
-                : "text-dim hover:text-white",
+                ? "bg-electric/10 text-electric font-semibold"
+                : "text-ink-soft hover:text-ink",
             )}
           >
             Lihat Sebelum
@@ -171,8 +173,8 @@ function ComparisonCard({ item }: { item: BeforeAfterItem }) {
             className={cn(
               "rounded px-2 py-1 text-[11px] font-medium transition-colors",
               sliderPos === 50
-                ? "bg-white/20 text-white font-semibold"
-                : "text-dim hover:text-white",
+                ? "bg-electric/10 text-electric font-semibold"
+                : "text-ink-soft hover:text-ink",
             )}
           >
             50:50
@@ -183,8 +185,8 @@ function ComparisonCard({ item }: { item: BeforeAfterItem }) {
             className={cn(
               "rounded px-2 py-1 text-[11px] font-medium transition-colors",
               sliderPos === 0
-                ? "bg-emerald-500/20 text-emerald-300 font-semibold"
-                : "text-dim hover:text-white",
+                ? "bg-electric/10 text-electric font-semibold"
+                : "text-ink-soft hover:text-ink",
             )}
           >
             Lihat Sesudah
@@ -195,24 +197,25 @@ function ComparisonCard({ item }: { item: BeforeAfterItem }) {
       {/* Rincian Kasus Servis */}
       <div className="p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-[11px] uppercase tracking-wider text-electric-soft">
+          <span className="text-[11px] uppercase tracking-wider text-ink-soft">
             {item.deviceModel}
           </span>
-          <span className="rounded-full bg-electric/15 px-2.5 py-0.5 text-[11px] font-semibold text-electric">
-            ⏱ Selesai {item.duration}
+          <span className="inline-flex items-center gap-1 rounded-full bg-electric/15 px-2.5 py-0.5 text-[11px] font-semibold text-electric">
+            <Clock aria-hidden="true" className="h-3 w-3" />
+            Selesai {item.duration}
           </span>
         </div>
 
-        <h3 className="mt-2 text-lg font-bold text-white">
+        <h3 className="mt-2 text-lg font-bold text-ink">
           {item.title}
         </h3>
 
-        <div className="mt-3 space-y-2 text-xs leading-relaxed text-dim">
+        <div className="mt-3 space-y-2 text-xs leading-relaxed text-ink-soft">
           <p>
-            <strong className="text-white/80">Kondisi Awal:</strong> {item.complaint}
+            <strong className="text-ink">Kondisi Awal:</strong> {item.complaint}
           </p>
           <p>
-            <strong className="text-white/80">Solusi Teknisi:</strong> {item.solution}
+            <strong className="text-ink">Solusi Teknisi:</strong> {item.solution}
           </p>
         </div>
       </div>
@@ -225,16 +228,14 @@ export function BeforeAfterGallery({ items }: { items: BeforeAfterItem[] }) {
   const filtered = filterGalleryCases(items, activeCategory);
 
   return (
-    <Section id="galeri-servis" tone="surface">
+    <Section id="galeri-servis" tone="paper">
       <div className="container-page section-pad">
         <div className="max-w-3xl">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-electric">
+          <p className="text-[13px] font-semibold text-electric">
             Hasil Perbaikan Riil
           </p>
-          <h2 className="display-lg mt-2 text-[clamp(1.8rem,3.2vw,2.6rem)] text-white">
-            Galeri Sebelum & Sesudah Servis
-          </h2>
-          <p className="mt-3 text-[16px] leading-relaxed text-dim">
+          <h2 className="display-lg mt-2 text-[clamp(1.8rem,3.2vw,2.6rem)] text-ink"><ShinyText>Galeri Sebelum & Sesudah Servis</ShinyText></h2>
+          <p className="mt-3 text-[16px] leading-relaxed text-ink-soft">
             Lihat langsung hasil pengerjaan tim teknisi Nexora Data pada berbagai
             perangkat laptop, smartphone, motherboard PC, dan printer pelanggan.
           </p>
@@ -256,10 +257,10 @@ export function BeforeAfterGallery({ items }: { items: BeforeAfterItem[] }) {
                 aria-selected={isActive}
                 onClick={() => setActiveCategory(cat.key)}
                 className={cn(
-                  "rounded-full px-4 py-2 text-xs font-semibold tracking-wide transition-all",
+                  "rounded-full px-4 py-2 text-xs font-semibold tracking-wide transition-[background-color,border-color,color]",
                   isActive
-                    ? "bg-electric text-navy shadow-md shadow-electric/25"
-                    : "border border-white/10 bg-white/5 text-dim hover:border-white/20 hover:text-white",
+                    ? "bg-electric text-white"
+                    : "border border-line bg-white text-ink-soft hover:border-ink/25 hover:text-ink",
                 )}
               >
                 {cat.label}
@@ -270,11 +271,11 @@ export function BeforeAfterGallery({ items }: { items: BeforeAfterItem[] }) {
 
         {/* Grid Kasus Before-After */}
         {filtered.length === 0 ? (
-          <div className="mt-10 rounded-2xl border border-white/10 bg-navy/40 p-8 text-center text-dim">
+          <div className="mt-10 rounded-2xl border border-line bg-white p-8 text-center text-ink-soft">
             Belum ada dokumentasi untuk kategori ini.
           </div>
         ) : (
-          <div className="mt-8 grid gap-8 md:grid-cols-2">
+          <div className="mt-8 grid gap-6 md:grid-cols-2">
             {filtered.map((item) => (
               <ComparisonCard key={item.id} item={item} />
             ))}

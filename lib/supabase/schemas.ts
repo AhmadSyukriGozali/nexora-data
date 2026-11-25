@@ -341,7 +341,7 @@ export const testimonialsQuerySchema = z.strictObject({
 const imageUrlSchema = (message = "URL gambar tidak diizinkan") =>
   z.string().trim().max(400).refine(validateImageUrl, message);
 
-const serviceKindSchema = z.enum(["utama", "tambahan", "detail"]);
+const serviceKindSchema = z.enum(["tambahan", "detail"]);
 
 // Path lokal atau https; "//host" ditolak karena bukan tautan internal.
 const serviceHrefSchema = z
@@ -402,7 +402,7 @@ export const serviceOfferingCreateSchema = z
         });
       }
     } else if (!value.href) {
-      // Kartu utama & tambahan dirender sebagai <Link>, href kosong = tautan mati.
+      // Layanan tambahan dirender sebagai <Link>, href kosong = tautan mati.
       ctx.addIssue({
         code: "custom",
         path: ["href"],

@@ -1,9 +1,11 @@
 import Image from "next/image";
+import ShinyText from "@/components/ShinyText";
 import Link from "next/link";
 import { imageCredits } from "@/lib/media";
 import { mapsLinkUrl, site, waDefault } from "@/lib/site";
 import { BrandWhatsAppIcon } from "@/components/ui/whatsapp-icon";
-import { LiquidMetalButton } from "@/components/ui/liquid-metal-button";
+import StarBorder from "@/components/StarBorder";
+import { ScrollReveal } from "@/components/ui/scroll-reveal";
 
 const navLinks = [
   { href: "/layanan", label: "Layanan" },
@@ -36,23 +38,24 @@ export function SiteFooter() {
               gratis, harga disepakati sebelum dikerjakan, bergaransi{" "}
               {site.guarantee}.
             </p>
-            <LiquidMetalButton
+            <StarBorder
+              as="a"
               href={waDefault}
               target="_blank"
               rel="noopener noreferrer"
-              label="Konsultasi WhatsApp"
-              icon={<BrandWhatsAppIcon className="h-5 w-5" />}
-              fill="#25D366"
-              // putih di #25D366 cuma 1,98:1; teks gelap menembus AA
-              labelClassName="text-ink"
+              backgroundColor="#25D366"
+              textColor="#090B10"
+              borderColor="rgba(9,11,16,0.18)"
+              radius={999}
               className="mt-6 text-[15px] font-semibold"
-            />
+            >
+              <BrandWhatsAppIcon className="h-5 w-5" />
+              Konsultasi WhatsApp
+            </StarBorder>
           </div>
 
           <nav aria-label="Navigasi footer">
-            <h2 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-ink-soft">
-              Halaman
-            </h2>
+            <h2 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-ink-soft"><ShinyText>Halaman</ShinyText></h2>
             <ul className="mt-4 space-y-2.5">
               {navLinks.map((link) => (
                 <li key={link.href}>
@@ -68,9 +71,7 @@ export function SiteFooter() {
           </nav>
 
           <div>
-            <h2 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-ink-soft">
-              Kunjungi
-            </h2>
+            <h2 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-ink-soft"><ShinyText>Kunjungi</ShinyText></h2>
             <address className="mt-4 not-italic text-[15px] leading-relaxed text-ink">
               {site.address.line1}
               <br />
@@ -107,7 +108,17 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-12 border-t border-line pt-6 text-[13px] leading-relaxed text-ink-soft">
+        <Link
+          href="/"
+          aria-label={`${site.name}, beranda`}
+          className="mt-12 block"
+        >
+          <ScrollReveal className="block font-display text-[clamp(2.5rem,11vw,8rem)] font-bold uppercase leading-none tracking-[-0.03em] text-ink/15">
+            {site.name}
+          </ScrollReveal>
+        </Link>
+
+        <div className="mt-8 border-t border-line pt-6 text-[13px] leading-relaxed text-ink-soft">
           <p className="max-w-[72ch]">
             Foto di situs ini berasal dari koleksi terbuka dan hanya
             menggambarkan dunia servis, bukan perangkat atau tim Nexora Data:{" "}

@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import ShinyText from "@/components/ShinyText";
 import { OrderStatusChecker } from "@/components/order-status-checker";
 import { Reveal } from "@/components/reveal";
 import { TestimonialForm } from "@/components/testimonial-form";
 import { WarrantyChecker } from "@/components/warranty-checker";
 import ArrowFillButton from "@/components/ui/arrow-fill-button";
-import { LiquidMetalButton } from "@/components/ui/liquid-metal-button";
+import Timeline from "@/components/ui/timeline-05";
+import StarBorder from "@/components/StarBorder";
 import { Section } from "@/components/ui/section";
 import { BrandWhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { site, waDefault } from "@/lib/site";
@@ -67,9 +69,7 @@ export default function CekStatusPage() {
             </Reveal>
 
             <Reveal delay={60}>
-              <h1 className="display-xl mt-4 text-[clamp(2.9rem,8vw,7rem)] text-chrome">
-                Cek Servis
-              </h1>
+              <h1 className="display-xl mt-4 text-[clamp(2.9rem,8vw,7rem)] text-chrome"><ShinyText>Cek Servis</ShinyText></h1>
             </Reveal>
 
             <Reveal delay={120}>
@@ -94,16 +94,20 @@ export default function CekStatusPage() {
 
             <Reveal delay={220}>
               <div className="mt-8 flex flex-wrap gap-3">
-                <LiquidMetalButton
+                <StarBorder
+                  as="a"
                   href={waDefault}
                   target="_blank"
                   rel="noopener noreferrer"
-                  label="Tanya via WhatsApp"
-                  icon={<BrandWhatsAppIcon className="h-5 w-5" />}
-                  fill="#25D366"
-                  labelClassName="text-ink"
+                  backgroundColor="#25D366"
+                  textColor="#090B10"
+                  borderColor="rgba(9,11,16,0.18)"
+                  radius={999}
                   className="text-[15px] font-semibold"
-                />
+                >
+                  <BrandWhatsAppIcon className="h-5 w-5" />
+                  Tanya via WhatsApp
+                </StarBorder>
                 <ArrowFillButton
                   href="/layanan"
                   btnText="Lihat layanan"
@@ -121,58 +125,50 @@ export default function CekStatusPage() {
       </Section>
 
       <Section tone="paper">
-        <div className="container-page section-pad">
-          <Reveal>
-            <h2 className="font-display text-[clamp(1.7rem,3vw,2.6rem)] font-semibold tracking-[-0.02em] text-ink">
-              Arti status servis
-            </h2>
-          </Reveal>
+        <div className="container-page section-pad grid grid-cols-12 gap-y-10 md:gap-x-14">
+          <div className="col-span-12 md:sticky md:top-[112px] md:col-span-4 md:self-start">
+            <Reveal>
+              <h2 className="font-display text-[clamp(1.7rem,3vw,2.6rem)] font-semibold tracking-[-0.02em] text-ink"><ShinyText>Arti status servis</ShinyText></h2>
+            </Reveal>
 
-          <Reveal delay={70}>
-            <p className="mt-3 max-w-[58ch] text-[16px] leading-relaxed text-ink-soft">
-              Setiap perubahan status dicatat oleh teknisi. Status yang tampil
-              di halaman cek servis adalah status terbaru perangkat Anda.
-            </p>
-          </Reveal>
+            <Reveal delay={70}>
+              <p className="mt-3 max-w-[34ch] text-[15px] leading-relaxed text-ink-soft">
+                Setiap perubahan status dicatat oleh teknisi. Status yang tampil
+                di halaman cek servis adalah status terbaru perangkat Anda.
+              </p>
+            </Reveal>
 
-          <div className="mt-10 grid gap-px border border-ink/10 bg-ink/10 sm:grid-cols-2 lg:grid-cols-3">
-            {statusGuide.map((item, index) => (
-              <Reveal key={item.label} delay={index * 40}>
-                <div className="h-full bg-paper p-6">
-                  <p className="font-mono text-[12px] text-electric">
-                    {String(index + 1).padStart(2, "0")}
-                  </p>
-                  <h3 className="mt-2 font-display text-[18px] font-semibold text-ink">
-                    {item.label}
-                  </h3>
-                  <p className="mt-1 text-[14px] leading-relaxed text-ink-soft">
-                    {item.detail}
-                  </p>
-                </div>
-              </Reveal>
-            ))}
+            <Reveal delay={120}>
+              <div className="mt-8 border border-ink/15 p-5">
+                <p className="text-[15px] leading-relaxed text-ink-soft">
+                  <span className="font-semibold text-ink">
+                    Status dibatalkan
+                  </span>{" "}
+                  berarti servis tidak dilanjutkan, misalnya karena biaya tidak
+                  disepakati atau perangkat diambil kembali. Hubungi admin di{" "}
+                  <a
+                    href={waDefault}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-ink underline decoration-electric decoration-2 underline-offset-4"
+                  >
+                    {site.phone.display}
+                  </a>{" "}
+                  untuk detailnya.
+                </p>
+              </div>
+            </Reveal>
           </div>
 
-          <Reveal delay={120}>
-            <div className="mt-8 border border-ink/15 p-5">
-              <p className="text-[15px] leading-relaxed text-ink-soft">
-                <span className="font-semibold text-ink">
-                  Status dibatalkan
-                </span>{" "}
-                berarti servis tidak dilanjutkan, misalnya karena biaya tidak
-                disepakati atau perangkat diambil kembali. Hubungi admin di{" "}
-                <a
-                  href={waDefault}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold text-ink underline decoration-electric decoration-2 underline-offset-4"
-                >
-                  {site.phone.display}
-                </a>{" "}
-                untuk detailnya.
-              </p>
-            </div>
-          </Reveal>
+          <div className="col-span-12 md:col-span-8">
+            <Timeline
+              className="mx-auto max-w-none px-0 py-0 md:py-0"
+              steps={statusGuide.map((item) => ({
+                title: item.label,
+                description: item.detail,
+              }))}
+            />
+          </div>
         </div>
       </Section>
 
@@ -190,9 +186,7 @@ export default function CekStatusPage() {
             </Reveal>
 
             <Reveal delay={60}>
-              <h2 className="mt-4 font-display text-[clamp(1.8rem,3.4vw,3rem)] font-semibold tracking-[-0.02em] text-chrome">
-                Cek masa garansi
-              </h2>
+              <h2 className="mt-4 font-display text-[clamp(1.8rem,3.4vw,3rem)] font-semibold tracking-[-0.02em] text-chrome"><ShinyText>Cek masa garansi</ShinyText></h2>
             </Reveal>
 
             <Reveal delay={120}>
@@ -237,9 +231,7 @@ export default function CekStatusPage() {
             </Reveal>
 
             <Reveal delay={60}>
-              <h2 className="mt-4 font-display text-[clamp(1.8rem,3.4vw,3rem)] font-semibold tracking-[-0.02em] text-chrome">
-                Ceritakan pengalaman servis Anda
-              </h2>
+              <h2 className="mt-4 font-display text-[clamp(1.8rem,3.4vw,3rem)] font-semibold tracking-[-0.02em] text-chrome"><ShinyText>Ceritakan pengalaman servis Anda</ShinyText></h2>
             </Reveal>
 
             <Reveal delay={120}>

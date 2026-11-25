@@ -33,7 +33,7 @@ function offeringRow(
 ): ServiceOfferingRow {
   return {
     id: "baris-1",
-    kind: "utama",
+    kind: "detail",
     slug: "hp",
     title: "Servis HP",
     description: null,
@@ -128,14 +128,13 @@ describe("staticHero", () => {
 });
 
 describe("staticOfferings", () => {
-  it("memuat 12 baris: 4 utama, 4 tambahan, 4 detail", () => {
+  it("memuat 8 baris: 4 detail, 4 tambahan", () => {
     const byKind = (kind: string) =>
       staticOfferings.filter((item) => item.kind === kind);
 
-    expect(staticOfferings).toHaveLength(12);
-    expect(byKind("utama")).toHaveLength(4);
-    expect(byKind("tambahan")).toHaveLength(4);
+    expect(staticOfferings).toHaveLength(8);
     expect(byKind("detail")).toHaveLength(4);
+    expect(byKind("tambahan")).toHaveLength(4);
   });
 
   it("hanya blok detail yang punya foto dan alt", () => {
@@ -211,7 +210,7 @@ describe("composeSiteContent", () => {
     expect(content.services).toEqual([
       {
         id: "baris-1",
-        kind: "utama",
+        kind: "detail",
         slug: "hp",
         title: "Servis HP",
         description: "",
@@ -222,7 +221,7 @@ describe("composeSiteContent", () => {
       },
       {
         id: "baris-2",
-        kind: "utama",
+        kind: "detail",
         slug: "laptop",
         title: "Servis Laptop",
         description: "",

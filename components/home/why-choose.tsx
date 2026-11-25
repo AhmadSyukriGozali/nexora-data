@@ -1,4 +1,5 @@
 import { Reveal } from "@/components/reveal";
+import ShinyText from "@/components/ShinyText";
 import { Section } from "@/components/ui/section";
 import { site } from "@/lib/site";
 
@@ -30,9 +31,7 @@ export function WhyChoose() {
       <div className="container-page section-pad">
         <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <Reveal>
-            <h2 className="display-lg text-[clamp(1.8rem,3.2vw,2.6rem)] text-white">
-              Kenapa memilih Nexora Data
-            </h2>
+            <h2 className="display-lg text-[clamp(1.8rem,3.2vw,2.6rem)] text-white"><ShinyText>Kenapa memilih Nexora Data</ShinyText></h2>
             <p className="mt-4 max-w-[36ch] text-[16px] leading-relaxed text-dim">
               Servis yang jelas sejak awal: apa yang rusak, apa yang dikerjakan,
               dan berapa biayanya.
@@ -43,10 +42,7 @@ export function WhyChoose() {
             {reasons.map((reason, index) => (
               <li key={reason.title}>
                 <Reveal delay={index * 50}>
-                  <p className="font-mono text-[12px] text-electric-soft">
-                    {String(index + 1).padStart(2, "0")}
-                  </p>
-                  <h3 className="mt-2 font-display text-[18px] font-semibold text-white">
+                  <h3 className="font-display text-[18px] font-semibold text-white">
                     {reason.title}
                   </h3>
                   <p className="mt-2 text-[14px] leading-relaxed text-dim">

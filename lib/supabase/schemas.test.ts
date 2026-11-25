@@ -151,15 +151,16 @@ describe("heroUpdateSchema", () => {
 });
 
 const offeringPayload = {
-  kind: "utama",
+  kind: "detail",
   slug: "hp",
   title: "Servis HP",
   description: "Layar, baterai, konektor, sampai perbaikan board.",
-  href: "/layanan#hp",
+  image_url: "/images/repair-lab.webp",
+  image_alt: "Foto servis HP",
 };
 
 describe("serviceOfferingCreateSchema", () => {
-  it("menerima kartu utama dengan slug perangkat", () => {
+  it("menerima layanan utama dengan slug perangkat", () => {
     expect(serviceOfferingCreateSchema.safeParse(offeringPayload).success).toBe(
       true,
     );
@@ -175,7 +176,7 @@ describe("serviceOfferingCreateSchema", () => {
     }
   });
 
-  it("menolak slug bebas untuk kind utama", () => {
+  it("menolak slug bebas untuk layanan utama", () => {
     const result = serviceOfferingCreateSchema.safeParse({
       ...offeringPayload,
       slug: "sabun",

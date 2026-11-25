@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import ShinyText from "@/components/ShinyText";
 
 import { BookingForm } from "@/components/booking-form";
 import { Reveal } from "@/components/reveal";
-import { LiquidMetalButton } from "@/components/ui/liquid-metal-button";
+import StarBorder from "@/components/StarBorder";
 import { Section } from "@/components/ui/section";
 import { BrandWhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { waDefault } from "@/lib/site";
@@ -70,9 +71,7 @@ export default function BookingPage() {
             </Reveal>
 
             <Reveal delay={60}>
-              <h1 className="display-xl mt-4 text-[clamp(2.4rem,6.5vw,4.8rem)] text-chrome">
-                Jadwalkan Servis
-              </h1>
+              <h1 className="display-xl mt-4 text-[clamp(2.4rem,6.5vw,4.8rem)] text-chrome"><ShinyText>Jadwalkan Servis</ShinyText></h1>
             </Reveal>
 
             <Reveal delay={120}>
@@ -100,25 +99,27 @@ export default function BookingPage() {
 
             <Reveal delay={220}>
               <div className="mt-8">
-                <LiquidMetalButton
+                <StarBorder
+                  as="a"
                   href={waDefault}
                   target="_blank"
                   rel="noopener noreferrer"
-                  label="Tanya dulu via WhatsApp"
-                  icon={<BrandWhatsAppIcon className="h-5 w-5" />}
-                  fill="#25D366"
-                  labelClassName="text-ink"
+                  backgroundColor="#25D366"
+                  textColor="#090B10"
+                  borderColor="rgba(9,11,16,0.18)"
+                  radius={999}
                   className="text-[15px] font-semibold"
-                />
+                >
+                  <BrandWhatsAppIcon className="h-5 w-5" />
+                  Tanya dulu via WhatsApp
+                </StarBorder>
               </div>
             </Reveal>
           </div>
 
           <Reveal delay={140} className="md:col-span-7">
             <div className="border border-white/12 bg-white/[0.04] p-6 sm:p-8">
-              <h2 className="font-display text-[clamp(1.4rem,2.2vw,1.8rem)] font-semibold tracking-[-0.02em] text-chrome">
-                Form booking
-              </h2>
+              <h2 className="font-display text-[clamp(1.4rem,2.2vw,1.8rem)] font-semibold tracking-[-0.02em] text-chrome"><ShinyText>Form booking</ShinyText></h2>
               <p className="mt-2 max-w-[52ch] text-[15px] leading-relaxed text-dim">
                 Data hanya dipakai untuk menghubungi Anda soal servis ini.
               </p>
@@ -133,16 +134,14 @@ export default function BookingPage() {
       <Section tone="paper">
         <div className="container-page section-pad">
           <Reveal>
-            <h2 className="font-display text-[clamp(1.7rem,3vw,2.6rem)] font-semibold tracking-[-0.02em] text-ink">
-              Pilih cara penyerahan
-            </h2>
+            <h2 className="font-display text-[clamp(1.7rem,3vw,2.6rem)] font-semibold tracking-[-0.02em] text-ink"><ShinyText>Pilih cara penyerahan</ShinyText></h2>
           </Reveal>
 
           <div className="mt-10 grid gap-px border border-ink/10 bg-ink/10 md:grid-cols-3">
             {methods.map((method, index) => (
               <Reveal key={method.label} delay={index * 60}>
                 <div className="h-full bg-paper p-6">
-                  <p className="font-mono text-[12px] text-electric">
+                  <p className="font-display text-[12px] font-semibold text-electric">
                     {String(index + 1).padStart(2, "0")}
                   </p>
                   <h3 className="mt-2 font-display text-[18px] font-semibold text-ink">

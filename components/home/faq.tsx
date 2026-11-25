@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import ShinyText from "@/components/ShinyText";
 import { useState } from "react";
 import { Reveal } from "@/components/reveal";
 import { Section } from "@/components/ui/section";
@@ -27,9 +28,7 @@ export function Faq({ limit, id, moreHref }: FaqProps) {
       <div className="container-page section-pad grid grid-cols-12 gap-y-10 md:gap-x-14">
         <div className="col-span-12 md:sticky md:top-[112px] md:col-span-4 md:self-start">
           <Reveal>
-            <h2 className="display-lg text-[clamp(1.8rem,3.2vw,2.6rem)] text-ink">
-              Pertanyaan umum
-            </h2>
+            <h2 className="display-lg text-[clamp(1.8rem,3.2vw,2.6rem)] text-ink"><ShinyText>Pertanyaan umum</ShinyText></h2>
           </Reveal>
 
           <Reveal delay={60}>

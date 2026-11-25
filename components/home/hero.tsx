@@ -1,9 +1,11 @@
 import { CalendarSearch, ShieldCheck, Wallet } from "lucide-react";
 import Image from "next/image";
 import { Reveal } from "@/components/reveal";
-import ArrowFillButton from "@/components/ui/arrow-fill-button";
+import ShinyText from "@/components/ShinyText";
+import SplitText from "@/components/SplitText";
 import { Section } from "@/components/ui/section";
-import { LiquidMetalButton } from "@/components/ui/liquid-metal-button";
+import ArrowFillButton from "@/components/ui/arrow-fill-button";
+import StarBorder from "@/components/StarBorder";
 import { BrandWhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { site, waDefault } from "@/lib/site";
 import type { SiteHero } from "@/lib/site-content";
@@ -15,12 +17,15 @@ export async function Hero({ hero }: { hero: SiteHero }) {
     <Section tone="paper" className="overflow-hidden">
       <div className="container-page grid items-center gap-10 pb-14 pt-[104px] md:pb-20 lg:pt-[140px] lg:grid-cols-[1fr_0.95fr] lg:gap-14">
         <Reveal>
-          <p className="text-[13px] font-semibold text-electric">
-            {hero.eyebrow}
-          </p>
+          <SplitText
+            tag="p"
+            text={hero.eyebrow}
+            className="text-[13px] font-semibold text-electric"
+            trigger="load"
+          />
 
           <h1 className="mt-4 font-display text-[clamp(2.4rem,5vw,4rem)] font-bold leading-[1.04] tracking-[-0.03em] text-ink">
-            {hero.title}
+            <ShinyText>{hero.title}</ShinyText>
             <span className="sr-only"> di Jakarta Timur</span>
           </h1>
 
@@ -44,21 +49,25 @@ export async function Hero({ hero }: { hero: SiteHero }) {
           </ul>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <LiquidMetalButton
+            <StarBorder
+              as="a"
               href={waDefault}
               target="_blank"
               rel="noopener noreferrer"
-              label="Konsultasi WhatsApp"
-              icon={<BrandWhatsAppIcon className="h-5 w-5" />}
-              fill="#25D366"
-              // putih di #25D366 cuma 1,98:1; teks gelap menembus AA
-              labelClassName="text-ink"
+              backgroundColor="#25D366"
+              textColor="#090B10"
+              borderColor="rgba(9,11,16,0.18)"
+              radius={999}
               className="text-[15px] font-semibold"
-            />
+            >
+              <BrandWhatsAppIcon className="h-5 w-5" />
+              Konsultasi WhatsApp
+            </StarBorder>
 
             <ArrowFillButton
               href="/cek-status"
               btnText="Cek status servis"
+              tone="on-light"
               className="py-3.5"
             />
           </div>

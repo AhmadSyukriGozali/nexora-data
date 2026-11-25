@@ -8,6 +8,8 @@ import {
 } from "motion/react";
 import { useRef, useState } from "react";
 import { Section } from "@/components/ui/section";
+import ShinyText from "@/components/ShinyText";
+import CountUp from "@/components/CountUp";
 import { processSteps } from "@/lib/content";
 import { cn } from "@/lib/cn";
 import { ease } from "@/lib/motion";
@@ -42,7 +44,7 @@ export function Process() {
         <div ref={ref} className="grid md:grid-cols-12 md:gap-x-16">
           <div className="md:sticky md:top-[132px] md:col-span-5 md:self-start">
             <h2 className="display-lg text-[clamp(2.1rem,4.4vw,3.9rem)] text-chrome">
-              Empat langkah,
+              <ShinyText><CountUp to={4} /> langkah,</ShinyText>
               <br />
               <span className="text-electric-soft">tanpa kejutan.</span>
             </h2>

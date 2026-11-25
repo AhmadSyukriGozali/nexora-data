@@ -23,7 +23,7 @@ export type SiteHero = {
 
 export type ServiceOffering = {
   id: string;
-  kind: "utama" | "tambahan" | "detail";
+  kind: "detail" | "tambahan";
   slug: string;
   title: string;
   description: string;
@@ -63,7 +63,7 @@ export type SiteHeroRow = {
 
 export type ServiceOfferingRow = {
   id: string;
-  kind: "utama" | "tambahan" | "detail";
+  kind: "detail" | "tambahan";
   slug: string;
   title: string;
   description: string | null;
@@ -106,37 +106,11 @@ export const staticHero: SiteHero = {
   imageAlt: "Laptop, handphone, PC, dan printer yang kami servis",
 };
 
-const mainServices: Record<
-  DeviceKey,
-  Pick<ServiceOffering, "title" | "description" | "href">
-> = {
-  hp: {
-    title: "Servis HP",
-    description: "Layar, baterai, konektor, sampai perbaikan board.",
-    href: "/layanan#hp",
-  },
-  laptop: {
-    title: "Servis Laptop",
-    description: "Layar, keyboard, engsel, upgrade RAM dan SSD.",
-    href: "/layanan#laptop",
-  },
-  pc: {
-    title: "Servis PC",
-    description: "Tidak menyala, panas berlebih, rakit, dan upgrade.",
-    href: "/layanan#pc",
-  },
-  printer: {
-    title: "Servis Printer",
-    description: "Head bergaris, kertas macet, tinta, dan board.",
-    href: "/layanan#printer",
-  },
-};
-
 const extraServices: Array<Pick<ServiceOffering, "slug" | "title" | "href">> = [
-  { slug: "pemulihan-data", title: "Pemulihan data", href: "/layanan" },
-  { slug: "jaringan", title: "Jaringan & network", href: "/kontak" },
-  { slug: "maintenance", title: "Maintenance & upgrade", href: "/layanan" },
-  { slug: "it-support", title: "IT support kantor", href: "/kontak" },
+  { slug: "pemulihan-data", title: "Pemulihan data", href: "/layanan#pemulihan-data" },
+  { slug: "jaringan", title: "Jaringan & network", href: "/layanan#jaringan" },
+  { slug: "maintenance", title: "Maintenance & upgrade", href: "/layanan#maintenance" },
+  { slug: "it-support", title: "IT support kantor", href: "/layanan#it-support" },
 ];
 
 const detailServices: Record<
@@ -179,11 +153,10 @@ const detailServices: Record<
 export const staticOfferings: ServiceOffering[] = [
   ...deviceOrder.map((device, index) => ({
     id: device,
-    kind: "utama" as const,
+    kind: "detail" as const,
     slug: device,
-    ...mainServices[device],
-    imageUrl: "",
-    imageAlt: "",
+    ...detailServices[device],
+    href: `/layanan#${device}`,
     sort: (index + 1) * 10,
   })),
   ...extraServices.map((item, index) => ({
@@ -193,14 +166,6 @@ export const staticOfferings: ServiceOffering[] = [
     description: "",
     imageUrl: "",
     imageAlt: "",
-    sort: (index + 1) * 10,
-  })),
-  ...deviceOrder.map((device, index) => ({
-    id: device,
-    kind: "detail" as const,
-    slug: device,
-    ...detailServices[device],
-    href: "",
     sort: (index + 1) * 10,
   })),
 ];

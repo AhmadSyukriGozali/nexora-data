@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import ShinyText from "@/components/ShinyText";
 import Link from "next/link";
 import { MapPin, Phone } from "lucide-react";
 import { Reveal } from "@/components/reveal";
 import { Section } from "@/components/ui/section";
-import { LiquidMetalButton } from "@/components/ui/liquid-metal-button";
+import StarBorder from "@/components/StarBorder";
 import { BrandWhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import {
   capabilities,
@@ -32,9 +33,7 @@ export default function TentangPage() {
         <div className="container-page pb-12 md:pb-16">
           <div className="grid gap-8 lg:grid-cols-[1fr_0.8fr] lg:gap-16">
             <Reveal>
-              <h1 className="display-xl text-[clamp(2.2rem,5vw,3.6rem)] text-ink">
-                Tentang Nexora Data
-              </h1>
+              <h1 className="display-xl text-[clamp(2.2rem,5vw,3.6rem)] text-ink"><ShinyText>Tentang Nexora Data</ShinyText></h1>
               <p className="mt-5 max-w-[56ch] text-[17px] leading-relaxed text-ink-soft">
                 Nexora Data melayani perbaikan HP, laptop, PC, dan printer di
                 Pulo Gebang, Cakung, Jakarta Timur. Pengerjaan dilakukan di
@@ -49,9 +48,7 @@ export default function TentangPage() {
 
             <Reveal delay={80} variant="right">
               <div className="rounded-2xl border border-line bg-white p-6">
-                <h2 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-ink-soft">
-                  Kunjungi toko
-                </h2>
+                <h2 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-ink-soft"><ShinyText>Kunjungi toko</ShinyText></h2>
                 <address className="mt-4 not-italic text-[15px] leading-relaxed text-ink">
                   {site.address.line1}
                   <br />
@@ -92,19 +89,14 @@ export default function TentangPage() {
       <Section tone="paper" className="border-t border-line">
         <div className="container-page section-pad">
           <Reveal>
-            <h2 className="display-lg text-[clamp(1.8rem,3.2vw,2.6rem)] text-ink">
-              Cara kami bekerja
-            </h2>
+            <h2 className="display-lg text-[clamp(1.8rem,3.2vw,2.6rem)] text-ink"><ShinyText>Cara kami bekerja</ShinyText></h2>
           </Reveal>
 
           <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {processSteps.map((step, index) => (
               <li key={step.title}>
                 <Reveal delay={index * 50}>
-                  <p className="text-[13px] font-semibold tabular-nums text-electric">
-                    {String(index + 1).padStart(2, "0")}
-                  </p>
-                  <h3 className="mt-2 font-display text-[18px] font-semibold leading-snug text-ink">
+                  <h3 className="font-display text-[18px] font-semibold leading-snug text-ink">
                     {step.title}
                   </h3>
                   <p className="mt-2 text-[14px] leading-relaxed text-ink-soft">
@@ -121,9 +113,7 @@ export default function TentangPage() {
         <div className="container-page section-pad">
           <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
             <Reveal>
-              <h2 className="display-lg text-[clamp(1.8rem,3.2vw,2.6rem)] text-white">
-                Prinsip kerja
-              </h2>
+              <h2 className="display-lg text-[clamp(1.8rem,3.2vw,2.6rem)] text-white"><ShinyText>Prinsip kerja</ShinyText></h2>
               <p className="mt-4 max-w-[34ch] text-[16px] leading-relaxed text-dim">
                 Tiga hal yang selalu kami sampaikan sebelum perangkat dibongkar.
               </p>
@@ -150,9 +140,7 @@ export default function TentangPage() {
       <Section tone="paper">
         <div className="container-page section-pad">
           <Reveal>
-            <h2 className="display-lg text-[clamp(1.8rem,3.2vw,2.6rem)] text-ink">
-              Yang kami tangani
-            </h2>
+            <h2 className="display-lg text-[clamp(1.8rem,3.2vw,2.6rem)] text-ink"><ShinyText>Yang kami tangani</ShinyText></h2>
             <p className="mt-3 max-w-[58ch] text-[15px] leading-relaxed text-ink-soft">
               Kalau kerusakannya belum ada di daftar, tanyakan lewat WhatsApp.
               Diagnosa gratis dan kamu tetap boleh pulang tanpa perbaikan.
@@ -175,16 +163,20 @@ export default function TentangPage() {
           </ul>
 
           <div className="mt-10 flex flex-wrap items-center gap-4">
-            <LiquidMetalButton
+            <StarBorder
+              as="a"
               href={waDefault}
               target="_blank"
               rel="noopener noreferrer"
-              label="Tanya lewat WhatsApp"
-              icon={<BrandWhatsAppIcon className="h-5 w-5" />}
-              fill="#25D366"
-              labelClassName="text-ink"
+              backgroundColor="#25D366"
+              textColor="#090B10"
+              borderColor="rgba(9,11,16,0.18)"
+              radius={999}
               className="text-[15px] font-semibold"
-            />
+            >
+              <BrandWhatsAppIcon className="h-5 w-5" />
+              Tanya lewat WhatsApp
+            </StarBorder>
             <Link
               href="/layanan"
               className="text-[15px] font-semibold text-ink underline underline-offset-4 hover:text-electric"

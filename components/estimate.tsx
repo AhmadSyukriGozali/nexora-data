@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { LiquidMetalButton } from "@/components/ui/liquid-metal-button";
+import StarBorder from "@/components/StarBorder";
 import { BrandWhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { cn } from "@/lib/cn";
 import {
@@ -135,18 +135,22 @@ export function Estimate({
             {data.note} Harga final ditentukan setelah pemeriksaan langsung.
           </p>
 
-          <LiquidMetalButton
+          <StarBorder
+            as="a"
             href={waLink(
               `Halo Nexora Data, saya mau servis ${data.full.toLowerCase()} dengan keluhan: ${item.issue}. Estimasi di situs ${item.price}. Bisa dibantu?`,
             )}
             target="_blank"
             rel="noopener noreferrer"
-            label="Tanya lewat WhatsApp"
-            icon={<BrandWhatsAppIcon className="h-5 w-5" />}
-            fill="#25D366"
-            labelClassName="text-ink"
+            backgroundColor="#25D366"
+            textColor="#090B10"
+            borderColor="rgba(9,11,16,0.18)"
+            radius={999}
             className="mt-9 text-[15px] font-semibold"
-          />
+          >
+            <BrandWhatsAppIcon className="h-5 w-5" />
+            Tanya lewat WhatsApp
+          </StarBorder>
         </div>
 
         <p className="mt-5 text-[14px] leading-relaxed text-ink-soft">

@@ -6,6 +6,7 @@
  * A scroll-driven camera through live type. Keep this notice with copies.
  */
 import { useId, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import ShinyText from "@/components/ShinyText";
 
 export type GlyphPortalStyle = CSSProperties & {
   "--gp-paper"?: string;
@@ -413,7 +414,7 @@ export default function GlyphPortal({
         </div>
       </div>
       <div data-gp-content id={`${uid}-content`}>
-        {children ?? <div><h2 data-gp-default-title>A letter becomes a place.</h2><p data-gp-default-copy>The shape opens onto whatever comes next.</p></div>}
+        {children ?? <div><h2 data-gp-default-title><ShinyText>A letter becomes a place.</ShinyText></h2><p data-gp-default-copy>The shape opens onto whatever comes next.</p></div>}
       </div>
     </section>
   );

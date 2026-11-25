@@ -1,4 +1,5 @@
 import Image from "next/image";
+import ShinyText from "@/components/ShinyText";
 import Link from "next/link";
 
 import { Reveal } from "@/components/reveal";
@@ -16,9 +17,7 @@ export function ExtraServices({ services }: { services: ServiceOffering[] }) {
     >
       <div className="container-page section-pad">
         <Reveal>
-          <h2 className="display-lg text-[clamp(1.8rem,3.2vw,2.6rem)] text-ink">
-            Layanan tambahan
-          </h2>
+          <h2 className="display-lg text-[clamp(1.8rem,3.2vw,2.6rem)] text-ink"><ShinyText>Layanan tambahan</ShinyText></h2>
         </Reveal>
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -28,8 +27,9 @@ export function ExtraServices({ services }: { services: ServiceOffering[] }) {
             return (
               <Reveal key={service.id} delay={index * 50} className="h-full">
                 <Link
+                  id={service.slug}
                   href={service.href}
-                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-card transition-colors hover:border-ink/25"
+                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-card transition-colors hover:border-ink/25 scroll-mt-24"
                 >
                   {service.imageUrl ? (
                     <span className="relative block aspect-[4/3] w-full shrink-0 overflow-hidden bg-paper-deep">

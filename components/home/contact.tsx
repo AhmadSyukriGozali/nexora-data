@@ -1,4 +1,6 @@
 import Link from "next/link";
+import ShinyText from "@/components/ShinyText";
+import { ArrowRight } from "lucide-react";
 import { Reveal } from "@/components/reveal";
 import { Section } from "@/components/ui/section";
 import { mapsEmbedUrl, mapsLinkUrl, site, waDefault } from "@/lib/site";
@@ -9,9 +11,7 @@ export function Contact() {
       <div className="container-page">
         <div className="grid gap-8 md:grid-cols-12 md:gap-x-12">
           <Reveal className="md:col-span-7" variant="mask">
-            <h2 className="display-lg text-[clamp(2.1rem,4.8vw,4.2rem)] text-chrome">
-              Bawa perangkatnya, atau kirim foto dulu.
-            </h2>
+            <h2 className="display-lg text-[clamp(2.1rem,4.8vw,4.2rem)] text-chrome"><ShinyText>Bawa perangkatnya, atau kirim foto dulu.</ShinyText></h2>
           </Reveal>
 
           <Reveal delay={90} className="md:col-span-5 md:pt-2" variant="right">
@@ -108,7 +108,7 @@ export function Contact() {
               className="mt-4 inline-flex items-center gap-2 text-[15px] font-semibold text-chrome underline decoration-electric decoration-2 underline-offset-4 transition-colors hover:text-electric-soft"
             >
               Buka di Google Maps
-              <span aria-hidden="true">→</span>
+              <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </a>
           </Reveal>
         </div>
