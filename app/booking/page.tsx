@@ -5,6 +5,7 @@ import { BookingForm } from "@/components/booking-form";
 import { Reveal } from "@/components/reveal";
 import StarBorder from "@/components/StarBorder";
 import { Section } from "@/components/ui/section";
+import Timeline from "@/components/ui/timeline-05";
 import { BrandWhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { waDefault } from "@/lib/site";
 
@@ -132,38 +133,39 @@ export default function BookingPage() {
       </Section>
 
       <Section tone="paper">
-        <div className="container-page section-pad">
-          <Reveal>
-            <h2 className="font-display text-[clamp(1.7rem,3vw,2.6rem)] font-semibold tracking-[-0.02em] text-ink"><ShinyText>Pilih cara penyerahan</ShinyText></h2>
-          </Reveal>
+        <div className="container-page section-pad grid grid-cols-12 gap-y-10 md:gap-x-14">
+          <div className="col-span-12 md:sticky md:top-[112px] md:col-span-4 md:self-start">
+            <Reveal>
+              <h2 className="font-display text-[clamp(1.7rem,3vw,2.6rem)] font-semibold tracking-[-0.02em] text-ink"><ShinyText>Pilih cara penyerahan</ShinyText></h2>
+            </Reveal>
 
-          <div className="mt-10 grid gap-px border border-ink/10 bg-ink/10 md:grid-cols-3">
-            {methods.map((method, index) => (
-              <Reveal key={method.label} delay={index * 60}>
-                <div className="h-full bg-paper p-6">
-                  <p className="font-display text-[12px] font-semibold text-electric">
-                    {String(index + 1).padStart(2, "0")}
-                  </p>
-                  <h3 className="mt-2 font-display text-[18px] font-semibold text-ink">
-                    {method.label}
-                  </h3>
-                  <p className="mt-1 text-[14px] leading-relaxed text-ink-soft">
-                    {method.detail}
-                  </p>
-                </div>
-              </Reveal>
-            ))}
+            <Reveal delay={70}>
+              <p className="mt-3 max-w-[34ch] text-[15px] leading-relaxed text-ink-soft">
+                Pilih metode penyerahan perangkat yang paling nyaman. Biaya dan
+                jadwal dikonfirmasi admin lewat WhatsApp.
+              </p>
+            </Reveal>
+
+            <Reveal delay={120}>
+              <div className="mt-8 border border-ink/15 p-5">
+                <p className="text-[15px] leading-relaxed text-ink-soft">
+                  <span className="font-semibold text-ink">Booking bukan tiket.</span>{" "}
+                  Kode servis baru terbit setelah unit diterima dan dicatat admin.
+                  Simpan nomor referensi anda untuk ditanyakan lewat WhatsApp.
+                </p>
+              </div>
+            </Reveal>
           </div>
 
-          <Reveal delay={120}>
-            <div className="mt-8 border border-ink/15 p-5">
-              <p className="text-[15px] leading-relaxed text-ink-soft">
-                <span className="font-semibold text-ink">Booking bukan tiket.</span>{" "}
-                Kode servis baru terbit setelah unit diterima dan dicatat admin.
-                Simpan nomor referensi anda untuk ditanyakan lewat WhatsApp.
-              </p>
-            </div>
-          </Reveal>
+          <div className="col-span-12 md:col-span-8">
+            <Timeline
+              className="mx-auto max-w-none px-0 py-0 md:py-0"
+              steps={methods.map((method) => ({
+                title: method.label,
+                description: method.detail,
+              }))}
+            />
+          </div>
         </div>
       </Section>
     </>

@@ -16,7 +16,7 @@
   --color-dim: #9aa8bc;
   --color-live: #16a34a;
 
-  --font-display: var(--font-sora), "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), "Segoe UI", system-ui, sans-serif;
   --font-sans: var(--font-jakarta), "Segoe UI", system-ui, sans-serif;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -137,9 +137,10 @@
 html.js [data-reveal] {
   opacity: 0;
   transform: translateY(14px);
+  /* ponytail: 600 ms sengaja di luar aturan 200-400 ms (preferensi user) */
   transition:
-    opacity 400ms var(--ease-out-expo) var(--reveal-delay, 0ms),
-    transform 400ms var(--ease-out-expo) var(--reveal-delay, 0ms);
+    opacity 600ms var(--ease-out-expo) var(--reveal-delay, 0ms),
+    transform 600ms var(--ease-out-expo) var(--reveal-delay, 0ms);
 }
 
 html.js [data-reveal="left"] {
@@ -158,9 +159,10 @@ html.js [data-reveal="mask"] {
   opacity: 1;
   transform: translateY(10px);
   clip-path: inset(0 0 100% 0);
+  /* ponytail: 600 ms sengaja di luar aturan 200-400 ms (preferensi user) */
   transition:
-    clip-path 500ms var(--ease-out-expo) var(--reveal-delay, 0ms),
-    transform 500ms var(--ease-out-expo) var(--reveal-delay, 0ms);
+    clip-path 600ms var(--ease-out-expo) var(--reveal-delay, 0ms),
+    transform 600ms var(--ease-out-expo) var(--reveal-delay, 0ms);
 }
 
 html.js [data-reveal].is-in {
@@ -186,10 +188,11 @@ html.js [data-reveal].is-in {
 }
 
 /* Hasil estimasi tarif yang berganti di tempat (tanpa library animasi). */
+/* ponytail: 600 ms + 24 px sengaja di luar aturan 200-400 ms (preferensi user, "lebih terasa") */
 @keyframes estimate-swap-in {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(24px);
   }
   to {
     opacity: 1;
@@ -198,7 +201,26 @@ html.js [data-reveal].is-in {
 }
 
 .estimate-swap {
-  animation: estimate-swap-in 300ms var(--ease-out-expo);
+  animation: estimate-swap-in 600ms var(--ease-out-expo);
+}
+
+/* ponytail: 700 ms sengaja di luar aturan 200-400 ms (preferensi user) */
+@keyframes estimate-price-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+.estimate-price {
+  animation: estimate-price-in 700ms var(--ease-out-expo);
+  transform-origin: left center;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -214,6 +236,10 @@ html.js [data-reveal].is-in {
   }
 
   .estimate-swap {
+    animation: none;
+  }
+
+  .estimate-price {
     animation: none;
   }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Menu, X } from "lucide-react";
+import { ChevronDown, Menu } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -158,7 +158,6 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [expanded, setExpanded] = useState(true);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
-  const [mobileOpen, setMobileOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
 
   const lastScrollY = useRef(0);
@@ -202,16 +201,6 @@ export function SiteHeader() {
       document.removeEventListener("pointerdown", onPointer);
     };
   }, [openMenu]);
-
-  useEffect(() => {
-    if (!mobileOpen) return;
-
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMobileOpen(false);
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [mobileOpen]);
 
   return (
     <>
@@ -331,87 +320,23 @@ export function SiteHeader() {
         </motion.header>
       </div>
 
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-paper/95 backdrop-blur lg:hidden">
-        <div className="flex h-[60px] items-center justify-between px-4">
+      <header className="fixed left-4 top-4 z-50 lg:hidden">
+        <div className="flex h-12 items-center rounded-full border border-line bg-paper/75 px-3.5 shadow-[0_12px_28px_-18px_rgba(6,16,36,0.45)] backdrop-blur-xl">
           <Link
             href="/"
-            className="flex items-center gap-2"
+            className="flex items-center"
             aria-label={`${site.name}, beranda`}
           >
             <Image
-              src="/brand/logo-mark.png"
-              alt=""
-              width={184}
-              height={232}
+              src="/brand/logo-wordmark.png"
+              alt="Nexora Data"
+              width={140}
+              height={55}
               className="h-7 w-auto"
+              priority
             />
-            <span className="font-display text-[16px] font-semibold tracking-tight text-ink">
-              Nexora Data
-            </span>
           </Link>
-
-          <button
-            type="button"
-            onClick={() => setMobileOpen((open) => !open)}
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-nav"
-            aria-label={mobileOpen ? "Tutup menu" : "Buka menu"}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-line text-ink transition-colors hover:bg-paper-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy"
-          >
-            {mobileOpen ? (
-              <X className="h-5 w-5" aria-hidden="true" />
-            ) : (
-              <Menu className="h-5 w-5" aria-hidden="true" />
-            )}
-          </button>
         </div>
-
-        {mobileOpen ? (
-          <nav
-            id="mobile-nav"
-            aria-label="Menu utama"
-            className="max-h-[calc(100dvh-60px)] overflow-y-auto border-t border-line bg-paper px-4 pb-6 pt-2"
-          >
-            <ul className="flex flex-col">
-              {links.map((item) =>
-                "href" in item ? (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      onClick={() => setMobileOpen(false)}
-                      aria-current={pathname === item.href ? "page" : undefined}
-                      className={cn(
-                        "flex min-h-11 items-center rounded-lg px-2 text-[15px] font-medium text-ink transition-colors hover:bg-paper-deep",
-                        pathname === item.href && "bg-paper-deep text-navy",
-                      )}
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ) : (
-                  <li key={item.active} className="pt-2">
-                    <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-soft">
-                      {item.label}
-                    </p>
-                    <ul>
-                      {item.items.map((sub) => (
-                        <li key={sub.href}>
-                          <Link
-                            href={sub.href}
-                            onClick={() => setMobileOpen(false)}
-                            className="flex min-h-11 items-center rounded-lg px-2 text-[15px] text-ink transition-colors hover:bg-paper-deep"
-                          >
-                            {sub.label}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </li>
-                ),
-              )}
-            </ul>
-          </nav>
-        ) : null}
       </header>
     </>
   );

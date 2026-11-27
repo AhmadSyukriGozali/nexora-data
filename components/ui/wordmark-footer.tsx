@@ -1,8 +1,14 @@
 "use client"
 
 import * as React from "react"
+import { useRef } from "react"
+import { useGSAP } from "@gsap/react"
+import { gsap } from "gsap"
+import { ScrollTrigger } from "gsap/ScrollTrigger"
 import Image from "next/image"
 import { Plus } from "lucide-react"
+
+gsap.registerPlugin(ScrollTrigger, useGSAP)
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
 
@@ -53,6 +59,32 @@ export function WordmarkFooter({
   className,
   ...props
 }: WordmarkFooterProps) {
+  const wordmarkRef = useRef<HTMLParagraphElement>(null);
+
+  useGSAP(
+    () => {
+      const el = wordmarkRef.current;
+      if (!el) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      gsap.fromTo(
+        el,
+        { autoAlpha: 0, y: 60 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: el,
+            start: "top bottom",
+            end: "bottom bottom",
+            scrub: 1,
+          },
+        },
+      );
+    },
+    { scope: wordmarkRef },
+  );
+
   return (
     <footer className={cn("relative overflow-hidden bg-background text-foreground", className)} {...props}>
       <div className="mx-auto grid w-full max-w-[1200px] gap-12 px-6 pt-16 pb-10 max-md:gap-6 max-md:pt-12 max-md:pb-6 md:grid-cols-12 md:px-10">
@@ -126,6 +158,7 @@ export function WordmarkFooter({
       </div>
       {/* the name, set large and fading into the background */}
       <p
+        ref={wordmarkRef}
         aria-hidden="true"
         className="pointer-events-none -mb-[0.2em] text-center text-[clamp(96px,24vw,360px)] leading-[0.9] tracking-[-0.04em] text-transparent select-none [background-clip:text] [-webkit-background-clip:text] [background-image:linear-gradient(to_bottom,color-mix(in_oklab,var(--color-primary)_32%,transparent),transparent_85%))] max-md:text-[30vw]"
         style={{ fontFamily: serif, fontWeight: 340 }}

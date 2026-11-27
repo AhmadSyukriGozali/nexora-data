@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Space_Grotesk } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import { MotionProvider } from "@/components/motion/motion-provider";
@@ -6,11 +7,10 @@ import { SiteChrome } from "@/components/site-chrome";
 import { site } from "@/lib/site";
 import { localBusinessJsonLd } from "@/lib/structured-data";
 
-const sora = localFont({
-  src: "./fonts/Sora-latin.woff2",
-  weight: "400 800",
-  style: "normal",
-  variable: "--font-sora",
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-space-grotesk",
   display: "swap",
 });
 
@@ -97,7 +97,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="id"
-      className={`${sora.variable} ${jakarta.variable} h-full antialiased`}
+      className={`${spaceGrotesk.variable} ${jakarta.variable} h-full antialiased`}
     >
       <head>
         <script

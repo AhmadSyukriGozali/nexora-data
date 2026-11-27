@@ -73,6 +73,7 @@ export function PriceTable({
         <div className="mt-8 space-y-3 lg:hidden">
           {deviceOrder.map((key) => {
             const data = estimates[key];
+            const rows = priceRows.filter((row) => row[key] !== "—");
 
             return (
               <details
@@ -86,14 +87,14 @@ export function PriceTable({
                   </span>
                 </summary>
                 <ul className="border-t border-line px-5 py-4">
-                  {data.items.map((item) => (
+                  {rows.map((row) => (
                     <li
-                      key={item.issue}
+                      key={row.action}
                       className="flex items-baseline justify-between gap-5 py-2.5 text-[14px]"
                     >
-                      <span className="text-ink-soft">{item.issue}</span>
+                      <span className="text-ink-soft">{row.action}</span>
                       <span className="shrink-0 tabular-nums text-ink">
-                        {item.price}
+                        {row[key]}
                       </span>
                     </li>
                   ))}

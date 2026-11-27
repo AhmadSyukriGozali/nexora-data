@@ -606,7 +606,7 @@ function ServiceRow({
             disabled={disabled}
           />
         </Field>
-        <Field label="Judul">
+        <Field label="Judul" hint="Slug dan tautan terisi otomatis saat judul ditulis.">
           <input
             className={inputClass}
             value={draft.title}

@@ -19,17 +19,17 @@ const tones = {
   "on-light": {
     border: "border-electric text-electric",
     fill: "bg-electric",
-    label: "group-hover:text-white group-focus-visible:text-white",
+    label: "group-hover:text-white group-focus-visible:text-white group-active:text-white",
   },
   "on-dark": {
     border: "border-electric-soft text-electric-soft",
     fill: "bg-electric",
-    label: "group-hover:text-white group-focus-visible:text-white",
+    label: "group-hover:text-white group-focus-visible:text-white group-active:text-white",
   },
   "on-blue": {
     border: "border-white text-white",
     fill: "bg-white",
-    label: "group-hover:text-navy group-focus-visible:text-navy",
+    label: "group-hover:text-navy group-focus-visible:text-navy group-active:text-navy",
   },
 } as const;
 
@@ -48,7 +48,7 @@ export default function ArrowFillButton({
   const palette = tones[tone];
 
   const classes = cn(
-    "group relative inline-flex select-none items-center overflow-hidden rounded-full border-2 py-3 pr-6 pl-10",
+    "group relative inline-flex select-none items-center overflow-hidden rounded-full border-2 py-3 pr-6 pl-10 touch-manipulation",
     "text-[15px] font-semibold",
     palette.border,
     className,
@@ -64,6 +64,7 @@ export default function ArrowFillButton({
           "[clip-path:circle(4px_at_1.5rem_50%)]",
           "transition-[clip-path] duration-500 ease-out motion-reduce:transition-none",
           "group-hover:[clip-path:circle(150%_at_1.5rem_50%)]",
+          "group-active:[clip-path:circle(150%_at_1.5rem_50%)]",
           "group-focus-visible:[clip-path:circle(150%_at_1.5rem_50%)]",
         )}
       />
@@ -82,6 +83,7 @@ export default function ArrowFillButton({
             "w-0 shrink-0 overflow-hidden opacity-0",
             "transition-[width,opacity] duration-300",
             "group-hover:w-5 group-hover:opacity-100",
+            "group-active:w-5 group-active:opacity-100",
             "group-focus-visible:w-5 group-focus-visible:opacity-100",
             "motion-reduce:transition-none",
           )}

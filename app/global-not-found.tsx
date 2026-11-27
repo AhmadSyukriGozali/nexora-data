@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
+import { Space_Grotesk } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import FuzzyText from "@/components/ui/fuzzy-text";
 import { ButtonLink } from "@/components/ui/button-link";
 
 // global-not-found bypasses root layout, jadi font harus dimuat di sini.
-const sora = localFont({
-  src: "./fonts/Sora-latin.woff2",
-  weight: "400 800",
-  style: "normal",
-  variable: "--font-sora",
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-space-grotesk",
   display: "swap",
 });
 
@@ -29,14 +29,14 @@ export default function GlobalNotFound() {
   return (
     <html
       lang="id"
-      className={`${sora.variable} ${jakarta.variable} h-full antialiased`}
+      className={`${spaceGrotesk.variable} ${jakarta.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-navy text-chrome">
         <main className="mx-auto flex min-h-dvh max-w-3xl flex-col items-center justify-center gap-8 px-6 py-20 text-center">
           <FuzzyText
             className="font-display"
             fontSize="clamp(4rem, 16vw, 10rem)"
-            fontWeight={800}
+            fontWeight={700}
             baseIntensity={0.25}
             hoverIntensity={0.6}
             intro

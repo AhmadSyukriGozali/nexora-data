@@ -115,13 +115,13 @@ export function Estimate({
             <p className="text-[14px] text-dim">{data.full}</p>
           </div>
 
-          <div aria-live="polite" className="min-h-[232px]">
+          <div aria-live="polite">
             <div key={`${device}-${index}`} className="estimate-swap">
               <p className="mt-5 text-[14px] font-medium text-electric-soft">
                 {item.issue}
               </p>
 
-              <p className="display-lg mt-3 text-[clamp(2.2rem,4.6vw,3.9rem)] tabular-nums text-white">
+              <p className="estimate-price display-lg mt-3 text-[clamp(1.8rem,4vw,3rem)] tabular-nums text-white">
                 {item.price}
               </p>
 

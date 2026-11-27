@@ -14,7 +14,7 @@ export interface PeekRatingProps {
   count?: number;
   shape?: PeekRatingShape;
   icon?: ReactNode;
-  labels?: string[];
+  labels?: readonly string[] | Record<string, string>;
   activeColor?: string;
   idleColor?: string;
   tipColor?: string;
@@ -56,7 +56,7 @@ const PeekRating: React.FC<PeekRatingProps> = ({
   count = 5,
   shape = 'star',
   icon,
-  labels = [],
+  labels = {'1': 'Very Poor', '2': 'Poor', '3': 'Fair', '4': 'Good', '5': 'Very Good'},
   activeColor = '#f5b400',
   idleColor = '#52525b',
   tipColor = '#27272a',
@@ -117,7 +117,7 @@ const PeekRating: React.FC<PeekRatingProps> = ({
       const visual = rtl ? count - 1 - hover : hover;
       const wasHidden = tip.dataset.show !== 'true';
       if (wasHidden) tip.style.transition = 'none';
-      tip.textContent = labels[hover] ?? String(hover + 1);
+      tip.textContent = (Array.isArray(labels) ? labels[hover] : labels[String(hover + 1) as keyof typeof labels]) ?? String(hover + 1);
       tip.style.transform = `translate(calc(${slot * (visual + 0.5)}px - 50%), 0)`;
       if (wasHidden) {
         void tip.offsetWidth;
@@ -323,7 +323,10 @@ const PeekRating: React.FC<PeekRatingProps> = ({
         ) : null}
         {Array.from({ length: count }, (_, i) => {
           const checked = value === i + 1;
-          const label = labels[i] ? `${i + 1} of ${count}, ${labels[i]}` : `${i + 1} of ${count}`;
+          const labelText = Array.isArray(labels)
+            ? labels[i]
+            : (labels as Record<string, string>)[String(i + 1)];
+          const label = labelText ? `${i + 1} of ${count}, ${labelText}` : `${i + 1} of ${count}`;
           return (
             <Star
               key={i}

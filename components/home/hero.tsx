@@ -1,16 +1,15 @@
-import { CalendarSearch, ShieldCheck, Wallet } from "lucide-react";
 import Image from "next/image";
 import { Reveal } from "@/components/reveal";
 import ShinyText from "@/components/ShinyText";
 import SplitText from "@/components/SplitText";
+import { HeroImageReveal } from "@/components/home/hero-image-reveal";
+import { HeroTrustBadges } from "@/components/home/hero-trust-badges";
 import { Section } from "@/components/ui/section";
 import ArrowFillButton from "@/components/ui/arrow-fill-button";
 import StarBorder from "@/components/StarBorder";
 import { BrandWhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { site, waDefault } from "@/lib/site";
 import type { SiteHero } from "@/lib/site-content";
-
-const proofIcons = [CalendarSearch, Wallet, ShieldCheck];
 
 export async function Hero({ hero }: { hero: SiteHero }) {
   return (
@@ -22,6 +21,8 @@ export async function Hero({ hero }: { hero: SiteHero }) {
             text={hero.eyebrow}
             className="text-[13px] font-semibold text-electric"
             trigger="load"
+            delay={25}
+            duration={0.6} // ponytail: 600 ms sengaja di luar aturan 200-400 ms (preferensi user)
           />
 
           <h1 className="mt-4 font-display text-[clamp(2.4rem,5vw,4rem)] font-bold leading-[1.04] tracking-[-0.03em] text-ink">
@@ -33,20 +34,7 @@ export async function Hero({ hero }: { hero: SiteHero }) {
             {hero.subtitle}
           </p>
 
-          <ul className="mt-7 flex flex-wrap gap-x-6 gap-y-3">
-            {hero.badges.map((label, index) => {
-              const Icon = proofIcons[index] ?? CalendarSearch;
-              return (
-                <li
-                  key={label}
-                  className="flex items-center gap-2 text-[14px] font-medium text-ink"
-                >
-                  <Icon aria-hidden="true" className="h-4 w-4 text-electric" />
-                  {label}
-                </li>
-              );
-            })}
-          </ul>
+          <HeroTrustBadges badges={hero.badges} />
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <StarBorder
@@ -78,18 +66,16 @@ export async function Hero({ hero }: { hero: SiteHero }) {
           </p>
         </Reveal>
 
-        <Reveal delay={80} variant="right">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-[20px] bg-paper-deep">
-            <Image
-              src={hero.imageUrl}
-              alt={hero.imageAlt}
-              fill
-              priority
-              sizes="(min-width: 1024px) 46vw, 100vw"
-              className="object-cover"
-            />
-          </div>
-        </Reveal>
+        <HeroImageReveal className="relative aspect-[4/3] overflow-hidden rounded-[20px] bg-paper-deep">
+          <Image
+            src={hero.imageUrl}
+            alt={hero.imageAlt}
+            fill
+            priority
+            sizes="(min-width: 1024px) 46vw, 100vw"
+            className="object-cover"
+          />
+        </HeroImageReveal>
       </div>
     </Section>
   );

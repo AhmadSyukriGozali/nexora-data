@@ -3,6 +3,7 @@ import ShinyText from "@/components/ShinyText";
 import Link from "next/link";
 import { MapPin, Phone } from "lucide-react";
 import { Reveal } from "@/components/reveal";
+import Timeline from "@/components/ui/timeline-05";
 import { Section } from "@/components/ui/section";
 import StarBorder from "@/components/StarBorder";
 import { BrandWhatsAppIcon } from "@/components/ui/whatsapp-icon";
@@ -87,25 +88,29 @@ export default function TentangPage() {
       </Section>
 
       <Section tone="paper" className="border-t border-line">
-        <div className="container-page section-pad">
-          <Reveal>
-            <h2 className="display-lg text-[clamp(1.8rem,3.2vw,2.6rem)] text-ink"><ShinyText>Cara kami bekerja</ShinyText></h2>
-          </Reveal>
+        <div className="container-page section-pad grid grid-cols-12 gap-y-10 md:gap-x-14">
+          <div className="col-span-12 md:sticky md:top-[112px] md:col-span-4 md:self-start">
+            <Reveal>
+              <h2 className="display-lg text-[clamp(1.8rem,3.2vw,2.6rem)] text-ink"><ShinyText>Cara kami bekerja</ShinyText></h2>
+            </Reveal>
 
-          <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {processSteps.map((step, index) => (
-              <li key={step.title}>
-                <Reveal delay={index * 50}>
-                  <h3 className="font-display text-[18px] font-semibold leading-snug text-ink">
-                    {step.title}
-                  </h3>
-                  <p className="mt-2 text-[14px] leading-relaxed text-ink-soft">
-                    {step.description}
-                  </p>
-                </Reveal>
-              </li>
-            ))}
-          </ol>
+            <Reveal delay={70}>
+              <p className="mt-3 max-w-[34ch] text-[15px] leading-relaxed text-ink-soft">
+                Empat langkah dari keluhan sampai perangkat kembali dengan
+                garansi. Tidak ada biaya sebelum harga disepakati.
+              </p>
+            </Reveal>
+          </div>
+
+          <div className="col-span-12 md:col-span-8">
+            <Timeline
+              className="mx-auto max-w-none px-0 py-0 md:py-0"
+              steps={processSteps.map((step) => ({
+                title: step.title,
+                description: step.description,
+              }))}
+            />
+          </div>
         </div>
       </Section>
 

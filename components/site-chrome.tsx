@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { WordmarkFooter } from "@/components/ui/wordmark-footer";
 import { SiteHeader } from "@/components/site-header";
+import { ScrollProgress } from "@/components/ui/scroll-progress";
 import { SiteNavMobile } from "@/components/site-nav-mobile";
 import { WhatsAppFab } from "@/components/whatsapp-fab";
 import { site, waDefault } from "@/lib/site";
@@ -19,6 +20,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
 
   return (
     <>
+      <ScrollProgress />
       <SiteHeader />
       <div className="pb-[calc(140px+env(safe-area-inset-bottom))] lg:pb-0">
         <main id="konten">{children}</main>
