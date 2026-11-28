@@ -76,8 +76,8 @@ export default function KontakPage() {
           <Reveal delay={120} className="md:col-span-5">
             <div className="relative aspect-[4/3] overflow-hidden">
               <Image
-                src="/images/repair-lab.webp"
-                alt="Teknisi membuka cangkang ponsel dengan alat presisi di meja kerja"
+                src="/images/foto_service_hp/hp-bongkar.webp"
+                alt="Teknisi mengangkat panel layar ponsel yang sudah dibuka di meja kerja"
                 fill
                 sizes="(min-width: 768px) 38vw, 100vw"
                 className="drift object-cover"
@@ -86,8 +86,8 @@ export default function KontakPage() {
 
             <div className="relative mt-4 aspect-[16/9] overflow-hidden">
               <Image
-                src="/images/motherboard-6.webp"
-                alt="Motherboard komputer dengan soket prosesor dan slot memori terlihat dari dekat"
+                src="/images/foto_service_laptop/laptop-board.webp"
+                alt="Board laptop terpasang dengan layar BIOS menyala saat pengujian"
                 fill
                 sizes="(min-width: 768px) 38vw, 100vw"
                 className="drift object-cover"
@@ -166,8 +166,8 @@ export default function KontakPage() {
 
             <Reveal delay={160} className="relative mt-6 aspect-[4/3] overflow-hidden">
               <Image
-                src="/images/motherboard-11.webp"
-                alt="Detail jalur dan komponen pada motherboard komputer"
+                src="/images/foto_service_pc/pc-rakit.webp"
+                alt="Teknisi memasang komponen ke dalam casing PC di meja kerja Nexora Data"
                 fill
                 sizes="(min-width: 768px) 34vw, 100vw"
                 className="object-cover"
@@ -204,8 +204,8 @@ export default function KontakPage() {
 
             <div className="relative aspect-[4/3] overflow-hidden lg:col-span-4 lg:aspect-auto">
               <Image
-                src="/images/laptop-repair-tall.webp"
-                alt="Bagian dalam laptop terbuka memperlihatkan baterai, kipas, dan slot memori"
+                src="/images/foto_service_printer/printer-tinta.webp"
+                alt="Teknisi mengisi tinta ke tabung printer yang sudah dibuka"
                 fill
                 sizes="(min-width: 1024px) 32vw, 100vw"
                 className="drift object-cover"

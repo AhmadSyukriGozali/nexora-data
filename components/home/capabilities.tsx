@@ -19,35 +19,35 @@ import { capabilities } from "@/lib/content";
 import { cn } from "@/lib/cn";
 import { ease } from "@/lib/motion";
 
-/** Atmosphere shots paired with each repair, not photos of this shop. */
+/** Foto pekerjaan di meja kerja Nexora Data, satu per baris di atas. */
 const shots = [
   {
-    src: "/images/laptop-repair-tall.webp",
-    alt: "Bagian dalam laptop terbuka memperlihatkan layar dan rangkanya",
+    src: "/images/foto_service_hp/hp-bongkar.webp",
+    alt: "Teknisi mengangkat panel layar ponsel yang sudah dibuka",
   },
   {
-    src: "/images/laptop-repair-wide.webp",
-    alt: "Tangan memasang modul memori ke dalam laptop yang sudah dibuka",
+    src: "/images/foto_service_hp/hp-baterai.webp",
+    alt: "Baterai dan flex cable ponsel yang sedang diganti",
   },
   {
-    src: "/images/motherboard-6.webp",
-    alt: "Motherboard komputer dengan soket prosesor dan slot memori",
+    src: "/images/foto_service_laptop/laptop-solder.webp",
+    alt: "Teknisi menyolder komponen pada board laptop",
   },
   {
-    src: "/images/laptop-repair-wide.webp",
-    alt: "Perangkat dibongkar untuk penggantian RAM dan pembersihan",
+    src: "/images/foto_service_laptop/laptop-board.webp",
+    alt: "Board laptop terpasang dengan layar BIOS menyala untuk pengujian",
   },
   {
-    src: "/images/motherboard-11.webp",
-    alt: "Jalur dan komponen motherboard yang diperiksa dari dekat",
+    src: "/images/foto_service_pc/pc-rakit.webp",
+    alt: "Teknisi merakit PC di meja kerja Nexora Data",
   },
   {
-    src: "/images/repair-lab.webp",
-    alt: "Teknisi membuka cangkang ponsel dengan alat presisi",
+    src: "/images/foto_service_pc/pc-periksa.webp",
+    alt: "Perangkat dibongkar untuk pemeriksaan drive dan komponen di meja kerja",
   },
   {
-    src: "/images/printer-repair.webp",
-    alt: "Teknisi memeriksa bagian dalam printer yang sudah dibuka",
+    src: "/images/foto_service_printer/printer-tinta.webp",
+    alt: "Teknisi mengisi tinta ke tabung printer yang sudah dibuka",
   },
 ];
 

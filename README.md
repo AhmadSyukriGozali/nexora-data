@@ -93,8 +93,11 @@ scripts/
    prerender).
 4. **`claimsPlaceholder`** di `lib/content.ts` sengaja tidak dirender.
    Isi dengan angka yang benar-benar bisa dibuktikan sebelum dipakai.
-5. **Foto** saat ini berasal dari Wikimedia Commons (berlisensi terbuka) dan
-   hanya menggambarkan suasana servis, bukan toko Nexora Data. Ganti dengan
-   foto asli.
+5. **Foto** layanan, kontak, dan halaman tentang sudah memakai foto asli toko
+   (`public/images/foto_service_*`, `public/images/dokumentasi/`). Foto galeri
+   sebelum–sesudah di `lib/site-content.ts` masih stok Wikimedia Commons dan
+   hanya menggambarkan suasana servis. Ganti dengan pasangan foto asli sebelum
+   publikasi. Arsip foto mentah ada di `docs/arsip-foto/` (tidak disajikan
+   publik).
 6. **Koordinat peta** di `lib/structured-data.ts` masih perkiraan area Pulo
    Gebang; sesuaikan dengan titik toko yang tepat.

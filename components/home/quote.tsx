@@ -28,8 +28,8 @@ export function Quote() {
         >
           <motion.div style={{ y: imageY }} className="absolute inset-[-10%]">
             <Image
-              src="/images/repair-lab.webp"
-              alt="Teknisi membuka cangkang ponsel dengan alat presisi di meja kerja"
+              src="/images/foto_service_hp/hp-bongkar.webp"
+              alt="Teknisi mengangkat panel layar ponsel yang sudah dibuka di meja kerja"
               fill
               sizes="(min-width: 768px) 42vw, 100vw"
               className="object-cover"

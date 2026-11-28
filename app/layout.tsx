@@ -50,7 +50,7 @@ export const metadata: Metadata = {
     "service HP Pulo Gebang",
     "upgrade SSD laptop",
     "Nexora Data",
-    "Nexora Data Service",
+    "Nexora Data Services",
     "Recovery Data",
     "Backup Data",
     "Bitlocker Recovery",

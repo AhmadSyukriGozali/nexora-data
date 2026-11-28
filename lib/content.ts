@@ -382,6 +382,68 @@ export const faqs = [
 ] as const;
 
 /**
+ * Isi halaman "Tentang" — berasal dari brand package NEXORA DATA.
+ * Angka placeholder (claimsPlaceholder) tetap tidak ditampilkan sampai diverifikasi.
+ */
+export const aboutStory = [
+  "Di era digital, data adalah aset paling berharga. NEXORA DATA lahir dari kebutuhan akan layanan teknologi yang tidak hanya cepat dan andal, tetapi juga aman dan transparan.",
+  "Kami percaya setiap perangkat memiliki cerita penting bagi pemiliknya, dan tugas kami adalah memastikan cerita itu tetap berjalan.",
+  "Dengan menghadirkan standar profesional ala startup global, NEXORA DATA menjadi tempat di mana teknologi diperbaiki, data dilindungi, dan kepercayaan dibangun.",
+] as const;
+
+export const aboutAdvantages = [
+  {
+    title: "Diagnosa gratis",
+    detail: "Pemeriksaan awal tanpa biaya, termasuk saat kamu memutuskan tidak melanjutkan perbaikan.",
+  },
+  {
+    title: "Harga disepakati",
+    detail: "Part dan jasa disebut satu per satu sebelum dibongkar. Tidak ada biaya tambahan tanpa persetujuan.",
+  },
+  {
+    title: "Pengerjaan di toko",
+    detail: "Semua perbaikan dikerjakan teknisi kami di toko, bukan dikirim ke pihak ketiga.",
+  },
+  {
+    title: "Garansi panjang",
+    detail: "Garansi panjang untuk jasa dan part yang kami pasang.",
+  },
+  {
+    title: "Pilihan part",
+    detail: "Part original atau OEM berkualitas; selisih harga disebut sebelum pengerjaan.",
+  },
+  {
+    title: "Data dijaga",
+    detail: "Sebelum membongkar, kami tanyakan data yang harus diselamatkan.",
+  },
+] as const;
+
+export const aboutValues = [
+  {
+    term: "Speed",
+    detail: "Cepat menangani keluhan, tanpa menunggu berhari-hari untuk kasus ringan.",
+  },
+  {
+    term: "Precision",
+    detail: "Diagnosa tepat sasaran, part yang dipasang sesuai kebutuhan.",
+  },
+  {
+    term: "Security",
+    detail: "Sistem keamanan data berlapis; data Anda kami jaga selama perangkat berada di kami.",
+  },
+  {
+    term: "Transparency",
+    detail: "Rincian part dan jasa disebut satu per satu sebelum dibongkar.",
+  },
+] as const;
+
+export const aboutTeam =
+  "Tim teknisi berpengalaman menangani perbaikan level komponen — motherboard, cuci board, reball, pemulihan data, dan servis printer. Semua dikerjakan di toko, bukan dikirim ke pihak ketiga. Sistem keamanan data berlapis menjaga data Anda selama perangkat berada di kami.";
+
+export const aboutCommitment =
+  "Kami berkomitmen pada kualitas, transparansi, dan keamanan. Dengan standar profesional ala startup global, NEXORA DATA menjadi tempat di mana teknologi diperbaiki, data dilindungi, dan kepercayaan dibangun.";
+
+/**
  * Placeholder claim numbers from the owner. Keep them out of the rendered
  * page until the business verifies each one.
  */

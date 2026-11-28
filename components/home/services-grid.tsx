@@ -8,10 +8,10 @@ import { serviceIcon, staticOfferings, type ServiceOffering } from "@/lib/site-c
 
 // Foto cadangan saat CMS belum mengisi imageUrl untuk layanan utama.
 const FALLBACK_IMAGE: Record<string, string> = {
-  hp: "/images/repair-lab.webp",
-  laptop: "/images/laptop-repair-tall.webp",
-  pc: "/images/motherboard-6.webp",
-  printer: "/images/printer-repair.webp",
+  hp: "/images/foto_service_hp/hp-bongkar.webp",
+  laptop: "/images/foto_service_laptop/laptop-pasta-thermal.webp",
+  pc: "/images/foto_service_pc/pc-rakit.webp",
+  printer: "/images/foto_service_printer/printer-tinta.webp",
 };
 
 export async function ServicesGrid({ services }: { services: ServiceOffering[] }) {

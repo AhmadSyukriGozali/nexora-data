@@ -8,12 +8,12 @@
   --color-paper-deep: #e9edf2;
   --color-card: #ffffff;
   --color-ink: #0b1220;
-  --color-ink-soft: #475569;
+  --color-ink-soft: #1e293b; /* slate-800: paragraf di background terang lebih terbaca */
   --color-line: #e2e8f0;
   --color-electric: #1e5eff;
   --color-electric-soft: #4f8bff;
   --color-chrome: #eef2f7;
-  --color-dim: #9aa8bc;
+  --color-dim: #cbd5e1; /* slate-300: paragraf di background navy lebih terbaca */
   --color-live: #16a34a;
 
   --font-display: var(--font-space-grotesk), "Segoe UI", system-ui, sans-serif;

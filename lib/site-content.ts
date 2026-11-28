@@ -121,32 +121,33 @@ const detailServices: Record<
     title: "Servis HP",
     description:
       "Dari layar pecah sampai ponsel yang tidak mau menyala setelah kena air. Pengerjaan board dikerjakan di tempat, bukan dikirim ke pihak ketiga.",
-    imageUrl: "/images/repair-lab.webp",
+    imageUrl: "/images/foto_service_hp/hp-bongkar.webp",
     imageAlt:
-      "Teknisi membuka cangkang ponsel dengan alat presisi di meja kerja",
+      "Teknisi mengangkat panel layar ponsel yang sudah dibuka di meja kerja",
   },
   laptop: {
     title: "Servis Laptop",
     description:
       "Laptop lambat, layar bergaris, engsel patah, atau mati total. Kami cek dulu apakah perbaikannya masih sepadan dengan harga perangkat.",
-    imageUrl: "/images/laptop-repair-tall.webp",
+    imageUrl: "/images/foto_service_laptop/laptop-pasta-thermal.webp",
     imageAlt:
-      "Bagian dalam laptop terbuka memperlihatkan baterai, kipas, dan slot memori",
+      "Teknisi membersihkan pendingin dan mengganti pasta thermal laptop yang dibongkar",
   },
   pc: {
     title: "Servis PC",
     description:
       "PC rakitan yang tidak menyala, panas berlebih, atau butuh upgrade. Untuk rakit baru, kami bantu pilih part sesuai budget dan kebutuhan.",
-    imageUrl: "/images/motherboard-6.webp",
+    imageUrl: "/images/foto_service_pc/pc-rakit.webp",
     imageAlt:
-      "Motherboard komputer dengan soket prosesor dan slot memori terlihat dari dekat",
+      "Teknisi memasang komponen ke dalam casing PC di meja kerja Nexora Data",
   },
   printer: {
     title: "Servis Printer",
     description:
       "Cetakan bergaris, kertas macet, tinta tidak keluar, atau printer yang tidak terdeteksi. Kami tangani inkjet, laser, dan multifungsi.",
-    imageUrl: "/images/printer-repair.webp",
-    imageAlt: "Teknisi memeriksa bagian dalam printer yang sudah dibuka",
+    imageUrl: "/images/foto_service_printer/printer-tinta.webp",
+    imageAlt:
+      "Teknisi mengisi tinta ke tabung printer yang sudah dibuka di meja kerja",
   },
 };
 
