@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
+import { buildBookingDays, toJakartaIso, type BookingDay } from "@/lib/booking-slots";
 import { waLink } from "@/lib/site";
 
 const deviceOptions = [
@@ -39,6 +40,28 @@ export function BookingForm() {
   const [error, setError] = useState<string | null>(null);
   const [reference, setReference] = useState<string | null>(null);
   const [method, setMethod] = useState("datang");
+  // Slot dihitung setelah mount karena `new Date()` tidak boleh saat prerender.
+  const [days, setDays] = useState<BookingDay[]>([]);
+  const [activeDate, setActiveDate] = useState("");
+  const [schedule, setSchedule] = useState<{
+    date: string;
+    time: string;
+  } | null>(null);
+
+  useEffect(() => {
+    const sync = () => {
+      const next = buildBookingDays(new Date());
+      setDays(next);
+      setActiveDate(next[0]?.date ?? "");
+    };
+
+    sync();
+  }, []);
+
+  const activeDay = days.find((day) => day.date === activeDate) ?? days[0];
+  const scheduleDay = schedule
+    ? days.find((day) => day.date === schedule.date)
+    : undefined;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -56,6 +79,9 @@ export function BookingForm() {
       complaint: String(form.get("complaint") ?? "").trim(),
       method: String(form.get("method") ?? ""),
       ...(address ? { address } : {}),
+      ...(schedule
+        ? { scheduled_at: toJakartaIso(schedule.date, schedule.time) }
+        : {}),
     };
 
     try {
@@ -248,6 +274,73 @@ export function BookingForm() {
             </label>
           ))}
         </div>
+      </fieldset>
+
+      <fieldset className="grid gap-3">
+        <legend className="text-[15px] font-medium text-dim">
+          Usulan jadwal (opsional)
+        </legend>
+        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+          {days.map((day) => {
+            const active = day.date === activeDay?.date;
+            return (
+              <button
+                key={day.date}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setActiveDate(day.date)}
+                className={`min-w-[72px] border px-3 py-2 text-center transition-colors ${
+                  active
+                    ? "border-electric bg-electric/10 text-white"
+                    : "border-white/12 bg-white/[0.04] text-dim hover:border-white/25"
+                }`}
+              >
+                <span className="block text-[12px] uppercase tracking-[0.08em]">
+                  {day.weekday}
+                </span>
+                <span className="block text-[15px] font-semibold">
+                  {day.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {activeDay ? (
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+            {activeDay.slots.map((time) => {
+              const active =
+                schedule?.date === activeDay.date && schedule.time === time;
+              return (
+                <button
+                  key={time}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() =>
+                    setSchedule(
+                      active ? null : { date: activeDay.date, time },
+                    )
+                  }
+                  className={`border px-2 py-2 text-[14px] tabular-nums transition-colors ${
+                    active
+                      ? "border-electric bg-electric/10 text-white"
+                      : "border-white/12 bg-white/[0.04] text-dim hover:border-white/25"
+                  }`}
+                >
+                  {time}
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
+
+        <p className="text-[13px] leading-relaxed text-dim">
+          {!activeDay
+            ? "Memuat jadwal…"
+            : schedule
+              ? `Usulan: ${scheduleDay?.weekday ?? ""} ${scheduleDay?.label ?? schedule.date} pukul ${schedule.time} WIB. Admin tetap mengonfirmasi lewat WhatsApp.`
+              : "Pilih tanggal lalu jam. Admin tetap mengonfirmasi ketersediaan lewat WhatsApp."}
+        </p>
       </fieldset>
 
       <div className="grid gap-2">

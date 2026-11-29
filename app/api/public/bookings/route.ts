@@ -30,6 +30,7 @@ export async function POST(request: Request) {
     complaint,
     method,
     address,
+    scheduled_at,
   } = body.data;
   const supabase = createSupabaseAdminClient();
 
@@ -45,6 +46,7 @@ export async function POST(request: Request) {
       complaint,
       method,
       address: address ? address : null,
+      scheduled_at: scheduled_at ?? null,
     })
     .select("reference")
     .single<{ reference: string }>();

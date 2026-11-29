@@ -492,6 +492,8 @@ export const publicBookingSchema = z
     model: z.string().trim().max(120).optional(),
     complaint: z.string().trim().min(10).max(2000),
     method: bookingMethodSchema,
+    // Usulan jadwal dari form publik, masih dikonfirmasi admin.
+    scheduled_at: optionalTimestamp,
     // Form publik boleh mengirim string kosong saat "datang ke toko".
     address: z.preprocess(
       (value) =>

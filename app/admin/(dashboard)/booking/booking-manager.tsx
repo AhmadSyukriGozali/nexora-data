@@ -289,9 +289,18 @@ export function BookingManager({
                       {formatDateTime(booking.created_at)}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 text-xs text-[color:var(--bjork-text-muted)]">
-                      {booking.status === "dijadwalkan"
-                        ? formatDateTime(booking.scheduled_at)
-                        : "—"}
+                      {booking.scheduled_at ? (
+                        <>
+                          {booking.status !== "dijadwalkan" ? (
+                            <span className="block text-[10px] uppercase tracking-[0.12em]">
+                              Usulan
+                            </span>
+                          ) : null}
+                          {formatDateTime(booking.scheduled_at)}
+                        </>
+                      ) : (
+                        "—"
+                      )}
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex flex-col gap-2">

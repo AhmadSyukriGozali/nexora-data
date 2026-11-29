@@ -48,6 +48,45 @@ import { EquipmentField } from "./equipment-field";
 
 const STATUSES = Object.keys(serviceStatusLabels) as ServiceStatus[];
 
+type OrderSortKey = "ticket" | "customer" | "status" | "cost" | "created";
+type OrderSort = { key: OrderSortKey; dir: "asc" | "desc" };
+
+const PAGE_SIZE = 25;
+
+function SortHead({
+  label,
+  sortKey,
+  sort,
+  onSort,
+}: {
+  label: string;
+  sortKey: OrderSortKey;
+  sort: OrderSort;
+  onSort: (key: OrderSortKey) => void;
+}) {
+  const active = sort.key === sortKey;
+
+  return (
+    <th
+      aria-sort={
+        active ? (sort.dir === "asc" ? "ascending" : "descending") : "none"
+      }
+      className="px-4 py-3 font-semibold"
+    >
+      <button
+        type="button"
+        onClick={() => onSort(sortKey)}
+        className="inline-flex items-center gap-1 uppercase tracking-[0.14em] hover:text-[color:var(--bjork-text)]"
+      >
+        {label}
+        <span aria-hidden className="text-[10px]">
+          {active ? (sort.dir === "asc" ? "↑" : "↓") : "↕"}
+        </span>
+      </button>
+    </th>
+  );
+}
+
 export type OrderFilter = "all" | ServiceStatus | "pengajuan_batal";
 
 export function OrderManager({
@@ -69,6 +108,11 @@ export function OrderManager({
   const toast = useToast();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<OrderFilter>(initialFilter);
+  const [sort, setSort] = useState<OrderSort>({
+    key: "created",
+    dir: "desc",
+  });
+  const [page, setPage] = useState(0);
   const [showForm, setShowForm] = useState(false);
   const [formKey, setFormKey] = useState(0);
   const [customerId, setCustomerId] = useState("");
@@ -101,6 +145,51 @@ export function OrderManager({
       );
     });
   }, [orders, search, statusFilter]);
+
+  const sorted = useMemo(() => {
+    const direction = sort.dir === "asc" ? 1 : -1;
+    const value = (order: Order) => {
+      switch (sort.key) {
+        case "ticket":
+          return order.ticket_number;
+        case "customer":
+          return (order.customer?.full_name ?? "").toLowerCase();
+        case "status":
+          return order.status;
+        case "cost":
+          return order.total_amount;
+        default:
+          return order.created_at;
+      }
+    };
+
+    return [...filtered].sort((a, b) => {
+      const left = value(a);
+      const right = value(b);
+      if (left === right) return 0;
+      const compared =
+        typeof left === "number" && typeof right === "number"
+          ? left - right
+          : String(left).localeCompare(String(right));
+      return compared * direction;
+    });
+  }, [filtered, sort]);
+
+  const pageCount = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount - 1);
+  const paged = sorted.slice(
+    currentPage * PAGE_SIZE,
+    currentPage * PAGE_SIZE + PAGE_SIZE,
+  );
+
+  function toggleSort(key: OrderSortKey) {
+    setSort((current) =>
+      current.key === key
+        ? { key, dir: current.dir === "asc" ? "desc" : "asc" }
+        : { key, dir: key === "created" || key === "cost" ? "desc" : "asc" },
+    );
+    setPage(0);
+  }
 
   function openCreate() {
     setError(null);
@@ -205,14 +294,18 @@ export function OrderManager({
             className={`${inputClass} sm:max-w-xs`}
             placeholder="Cari tiket, pelanggan, perangkat, keluhan…"
             value={search}
-            onChange={(event) => setSearch(event.target.value)}
+            onChange={(event) => {
+              setSearch(event.target.value);
+              setPage(0);
+            }}
           />
           <select
             className={`${inputClass} sm:max-w-[11rem]`}
             value={statusFilter}
-            onChange={(event) =>
-              setStatusFilter(event.target.value as OrderFilter)
-            }
+            onChange={(event) => {
+              setStatusFilter(event.target.value as OrderFilter);
+              setPage(0);
+            }}
           >
             <option value="all">Semua status</option>
             <option value="pengajuan_batal">Pengajuan batal</option>
@@ -382,19 +475,44 @@ export function OrderManager({
             <table className="w-full text-sm">
               <thead className="text-left text-[11px] uppercase tracking-[0.14em] text-[color:var(--bjork-text-muted)]">
                 <tr>
-                  <th className="px-4 py-3 font-semibold">Tiket</th>
-                  <th className="px-4 py-3 font-semibold">Pelanggan</th>
+                  <SortHead
+                    label="Tiket"
+                    sortKey="ticket"
+                    sort={sort}
+                    onSort={toggleSort}
+                  />
+                  <SortHead
+                    label="Pelanggan"
+                    sortKey="customer"
+                    sort={sort}
+                    onSort={toggleSort}
+                  />
                   <th className="px-4 py-3 font-semibold">Perangkat</th>
-                  <th className="px-4 py-3 font-semibold">Status</th>
+                  <SortHead
+                    label="Status"
+                    sortKey="status"
+                    sort={sort}
+                    onSort={toggleSort}
+                  />
                   <th className="px-4 py-3 font-semibold">Teknisi</th>
-                  <th className="px-4 py-3 font-semibold">Biaya</th>
+                  <SortHead
+                    label="Biaya"
+                    sortKey="cost"
+                    sort={sort}
+                    onSort={toggleSort}
+                  />
                   <th className="px-4 py-3 font-semibold">Estimasi</th>
-                  <th className="px-4 py-3 font-semibold">Masuk</th>
+                  <SortHead
+                    label="Masuk"
+                    sortKey="created"
+                    sort={sort}
+                    onSort={toggleSort}
+                  />
                   <th className="px-4 py-3 text-right font-semibold">Aksi</th>
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((order) => (
+                {paged.map((order) => (
                   <tr key={order.id} className="border-t border-[color:var(--bjork-border)]">
                     <td className="whitespace-nowrap px-4 py-3">
                       <Link
@@ -473,6 +591,31 @@ export function OrderManager({
                 ))}
               </tbody>
             </table>
+          </div>
+          <div className="flex flex-col gap-2 border-t border-[color:var(--bjork-border)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs text-[color:var(--bjork-text-muted)]">
+              {currentPage * PAGE_SIZE + 1}–
+              {Math.min(sorted.length, (currentPage + 1) * PAGE_SIZE)} dari{" "}
+              {sorted.length} order
+            </p>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                className={`${buttonSmall} disabled:opacity-40`}
+                disabled={currentPage === 0}
+                onClick={() => setPage(currentPage - 1)}
+              >
+                Sebelumnya
+              </button>
+              <button
+                type="button"
+                className={`${buttonSmall} disabled:opacity-40`}
+                disabled={currentPage >= pageCount - 1}
+                onClick={() => setPage(currentPage + 1)}
+              >
+                Berikutnya
+              </button>
+            </div>
           </div>
         </Card>
       )}
