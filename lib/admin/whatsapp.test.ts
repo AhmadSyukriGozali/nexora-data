@@ -72,6 +72,41 @@ describe("orderStatusMessage", () => {
   });
 });
 
+const warranty = {
+  duration_days: 30,
+  starts_at: "2026-11-29T03:00:00.000Z",
+  expires_at: "2026-12-29T03:00:00.000Z",
+  terms: "Tidak berlaku untuk kerusakan akibat cairan.",
+};
+
+describe("warrantyCard in orderStatusMessage", () => {
+  it("menulis kartu garansi hanya saat diambil dan data ada", () => {
+    const message = orderStatusMessage(order, "diambil", warranty);
+
+    expect(message).toContain("Garansi: 30 hari");
+    expect(message).toContain("Mulai: 29 Nov 2026");
+    expect(message).toContain("Berlaku sampai: 29 Des 2026");
+    expect(message).toContain("Syarat: Tidak berlaku untuk kerusakan akibat cairan.");
+    expect(message).toContain("#garansi");
+    expect(message).not.toContain("Garansi mengikuti kesepakatan");
+  });
+
+  it("tidak menulis kartu garansi pada status lain", () => {
+    expect(orderStatusMessage(order, "selesai", warranty)).not.toContain("Garansi: 30 hari");
+    expect(orderStatusMessage(order, "diambil")).toContain("Garansi mengikuti kesepakatan");
+  });
+
+  it("memotong syarat panjang dan mengabaikan syarat kosong", () => {
+    const longTerms = "a".repeat(301);
+    const message = orderStatusMessage(order, "diambil", { ...warranty, terms: longTerms });
+    expect(message).toContain(`Syarat: ${"a".repeat(300)}…`);
+    expect(message).not.toContain("a".repeat(301));
+
+    const blank = orderStatusMessage(order, "diambil", { ...warranty, terms: "   " });
+    expect(blank).not.toContain("Syarat:");
+  });
+});
+
 describe("waCustomerLink", () => {
   it("membangun tautan wa.me ke nomor pelanggan", () => {
     const link = waCustomerLink(order);

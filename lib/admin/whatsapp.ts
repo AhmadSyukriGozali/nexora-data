@@ -1,7 +1,35 @@
 import { reviewUrl, site, trackingUrl } from "@/lib/site";
 
-import { serviceStatusLabels } from "./format";
+import { formatDate, serviceStatusLabels } from "./format";
 import type { Order, ServiceStatus } from "./types";
+
+export type WarrantyCard = {
+  duration_days: number;
+  starts_at: string;
+  expires_at: string;
+  terms: string | null;
+};
+
+/**
+  * Format kartu garansi untuk pesan WhatsApp.
+  */
+export function warrantyCard(warranty: WarrantyCard, ticketNumber: string): string {
+  const lines = [
+    `Garansi: ${warranty.duration_days} hari`,
+    `Mulai: ${formatDate(warranty.starts_at)}`,
+    `Berlaku sampai: ${formatDate(warranty.expires_at)}`,
+  ];
+
+  const trimmed = warranty.terms?.trim();
+  if (trimmed) {
+    const termText = trimmed.length > 300 ? `${trimmed.slice(0, 300)}…` : trimmed;
+    lines.push(`Syarat: ${termText}`);
+  }
+
+  lines.push(`Cek garansi: ${site.url}/cek-status?kode=${encodeURIComponent(ticketNumber)}#garansi`);
+
+  return lines.join("\n");
+}
 
 /**
  * Nomor HP Indonesia → format wa.me tanpa tanda plus.
@@ -31,11 +59,16 @@ const STATUS_MESSAGES: Record<ServiceStatus, string> = {
 export function orderStatusMessage(
   order: Order,
   status: ServiceStatus = order.status,
+  warranty?: WarrantyCard | null,
 ): string {
   const device = order.device
     ? `${order.device.brand} ${order.device.model}`.trim()
     : "perangkat Anda";
   const name = order.customer?.full_name ?? "Bapak/Ibu";
+
+  const messageBody = status === "diambil" && warranty
+    ? warrantyCard(warranty, order.ticket_number)
+    : STATUS_MESSAGES[status];
 
   return [
     `Halo ${name}, update servis ${device} Anda di ${site.name}.`,
@@ -43,7 +76,7 @@ export function orderStatusMessage(
     `Kode servis: ${order.ticket_number}`,
     `Status: ${serviceStatusLabels[status]}`,
     "",
-    STATUS_MESSAGES[status],
+    messageBody,
     "",
     `Cek progres: ${trackingUrl(order.ticket_number)}`,
     "Balas pesan ini kalau ada pertanyaan.",
@@ -67,10 +100,11 @@ export function orderStatusMessage(
 export function waCustomerLink(
   order: Order,
   status: ServiceStatus = order.status,
+  warranty?: WarrantyCard | null,
 ): string | null {
   const number = waNumber(order.customer?.phone);
   if (!number) return null;
   return `https://wa.me/${number}?text=${encodeURIComponent(
-    orderStatusMessage(order, status),
+    orderStatusMessage(order, status, warranty),
   )}`;
 }
