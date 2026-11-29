@@ -38,6 +38,7 @@ import type {
   ServiceStatus,
   Warranty,
 } from "@/lib/admin/types";
+import type { WarrantyCard } from "@/lib/admin/whatsapp";
 import { waCustomerLink } from "@/lib/admin/whatsapp";
 import { cn } from "@/lib/cn";
 
@@ -60,6 +61,7 @@ const WA_FOLLOW_UP_STATUSES: readonly ServiceStatus[] = [
 
 export function OrderDetailManager({
   order,
+  warranty,
   canManage,
   canDelete,
   canApproveCancel,
@@ -69,6 +71,7 @@ export function OrderDetailManager({
   technicians,
 }: {
   order: Order;
+  warranty?: WarrantyCard | null;
   canManage: boolean;
   canDelete: boolean;
   canApproveCancel: boolean;
@@ -113,7 +116,7 @@ export function OrderDetailManager({
   const pendingCancel =
     Boolean(order.cancel_requested_at) && order.status !== "batal";
   const seqIndex = ORDER_SEQUENCE.indexOf(order.status);
-  const waHref = waCustomerLink(order);
+  const waHref = waCustomerLink(order, order.status, warranty);
 
   const needsQc = target === "selesai";
   const needsWarranty = target === "diambil";

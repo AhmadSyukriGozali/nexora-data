@@ -22,6 +22,7 @@ import type {
   OrderAttachment,
   OrderHistory,
 } from "@/lib/admin/types";
+import type { WarrantyCard } from "@/lib/admin/whatsapp";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import { OrderAttachments } from "./order-attachments";
@@ -50,7 +51,7 @@ export default async function OrderDetailPage({ params }: Context) {
 
   const order = orderData as Order;
 
-  const [historyResult, invoiceResult] = await Promise.all([
+    const [historyResult, invoiceResult] = await Promise.all([
     supabase
       .from("service_status_history")
       .select("*, staff:profiles(full_name)")
@@ -71,7 +72,17 @@ export default async function OrderDetailPage({ params }: Context) {
     status: InvoiceStatus;
   } | null;
 
-  const canAssign = session.role !== "teknisi";
+  let warranty: WarrantyCard | null = null;
+  if (order.status === "diambil") {
+    const warrantyResult = await supabase
+      .from("service_warranties")
+      .select("duration_days, starts_at, expires_at, terms")
+      .eq("order_id", id)
+      .maybeSingle();
+    warranty = (warrantyResult.data ?? null) as WarrantyCard | null;
+  }
+
+const canAssign = session.role !== "teknisi";
   const canManageOrders = can(session.permissions, "orders", "manage");
   const canUpload =
     canManageOrders &&
@@ -311,6 +322,7 @@ export default async function OrderDetailPage({ params }: Context) {
 
         <OrderDetailManager
           order={order}
+          warranty={warranty}
           canManage={can(session.permissions, "orders", "manage")}
           canDelete={can(session.permissions, "orders", "delete")}
           canApproveCancel={session.role === "owner"}
