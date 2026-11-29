@@ -32,7 +32,12 @@ import {
   nextOrderStatuses,
   orderStepError,
 } from "@/lib/admin/status-flow";
-import type { InvoiceStatus, Order, ServiceStatus } from "@/lib/admin/types";
+import type {
+  InvoiceStatus,
+  Order,
+  ServiceStatus,
+  Warranty,
+} from "@/lib/admin/types";
 import { waCustomerLink } from "@/lib/admin/whatsapp";
 import { cn } from "@/lib/cn";
 
@@ -228,9 +233,21 @@ export function OrderDetailManager({
       return;
     }
 
+    let warranty: Warranty | null = null;
+    if (target === "diambil") {
+      try {
+        const saved = await apiRequest<{ items: Warranty[] }>(
+          `/api/admin/warranties?order_id=${order.id}`,
+        );
+        warranty = saved.ok ? (saved.data?.items[0] ?? null) : null;
+      } catch {
+        // Status sudah tersimpan; kartu garansi dilewati bila query gagal.
+      }
+    }
+
     setWaFollowUp(
       WA_FOLLOW_UP_STATUSES.includes(target)
-        ? waCustomerLink(order, target)
+        ? waCustomerLink(order, target, warranty)
         : null,
     );
     closeStatusDialog();
