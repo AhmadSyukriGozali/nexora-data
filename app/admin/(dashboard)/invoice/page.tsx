@@ -40,7 +40,7 @@ export default async function InvoicesPage() {
     <>
       <PageHeader
         title="Invoice"
-        description="Buat tagihan dari order servis, catat item, lalu input pembayaran. Total dihitung otomatis oleh database."
+        description="Invoice draft dibuat otomatis saat order servis masuk. Lengkapi item, kirim, lalu catat pembayaran. Total dihitung otomatis oleh database."
       />
       <InvoiceManager
         invoices={invoices}
