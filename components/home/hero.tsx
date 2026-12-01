@@ -4,11 +4,12 @@ import ShinyText from "@/components/ShinyText";
 import SplitText from "@/components/SplitText";
 import { HeroImageReveal } from "@/components/home/hero-image-reveal";
 import { HeroTrustBadges } from "@/components/home/hero-trust-badges";
+import { OpenStatus } from "@/components/home/open-status";
 import { Section } from "@/components/ui/section";
 import ArrowFillButton from "@/components/ui/arrow-fill-button";
 import StarBorder from "@/components/StarBorder";
 import { BrandWhatsAppIcon } from "@/components/ui/whatsapp-icon";
-import { site, waDefault } from "@/lib/site";
+import { waDefault } from "@/lib/site";
 import type { SiteHero } from "@/lib/site-content";
 
 export async function Hero({ hero }: { hero: SiteHero }) {
@@ -60,13 +61,10 @@ export async function Hero({ hero }: { hero: SiteHero }) {
             />
           </div>
 
-          <p className="mt-6 text-[14px] text-ink-soft">
-            Buka {site.hours.days.toLowerCase()}, {site.hours.open}–
-            {site.hours.close}.
-          </p>
+          <OpenStatus tone="light" className="mt-6" />
         </Reveal>
 
-        <HeroImageReveal className="relative aspect-[4/3] overflow-hidden rounded-[20px] bg-paper-deep">
+        <HeroImageReveal className="relative aspect-[4/3] overflow-hidden rounded-[20px] border border-ink/10 bg-paper-deep shadow-[0_24px_60px_-24px_rgba(9,11,16,0.35)] ring-1 ring-ink/5">
           <Image
             src={hero.imageUrl}
             alt={hero.imageAlt}

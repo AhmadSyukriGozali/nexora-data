@@ -19,7 +19,11 @@ export async function ServicesGrid({ services }: { services: ServiceOffering[] }
   // Fallback: bila tidak ada layanan utama di CMS, pakai data statis.
   const mainCards =
     cards.length > 0 ? cards : staticOfferings.filter((item) => item.kind === "detail");
-  const extras = services.filter((item) => item.kind === "tambahan");
+  const extrasRaw = services.filter((item) => item.kind === "tambahan");
+  const extras =
+    extrasRaw.length > 0
+      ? extrasRaw
+      : staticOfferings.filter((item) => item.kind === "tambahan");
 
   return (
     <Section id="layanan" tone="paper" className="scroll-mt-24 border-t border-line">
@@ -93,26 +97,48 @@ export async function ServicesGrid({ services }: { services: ServiceOffering[] }
           })}
         </ul>
 
-        <ul className="mt-6 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-          {extras.map(({ slug, title, href }) => {
-            const Icon = serviceIcon(slug);
-            return (
-              <li key={slug} className="bg-white">
-                <Link
-                  href={href}
-                  className="flex items-center gap-3 px-5 py-4 text-[14px] font-medium text-ink transition-colors hover:bg-paper"
-                >
-                  <Icon
-                    aria-hidden="true"
-                    strokeWidth={1.7}
-                    className="h-5 w-5 text-ink-soft"
-                  />
-                  {title}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="mt-10">
+          <Reveal>
+            <h3 className="text-[13px] font-semibold uppercase tracking-[0.18em] text-ink-soft">
+              Layanan tambahan
+            </h3>
+            <p className="mt-1 text-[15px] text-ink-soft">
+              Selain layanan utama, kami juga menangani:
+            </p>
+          </Reveal>
+          <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {extras.map(({ slug, title, description, href }, index) => {
+              const Icon = serviceIcon(slug);
+              return (
+                <li key={slug}>
+                  <Reveal delay={index * 50} className="h-full">
+                    <Link
+                      href={href}
+                      aria-label={title}
+                      className="group flex h-full flex-col gap-3 rounded-xl border border-line bg-card p-5 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:border-electric/40 hover:shadow-lg motion-reduce:hover:transform-none"
+                    >
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-electric/10 text-electric">
+                        <Icon aria-hidden="true" strokeWidth={1.7} className="h-5 w-5" />
+                      </span>
+                      <span className="font-display text-[15px] font-semibold leading-snug text-ink">
+                        {title}
+                      </span>
+                      {description ? (
+                        <span className="line-clamp-2 text-[13px] leading-relaxed text-ink-soft">
+                          {description}
+                        </span>
+                      ) : null}
+                      <span className="mt-auto inline-flex items-center gap-1 text-[13px] font-semibold text-electric opacity-0 transition-opacity duration-300 group-hover:opacity-100 motion-reduce:opacity-100">
+                        Detail
+                        <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+                      </span>
+                    </Link>
+                  </Reveal>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </div>
     </Section>
   );

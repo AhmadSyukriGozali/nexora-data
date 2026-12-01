@@ -276,6 +276,15 @@ export function BookingForm() {
         </div>
       </fieldset>
 
+      {needsAddress ? (
+        <p className="border border-white/12 bg-white/[0.04] px-4 py-3 text-[13px] leading-relaxed text-dim">
+          <span className="font-semibold text-yellow-600">Catatan:</span>{" "}
+          Layanan panggil teknisi dan jemput-antar memiliki syarat &amp;
+          ketentuan (area layanan, biaya kunjungan/antar, dan jadwal) yang
+          dikonfirmasi admin lewat WhatsApp sebelum jadwal disepakati.
+        </p>
+      ) : null}
+
       <fieldset className="grid gap-3">
         <legend className="text-[15px] font-medium text-dim">
           Usulan jadwal (opsional)
@@ -359,7 +368,7 @@ export function BookingForm() {
         />
         <p className="text-[13px] leading-relaxed text-dim">
           {needsAddress
-            ? "Wajib diisi karena perangkat dijemput atau teknisi datang ke lokasi."
+            ? <span className="text-yellow-600">Wajib diisi karena perangkat dijemput atau teknisi datang ke lokasi.</span>
             : "Boleh dikosongkan jika perangkat diantar sendiri ke toko."}
         </p>
       </div>

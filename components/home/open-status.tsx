@@ -9,7 +9,13 @@ import { site } from "@/lib/site";
  * The first render is neutral so server and client markup match; the real
  * state arrives a frame later.
  */
-export function OpenStatus({ className }: { className?: string }) {
+export function OpenStatus({
+  className,
+  tone = "dark",
+}: {
+  className?: string;
+  tone?: "light" | "dark";
+}) {
   const [open, setOpen] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -45,15 +51,25 @@ export function OpenStatus({ className }: { className?: string }) {
           live ? "bg-live" : "bg-dim",
         )}
       />
-      <span className="text-[14px] font-semibold text-chrome">
-        {open === null
-          ? site.hours.days
-          : live
-            ? "Buka sekarang"
-            : "Tutup sekarang"}
+      <span
+        className={cn(
+          "text-[14px] font-semibold",
+          tone === "light" ? "text-ink" : "text-chrome",
+        )}
+      >
+        {site.hours.days}, {site.hours.open}–{site.hours.close}
       </span>
-      <span className="text-[14px] text-dim">
-        {site.hours.open}–{site.hours.close}
+      <span
+        className={cn(
+          "text-[14px]",
+          tone === "light" ? "text-ink-soft" : "text-dim",
+        )}
+      >
+        {open === null
+          ? "(sekarang …)"
+          : live
+            ? "(sekarang buka)"
+            : "(sekarang tutup)"}
       </span>
     </div>
   );
